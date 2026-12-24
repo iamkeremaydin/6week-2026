@@ -1,0 +1,392 @@
+@layer components {
+  /* The page. The seventh column reaches the right edge of the window. */
+  .stage {
+    position: relative;
+    isolation: isolate;
+    padding-block-end: 1.5rem;
+  }
+
+  .stage > main {
+    display: contents;
+  }
+
+  .rest-column {
+    display: none;
+    background: var(--sun);
+    z-index: -1;
+  }
+
+  .skip-link {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 10;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+  }
+
+  .skip-link:not(:focus) {
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 3.25rem;
+    padding-inline: var(--gutter) calc(var(--gutter) - 0.65rem);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-weight: 600;
+  }
+
+  .mark circle {
+    fill: var(--sun-deep);
+  }
+
+  .system-controls {
+    display: flex;
+    align-items: center;
+  }
+
+  .language-button {
+    min-block-size: var(--tap);
+    min-inline-size: var(--tap);
+    padding-inline: 0.65rem;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    .language-button:hover {
+      background: color-mix(in oklab, currentColor 12%, transparent);
+    }
+  }
+
+  /* The answer: where am I, work or rest, when is the next rest */
+  .now {
+    container-type: inline-size;
+    padding: 0.5rem var(--gutter) 1rem;
+  }
+
+  /* Each sentence fits on one line at every weight: --ems is the width of the widest one */
+  .now h1 {
+    --ems: 13.9;
+    font-family: var(--font-slab);
+    font-size: min(calc(100cqi / var(--ems)), 2.75rem);
+    font-weight: var(--week-weight);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  :lang(en) .now h1 {
+    --ems: 12.4;
+  }
+
+  .now h1 span {
+    display: block;
+  }
+
+  .now p {
+    margin-block-start: 0.5rem;
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .next-rest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    padding: 0.6rem var(--gutter);
+    background: var(--sun);
+    color: var(--on-sun);
+  }
+
+  .next-rest strong {
+    font-family: var(--font-slab);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* Controls */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem var(--gutter);
+  }
+
+  .year-navigation {
+    display: flex;
+    align-items: center;
+    margin-inline-start: -0.75rem;
+  }
+
+  .year-navigation [role="status"] {
+    font-family: var(--font-slab);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .year-navigation .button {
+    margin-inline-start: 0.25rem;
+  }
+
+  .segments {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(max-content, 1fr);
+    border-radius: 8px;
+    background: var(--field);
+  }
+
+  .segments button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-block-size: var(--tap);
+    padding-inline: 0.85rem;
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .segments button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  @media (hover: hover) {
+    .segments button[aria-pressed="false"]:hover {
+      background: color-mix(in oklab, currentColor 12%, transparent);
+    }
+  }
+
+  .shape {
+    flex: none;
+    inline-size: 0.7rem;
+    block-size: 0.7rem;
+    border-radius: 1px;
+    background: currentColor;
+  }
+
+  .shape-rest {
+    border-radius: 50%;
+  }
+
+  .select {
+    min-block-size: var(--tap);
+    max-inline-size: 100%;
+    padding-inline: 0.75rem;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .filters-inline {
+    display: none;
+  }
+
+  .filters-toggle[data-active] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .filters-panel {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .view-switch {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 5;
+    padding: 0.5rem var(--gutter);
+    border-block-start: 1.5px solid var(--line);
+    background: var(--paper);
+  }
+
+  .calendar-loading {
+    min-block-size: 60dvh;
+  }
+
+  /* Once per visit in a rest week: the work-colored page slides away and the yellow spreads */
+  .rest-spread {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--paper-work);
+    animation: rest-spread 900ms var(--ease) 150ms both;
+    pointer-events: none;
+  }
+}
+
+@keyframes rest-spread {
+  to {
+    transform: translateX(-100%);
+    visibility: hidden;
+  }
+}
+
+/* Room for the fixed view switch */
+@media (max-width: 47.99rem) {
+  body {
+    padding-block-end: 4rem;
+  }
+
+  html {
+    scroll-padding-block: 1rem 5rem;
+  }
+}
+
+@layer components {
+  @media (min-width: 48rem) {
+    .stage {
+      display: grid;
+      grid-template-columns: [main-start] minmax(0, 1fr) [rest-start] var(--rest-col) [full-end];
+      padding-block-end: 0;
+    }
+
+    .stage > *,
+    .stage > main > * {
+      grid-column: 1;
+    }
+
+    .rest-column {
+      display: block;
+      grid-column: rest-start / full-end;
+      grid-row: 1 / 3;
+    }
+
+    .stage[data-view="timeline"] > .rest-column {
+      grid-row: 1 / 6;
+    }
+
+    .stage > .topbar {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      min-block-size: 4rem;
+      padding-inline-end: 0;
+    }
+
+    .system-controls {
+      inline-size: var(--rest-col);
+      justify-content: center;
+      color: var(--on-sun);
+    }
+
+    .system-controls :focus-visible {
+      outline-color: var(--on-sun);
+    }
+
+    .stage > main > .now {
+      grid-row: 2;
+      padding-block: 0.25rem 1.25rem;
+    }
+
+    .now h1 {
+      font-size: min(calc(100cqi / var(--ems)), 1.05rem + 4vw, 5.5rem);
+    }
+
+    .stage > main > .next-rest {
+      grid-column: rest-start;
+      grid-row: 2;
+      display: grid;
+      align-content: start;
+      padding: 0.75rem 1rem 1.25rem;
+      background: none;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .next-rest strong {
+      font-size: clamp(1.125rem, 1.95vw, 2.125rem);
+      line-height: 1.12;
+      text-wrap: balance;
+    }
+
+    .stage > main > .toolbar {
+      grid-row: 3;
+      justify-content: flex-start;
+      padding-block: 0.25rem;
+    }
+
+    .stage > main > .notice {
+      grid-row: 4;
+    }
+
+    .stage > main > .calendar {
+      grid-column: 1 / -1;
+      grid-row: 5;
+    }
+
+    .view-switch {
+      position: static;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .topbar {
+      padding-inline-start: var(--gutter);
+    }
+
+    .now p {
+      margin-block-start: 0.75rem;
+      font-size: 1.25rem;
+    }
+
+    .filters {
+      margin-inline-start: auto;
+    }
+
+    .filters-inline {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .filters-inline .select {
+      max-inline-size: 12rem;
+    }
+
+    .filters-toggle {
+      display: none;
+    }
+  }
+}
+
+/* Only the calendar cross-fades when the view changes */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 200ms;
+}
+
+::view-transition-group(*) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
