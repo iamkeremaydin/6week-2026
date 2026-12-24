@@ -130,7 +130,7 @@
     color: var(--on-band);
   }
 
-  .month-row[data-type="rest"] .day[data-in-week][data-past] {
+  .month-row[data-type="rest"]:not([data-dimmed]) .day[data-in-week][data-past] {
     border-color: var(--rest);
     background: var(--rest);
     color: var(--on-rest);
