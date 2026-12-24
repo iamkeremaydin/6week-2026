@@ -386,20 +386,15 @@ export async function generateCalendarData(year: number) {
 
 #### Colors
 
-Customize work/rest colors in `tailwind.config.ts`:
+Customize work/rest colors in the `@theme` block of `app/globals.css`:
 
-```typescript
-colors: {
-  work: {
-    50: "#your-color",
-    // ... through
-    900: "#your-color",
-  },
-  rest: {
-    50: "#your-color",
-    // ... through
-    900: "#your-color",
-  },
+```css
+@theme {
+  --color-work-50: #your-color;
+  /* ... through --color-work-950 */
+
+  --color-rest-50: #your-color;
+  /* ... through --color-rest-950 */
 }
 ```
 
@@ -619,37 +614,6 @@ END:VCALENDAR`;
 ---
 
 ## Performance & Optimization
-
-### Structured Logging with Pino
-
-Use the logger for production-grade observability:
-
-```tsx
-import { createLogger } from '@/lib/logger';
-
-const log = createLogger('CalendarView');
-
-function MyComponent() {
-  useEffect(() => {
-    log.info('Component mounted');
-    
-    try {
-      // Your logic
-      log.debug({ data }, 'Processing calendar data');
-    } catch (error) {
-      log.error({ error }, 'Failed to process data');
-    }
-  }, []);
-}
-```
-
-Log levels: `trace`, `debug`, `info`, `warn`, `error`, `fatal`
-
-Set log level via environment variable:
-
-```bash
-LOG_LEVEL=debug npm run dev
-```
 
 ### React Compiler Optimization
 
