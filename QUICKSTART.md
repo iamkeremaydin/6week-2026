@@ -209,10 +209,10 @@ Click on the cycle markers to add custom labels:
 Analyze your bundle size:
 
 ```bash
-npx next analyze
+npm run analyze
 ```
 
-Opens an interactive visualization of your bundle composition. (`npm run analyze` produces no report: its plugin does not support Turbopack builds.)
+Opens an interactive visualization of your bundle composition.
 
 ### React Compiler
 

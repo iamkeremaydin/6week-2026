@@ -52,6 +52,7 @@ The main component that includes all three view modes and controls.
 ```typescript
 interface CalendarViewProps {
   year?: number;           // Default: current year
+  onYearChange?: (year: number) => void; // Shows the year controls
   cycleStartDate?: Date;   // Default: January 1st of year
   workWeeks?: number;      // Default: 6
   restWeeks?: number;      // Default: 1
@@ -83,6 +84,7 @@ Horizontal timeline showing all weeks in sequence.
 import { YearTimeline } from "@/components/calendar/YearTimeline";
 
 <YearTimeline 
+  year={2026}
   blocks={blocks}
   currentBlock={currentBlock}
 />
@@ -462,7 +464,7 @@ Click on any cycle marker to add custom text labels:
 
 ```tsx
 // Feature is built into YearTimeline component
-<YearTimeline blocks={blocks} currentBlock={currentBlock} />
+<YearTimeline year={year} blocks={blocks} currentBlock={currentBlock} />
 ```
 
 **How to use:**
