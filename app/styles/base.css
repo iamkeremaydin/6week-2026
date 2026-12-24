@@ -32,6 +32,7 @@
   }
 
   /* These only receive the focus from a script */
+  h1:focus-visible,
   h2:focus-visible,
   .popover:focus-visible,
   .calendar:focus-visible {
@@ -104,6 +105,7 @@
   }
 
   .shape,
+  .shapes i,
   .day-marks i,
   .legend-shape {
     forced-color-adjust: none;

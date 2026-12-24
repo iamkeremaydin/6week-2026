@@ -132,7 +132,7 @@ Every color is a role in `app/styles/tokens.css`, with one value for each theme 
 ```css
 :root[data-theme="light"] {
   --paper: oklch(0.985 0.004 255); /* the page */
-  --sun: oklch(0.875 0.165 93);    /* the rest column */
+  --rest: oklch(0.82 0.13 64);     /* rest weeks */
 }
 ```
 

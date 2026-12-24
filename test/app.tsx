@@ -17,6 +17,8 @@ export function setUpApp(now: Date) {
     // Missing in jsdom
     Element.prototype.scrollIntoView = vi.fn();
     localStorage.clear();
+    // Tests of the first visit clear this again
+    localStorage.setItem("hasSeenIntro", "true");
     // Also forgets a choice that a test with blocked storage kept in memory
     localePreference.set("en");
   });

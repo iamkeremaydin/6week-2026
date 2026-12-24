@@ -1,21 +1,19 @@
 "use client";
 
-import { useId, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { addDays, isSameDay } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronIcon } from "@/components/icons";
 import { Popover } from "@/components/Popover";
 import { useCycleText } from "@/hooks/useCycleText";
 import type { Block, FilterOptions } from "@/lib/calendar/types";
 import { getLastDay, getWeekState, groupByCycle, matchesFilter, type Cycle } from "@/lib/calendar/weeks";
 import { formatDate, formatDateRange, formatShortMonth } from "@/lib/i18n/dateFormats";
+import { prefersReducedMotion } from "@/lib/motion";
 import { CycleName } from "./CycleName";
+import { CycleOverview } from "./CycleOverview";
 import { EmptyState } from "./EmptyState";
 import { NamingHint } from "./NamingHint";
 import { WeekDetails } from "./WeekDetails";
-
-/** One past cycle is as quick to scan as the button that would hide it. */
-const MIN_FOLDED_CYCLES = 2;
 
 interface YearTimelineProps {
   year: number;
@@ -48,27 +46,9 @@ function DayMarks({ block, today }: { block: Block; today: Date }) {
   );
 }
 
-/** Past cycles as small squares and dots. */
-function PastMiniature({ cycles, workWeeks }: { cycles: Cycle[]; workWeeks: number }) {
-  const width = workWeeks * 7 + 6;
-  return (
-    <svg width={width} height={cycles.length * 6} viewBox={`0 0 ${width} ${cycles.length * 6}`} fill="currentColor" aria-hidden="true">
-      {cycles.map(({ cycleNumber, weeks }, row) =>
-        weeks.map(({ type, weekInCycle }) =>
-          type === "rest" ? (
-            <circle key={`${cycleNumber}-${weekInCycle}`} cx={width - 4} cy={row * 6 + 2} r="2.25" />
-          ) : (
-            <rect key={`${cycleNumber}-${weekInCycle}`} x={(weekInCycle - 1) * 7} y={row * 6} width="5.5" height="4" />
-          )
-        )
-      )}
-    </svg>
-  );
-}
-
 /**
- * The year as rows of seven weeks, one row per cycle. The last column is always rest.
- * On phones, past cycles fold away so that the current week is on the first screen.
+ * The year as rows of seven weeks, one row per cycle. The last place is always rest.
+ * On phones each cycle is a row of shapes that opens its weeks, so that the whole year fits the first screen.
  */
 export function YearTimeline({
   year,
@@ -86,7 +66,9 @@ export function YearTimeline({
   const locale = useLocale();
   const { getCycleTitle, getPosition } = useCycleText();
   const listId = useId();
-  const [showPast, setShowPast] = useState(false);
+  const listRef = useRef<HTMLOListElement>(null);
+  // Phones only: wider screens always show the weeks
+  const [openCycle, setOpenCycle] = useState<number | null>(null);
   const [details, setDetails] = useState<{ block: Block; anchor: HTMLElement } | null>(null);
   const [litMonth, setLitMonth] = useState<number | null>(null);
   // The one week per cycle that the Tab key reaches; arrow keys move between weeks
@@ -96,13 +78,16 @@ export function YearTimeline({
   // Work weeks have a column each; all rest weeks of a cycle share the last one
   const workWeeks = Math.max(1, ...blocks.filter(({ type }) => type === "work").map(({ weekInCycle }) => weekInCycle));
   const isMatch = (block: Block) => matchesFilter(block, filterOptions);
-  const isPastCycle = ({ weeks }: Cycle) => weeks.every((week) => getWeekState(week, today) === "past");
-  const pastCycles = cycles.filter(isPastCycle);
-  const canFold = pastCycles.length >= MIN_FOLDED_CYCLES && pastCycles.length < cycles.length;
-  const isFilterInPast = pastCycles.some(({ cycleNumber }) => cycleNumber === filterOptions.cycleNumber);
-  const isFolded = canFold && !showPast && !isFilterInPast;
   const currentCycle = cycles.find(({ weeks }) => weeks.some((week) => getWeekState(week, today) === "current"));
-  const hintCycle = currentCycle ?? cycles[0];
+
+  // The opened weeks may lie behind the view switch at the bottom of the screen
+  useEffect(() => {
+    if (openCycle !== null) {
+      listRef.current
+        ?.querySelector(".cycle[data-open]")
+        ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
+    }
+  }, [openCycle]);
 
   const getTabStop = ({ cycleNumber, weeks }: Cycle) => {
     const enabled = weeks.filter(isMatch);
@@ -133,7 +118,7 @@ export function YearTimeline({
     if (!candidates) return;
 
     event.preventDefault();
-    // Folded weeks cannot take the focus, so the first one that does is the next visible week
+    // Weeks of a closed cycle cannot take the focus, so the first one that does is the next visible week
     candidates.some((week) => {
       week.focus();
       return document.activeElement === week;
@@ -176,6 +161,7 @@ export function YearTimeline({
             state,
           })}
         </span>
+        {state === "current" && <span className="week-today" aria-hidden="true">{t("today")}</span>}
         {state === "current" && <DayMarks block={block} today={today} />}
       </button>
     );
@@ -194,32 +180,18 @@ export function YearTimeline({
       <div className="week-heads" aria-hidden="true">
         {Array.from({ length: workWeeks }, (_, index) => index + 1).map((week) => (
           <span key={week} data-week-number={week}>
-            <span className="long">{tWeek("number", { week })}</span>
-            <span className="short">{week}</span>
+            {tWeek("number", { week })}
           </span>
         ))}
         <span>{t("restColumn")}</span>
       </div>
 
-      {canFold && (
-        <button
-          type="button"
-          className="past-toggle"
-          aria-expanded={!isFolded}
-          aria-controls={listId}
-          onClick={() => {
-            // A filter on a past cycle keeps it open, so hiding the past also clears that filter
-            if (isFilterInPast) onResetFilter();
-            setShowPast(isFolded);
-          }}
-        >
-          <PastMiniature cycles={pastCycles} workWeeks={workWeeks} />
-          {isFolded ? t("showPast", { count: pastCycles.length }) : t("hidePast")}
-          <ChevronIcon direction={isFolded ? "down" : "up"} />
-        </button>
-      )}
+      <div className="overview-heads" aria-hidden="true">
+        <span>{t("workColumn")}</span>
+        <span>{t("restColumn")}</span>
+      </div>
 
-      <ol id={listId} className="cycles" onKeyDown={handleKeyDown}>
+      <ol ref={listRef} className="cycles" onKeyDown={handleKeyDown}>
         {cycles.map((cycle, index) => {
           const { cycleNumber, weeks } = cycle;
           const isLast = index === cycles.length - 1;
@@ -229,33 +201,45 @@ export function YearTimeline({
               key={cycleNumber}
               className="cycle"
               data-current={cycle === currentCycle || undefined}
-              data-folded={(isFolded && isPastCycle(cycle)) || undefined}
+              data-open={openCycle === cycleNumber || undefined}
+              style={{ "--index": index } as CSSProperties}
             >
-              <CycleName cycleNumber={cycleNumber} weeks={weeks} />
-              <div role="group" aria-label={getCycleTitle(cycleNumber)} className="weeks">
-                {weeks.map(renderWeek)}
-                {isCutOff && nextYearRest && (
-                  <button
-                    type="button"
-                    className="next-year"
-                    style={{ gridColumnStart: weeks.length + 1 }}
-                    disabled={!onYearChange}
-                    onClick={() => onYearChange?.(year + 1)}
-                  >
-                    <span>{t("nextYearRest", { year: year + 1 })}</span>{" "}
-                    <span className="week" data-type="rest" data-state="next-year" data-week-number={7}>
-                      <WeekDate date={nextYearRest.start} showMonth />
-                    </span>
-                    <span className="sr-only">
-                      {t("nextYearRestDates", {
-                        range: formatDateRange(nextYearRest.start, getLastDay(nextYearRest), locale),
-                        year: year + 1,
-                      })}
-                    </span>
-                  </button>
-                )}
+              <CycleOverview
+                cycle={cycle}
+                today={today}
+                isCurrent={cycle === currentCycle}
+                isCutOff={isCutOff}
+                isMatch={isMatch}
+                isOpen={openCycle === cycleNumber}
+                controls={`${listId}-${cycleNumber}`}
+                onToggle={() => setOpenCycle(openCycle === cycleNumber ? null : cycleNumber)}
+              />
+              <div id={`${listId}-${cycleNumber}`} className="cycle-body">
+                <CycleName cycleNumber={cycleNumber} weeks={weeks} />
+                <div role="group" aria-label={getCycleTitle(cycleNumber)} className="weeks">
+                  {weeks.map(renderWeek)}
+                  {isCutOff && nextYearRest && (
+                    <button
+                      type="button"
+                      className="next-year"
+                      style={{ gridColumnStart: weeks.length + 1 }}
+                      disabled={!onYearChange}
+                      onClick={() => onYearChange?.(year + 1)}
+                    >
+                      <span>{t("nextYearRest", { year: year + 1 })}</span>{" "}
+                      <span className="week" data-type="rest" data-state="next-year" data-week-number={7}>
+                        <WeekDate date={nextYearRest.start} showMonth />
+                      </span>
+                      <span className="sr-only">
+                        {t("nextYearRestDates", {
+                          range: formatDateRange(nextYearRest.start, getLastDay(nextYearRest), locale),
+                          year: year + 1,
+                        })}
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
-              {cycle === hintCycle && <NamingHint />}
             </li>
           );
         })}
@@ -281,6 +265,8 @@ export function YearTimeline({
           );
         })}
       </div>
+
+      <NamingHint />
 
       {details && (
         <Popover

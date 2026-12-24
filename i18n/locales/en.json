@@ -6,13 +6,17 @@
     "useLightTheme": "Use light theme",
     "useDarkTheme": "Use dark theme"
   },
+  "headline": {
+    "year": "A whole year, {count, plural, one {# short cycle} other {# short cycles}}.",
+    "rhythm": "Work for {work, plural, one {# week} other {# weeks}}, rest for {rest}."
+  },
   "now": {
     "work": "This is a work week.",
     "rest": "This is a rest week.",
-    "untilRest": "{days, plural, =1 {Rest starts tomorrow.} other {Rest starts in # days.}}",
+    "untilRest": "{days, plural, =1 {Rest starts tomorrow: {range}.} other {Rest starts in # days: {range}.}}",
     "untilWork": "{days, plural, =1 {Work starts tomorrow.} other {Work starts in # days.}}",
-    "position": "{position}, {range}.",
-    "nextRest": "Next rest"
+    "position": "{position}.",
+    "nextRest": "Next rest: {range}."
   },
   "views": {
     "label": "View",
@@ -72,12 +76,13 @@
   "year": {
     "heading": "Year {year}",
     "restColumn": "Rest",
-    "showPast": "{count, plural, one {Show # past cycle} other {Show # past cycles}}",
-    "hidePast": "Hide past cycles",
     "months": "Months",
     "openMonth": "Open {month}",
     "nextYearRest": "First rest week of {year}",
-    "nextYearRestDates": "{range}. Open {year}."
+    "nextYearRestDates": "{range}. Open {year}.",
+    "workColumn": "Work",
+    "today": "Today",
+    "cycleDetails": "{hasName, select, true {“{name}”, {range}} other {{range}}}"
   },
   "month": {
     "previous": "Previous month, {month}",
@@ -103,12 +108,14 @@
     "workTitle": "Work for six weeks",
     "workText": "Each cycle starts with six work weeks. They are squares in the calendar, and their numbers get bolder as the cycle goes on.",
     "restTitle": "Rest for one week",
-    "restText": "The seventh week is always a rest week. Circles and the yellow column mark it.",
+    "restText": "The seventh week is always a rest week. In the calendar, apricot circles mark it.",
     "repeatTitle": "Start again",
     "repeatText": "Every year starts with cycle 1. You can name your cycles. The names are stored only in this browser.",
     "legend": "What the shapes mean",
     "past": "Past",
     "current": "This week",
-    "future": "Coming up"
+    "future": "Coming up",
+    "replay": "Watch the year divide",
+    "skip": "Skip animation"
   }
 }

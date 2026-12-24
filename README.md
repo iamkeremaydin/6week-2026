@@ -29,7 +29,9 @@ Open [http://localhost:3000](http://localhost:3000)
 
 ## Features
 
-- One sentence at the top: work or rest week, and how long until that changes
+- The whole year on the first screen, divided into cycles of 6 work weeks and 1 rest week
+- Where you are today, and how long until the next rest week
+- A short introduction on the first visit, which can be skipped and replayed
 - Three views: Year, Month and Agenda, with work/rest and single-cycle filters
 - Cycle names, stored in the browser
 - Any year, with the next rest week shown across New Year

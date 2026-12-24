@@ -6,13 +6,17 @@
     "useLightTheme": "Açık temayı kullan",
     "useDarkTheme": "Koyu temayı kullan"
   },
+  "headline": {
+    "year": "Koca bir yıl, {count} kısa döngü.",
+    "rhythm": "{work} hafta çalışın, {rest} hafta dinlenin."
+  },
   "now": {
     "work": "Çalışma haftasındasınız.",
     "rest": "Dinlenme haftasındasınız.",
-    "untilRest": "{days, plural, =1 {Dinlenme yarın başlıyor.} other {Dinlenmeye # gün var.}}",
+    "untilRest": "{days, plural, =1 {Dinlenme yarın başlıyor: {range}.} other {Dinlenmeye # gün var: {range}.}}",
     "untilWork": "{days, plural, =1 {Çalışma yarın başlıyor.} other {Çalışmaya # gün var.}}",
-    "position": "{position}, {range}.",
-    "nextRest": "Sonraki dinlenme"
+    "position": "{position}.",
+    "nextRest": "Sonraki dinlenme: {range}."
   },
   "views": {
     "label": "Görünüm",
@@ -72,12 +76,13 @@
   "year": {
     "heading": "{year} yılı",
     "restColumn": "Dinlenme",
-    "showPast": "{count, plural, other {Geçen # döngüyü göster}}",
-    "hidePast": "Geçen döngüleri gizle",
     "months": "Aylar",
     "openMonth": "{month} ayını aç",
     "nextYearRest": "{year} yılının ilk dinlenmesi",
-    "nextYearRestDates": "{range}. {year} yılını aç."
+    "nextYearRestDates": "{range}. {year} yılını aç.",
+    "workColumn": "Çalışma",
+    "today": "Bugün",
+    "cycleDetails": "{hasName, select, true {“{name}”, {range}} other {{range}}}"
   },
   "month": {
     "previous": "Önceki ay, {month}",
@@ -103,12 +108,14 @@
     "workTitle": "Altı hafta çalışın",
     "workText": "Her döngü altı çalışma haftasıyla başlar. Takvimdeki kareler bu haftalardır. Döngü ilerledikçe rakamlar kalınlaşır.",
     "restTitle": "Bir hafta dinlenin",
-    "restText": "Yedinci hafta her zaman dinlenme haftasıdır. Takvimde onu daireler ve sarı sütun gösterir.",
+    "restText": "Yedinci hafta her zaman dinlenme haftasıdır. Takvimde onu kayısı rengi daireler gösterir.",
     "repeatTitle": "Yeniden başlayın",
     "repeatText": "Her yıl 1. döngüyle başlar. Döngülerinize ad verebilirsiniz. Adlar yalnızca bu tarayıcıda saklanır.",
     "legend": "Şekillerin anlamı",
     "past": "Geçti",
     "current": "Bu hafta",
-    "future": "Gelecek"
+    "future": "Gelecek",
+    "replay": "Yılın bölünüşünü izle",
+    "skip": "Animasyonu geç"
   }
 }

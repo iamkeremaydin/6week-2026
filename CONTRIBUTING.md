@@ -71,7 +71,7 @@ We follow conventional commits:
 │   ├── globals.css    # Imports Tailwind and the files in styles/
 │   └── styles/        # Design tokens and one file per area
 ├── components/
-│   ├── calendar/      # The page: sentence, controls and the three views
+│   ├── calendar/      # The page: headline, introduction, controls and the three views
 │   ├── icons/         # Icons
 │   ├── Popover.tsx    # Panel next to a button, sheet on phones
 │   └── SystemControls.tsx # Language and theme
@@ -162,7 +162,7 @@ export function MyComponent({ initialValue }: { initialValue: number }) {
 
 Read [DESIGN.md](./DESIGN.md) first. It explains the idea behind the interface and the rules for color, type, spacing and motion.
 
-- Use the color roles from `app/styles/tokens.css` (`--ink`, `--sun`, …), never raw values. They switch with the theme and in rest weeks, so there are no `dark:` variants.
+- Use the color roles from `app/styles/tokens.css` (`--ink`, `--rest`, …), never raw values. They switch with the theme and in rest weeks, so there are no `dark:` variants.
 - Put styles for calendar parts in the file of their area in `app/styles/`, inside `@layer components`. Use Tailwind utilities for one-off layout.
 - Tell work and rest apart by shape as well as color.
 - Check 360, 768 and 1440 px, both languages, both themes and a rest week.

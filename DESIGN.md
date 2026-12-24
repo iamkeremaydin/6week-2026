@@ -40,7 +40,7 @@ OKLCH tokens in `app/styles/tokens.css`, switched by two attributes on `<html>`:
 | `--paper` | Page | `.985 .004 270` | `.2 .035 270` | `.935 .045 72` | `.29 .045 45` |
 | `--ink` | Text, the current week, selected controls | `.27 .085 270` | `.945 .012 270` | `.27 .085 270` | `.95 .02 75` |
 | `--ink-2` | Secondary text | `.46 .055 270` | `.77 .03 270` | `.4 .06 270` | `.82 .035 68` |
-| `--line` | Outlines of future weeks and controls; past weeks without text | `.62 .045 270` | `.57 .045 270` | `.56 .05 55` | `.63 .055 52` |
+| `--line` | Outlines of future weeks and controls; past weeks without text | `.62 .045 270` | `.57 .045 270` | `.55 .07 275` | `.65 .05 280` |
 | `--past` | Fill of past work weeks | `.885 .045 270` | `.335 .055 270` | `.975 .016 72` | `.39 .045 45` |
 | `--field` | Control background | `.945 .012 270` | `.27 .042 270` | `.89 .06 70` | `.36 .048 45` |
 | `--rest` | Fill of past rest weeks | `.82 .13 64` | `.81 .095 65` | `.8 .13 62` | `.81 .095 65` |
@@ -50,6 +50,7 @@ OKLCH tokens in `app/styles/tokens.css`, switched by two attributes on `<html>`:
 | `--on-band` | Text on `--band` | `.3 .06 45` | `.95 .025 75` | `.3 .06 45` | `.95 .025 75` |
 
 - Text pairs meet 4.5:1. `--line` and `--rest-line` meet 3:1 on `--paper`, so shapes without text can rely on them. `--past` is a fill only and always carries a date.
+- In a rest week `--line` stays indigo, so that work and rest shapes keep their two colors. The dark page is then a deep brown; that is the price of a dark warm color and lasts one week at a time.
 - In the dark theme rest weeks are light shapes with dark text. Large areas use the quiet `--band`.
 
 ## Type

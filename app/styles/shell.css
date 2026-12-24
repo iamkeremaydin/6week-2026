@@ -1,19 +1,8 @@
 @layer components {
-  /* The page. The seventh column reaches the right edge of the window. */
   .stage {
     position: relative;
     isolation: isolate;
     padding-block-end: 1.5rem;
-  }
-
-  .stage > main {
-    display: contents;
-  }
-
-  .rest-column {
-    display: none;
-    background: var(--band);
-    z-index: -1;
   }
 
   .skip-link {
@@ -40,7 +29,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-block-size: 3.25rem;
+    min-block-size: 2.75rem;
     padding-inline: var(--gutter) calc(var(--gutter) - 0.65rem);
   }
 
@@ -74,53 +63,51 @@
     }
   }
 
-  /* The answer: where am I, work or rest, when is the next rest */
-  .now {
+  /* The promise. Each sentence fits on one line: --ems is the width of the first one */
+  .headline {
     container-type: inline-size;
-    padding: 0.5rem var(--gutter) 1rem;
+    margin-inline: var(--gutter);
   }
 
-  /* Each sentence fits on one line at every weight: --ems is the width of the widest one */
-  .now h1 {
-    --ems: 13.9;
+  .headline h1 {
+    --ems: 14.8;
     font-family: var(--font-slab);
-    font-size: min(calc(100cqi / var(--ems)), 2.75rem);
-    font-weight: var(--week-weight);
-    line-height: 1.08;
+    font-size: min(calc(100cqi / var(--ems)), 3.5rem);
+    font-weight: 600;
+    line-height: 1.12;
     letter-spacing: -0.03em;
-    text-wrap: balance;
   }
 
-  :lang(en) .now h1 {
-    --ems: 12.4;
+  :lang(tr) .headline h1 {
+    --ems: 13.6;
   }
 
-  .now h1 span {
+  .headline h1 span {
     display: block;
   }
 
-  .now p {
-    margin-block-start: 0.5rem;
-    color: var(--ink-2);
-    font-size: 1.0625rem;
+  .headline h1 span + span {
+    font-size: 0.72em;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  /* Second message: where today is, and when the next rest week starts */
+  .now {
+    padding: 0.25rem var(--gutter) 0;
+    font-size: 0.9375rem;
     overflow-wrap: anywhere;
     text-wrap: pretty;
   }
 
-  .next-rest {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 0.5rem;
-    padding: 0.6rem var(--gutter);
-    background: var(--band);
-    color: var(--on-band);
+  .now strong {
+    display: block;
+    font-weight: 600;
   }
 
-  .next-rest strong {
-    font-family: var(--font-slab);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+  .now span {
+    color: var(--ink-2);
   }
 
   /* Controls */
@@ -130,7 +117,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 0.75rem;
-    padding: 0.5rem var(--gutter);
+    padding: 0.25rem var(--gutter) 0;
   }
 
   .year-navigation {
@@ -232,7 +219,7 @@
     min-block-size: 60dvh;
   }
 
-  /* Once per visit in a rest week: the work-colored page slides away and the yellow spreads */
+  /* When the page opens in a rest week: the work-colored page slides away and the color of rest spreads */
   .rest-spread {
     position: fixed;
     inset: 0;
@@ -263,83 +250,22 @@
 
 @layer components {
   @media (min-width: 48rem) {
-    .stage {
-      display: grid;
-      grid-template-columns: [main-start] minmax(0, 1fr) [rest-start] var(--rest-col) [full-end];
-      padding-block-end: 0;
+    .topbar {
+      min-block-size: 3.75rem;
     }
 
-    .stage > *,
-    .stage > main > * {
-      grid-column: 1;
+    .now {
+      padding-block: 0.6rem 0.75rem;
+      font-size: 1.125rem;
     }
 
-    .rest-column {
-      display: block;
-      grid-column: rest-start / full-end;
-      grid-row: 1 / 3;
+    .now strong {
+      display: inline;
     }
 
-    .stage[data-view="timeline"] > .rest-column {
-      grid-row: 1 / 6;
-    }
-
-    .stage > .topbar {
-      grid-column: 1 / -1;
-      grid-row: 1;
-      min-block-size: 4rem;
-      padding-inline-end: 0;
-    }
-
-    .system-controls {
-      inline-size: var(--rest-col);
-      justify-content: center;
-      color: var(--on-band);
-    }
-
-    .system-controls :focus-visible {
-      outline-color: var(--on-band);
-    }
-
-    .stage > main > .now {
-      grid-row: 2;
-      padding-block: 0.25rem 1.25rem;
-    }
-
-    .now h1 {
-      font-size: min(calc(100cqi / var(--ems)), 1.05rem + 4vw, 5.5rem);
-    }
-
-    .stage > main > .next-rest {
-      grid-column: rest-start;
-      grid-row: 2;
-      display: grid;
-      align-content: start;
-      padding: 0.75rem 1rem 1.25rem;
-      background: none;
-      text-align: center;
-      font-weight: 500;
-    }
-
-    .next-rest strong {
-      font-size: clamp(1.125rem, 1.95vw, 2.125rem);
-      line-height: 1.12;
-      text-wrap: balance;
-    }
-
-    .stage > main > .toolbar {
-      grid-row: 3;
+    .toolbar {
       justify-content: flex-start;
       padding-block: 0.25rem;
-    }
-
-    .stage > main > .notice {
-      grid-row: 4;
-    }
-
-    .stage > main > .calendar {
-      grid-column: 1 / -1;
-      grid-row: 5;
     }
 
     .view-switch {
@@ -351,12 +277,7 @@
   }
 
   @media (min-width: 64rem) {
-    .topbar {
-      padding-inline-start: var(--gutter);
-    }
-
-    .now p {
-      margin-block-start: 0.75rem;
+    .now {
       font-size: 1.25rem;
     }
 

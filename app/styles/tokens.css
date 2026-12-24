@@ -16,7 +16,8 @@
   color-scheme: dark;
 
   --gutter: 1rem;
-  --rest-col: 17.5vw;
+  --label-col: 5.75rem;
+  --rest-col: 3.75rem;
   --tap: 2.75rem;
   --ease: cubic-bezier(0.3, 0, 0.1, 1);
 }
@@ -42,7 +43,7 @@
   --paper-work: oklch(0.2 0.035 270);
   --ink: oklch(0.95 0.02 75);
   --ink-2: oklch(0.82 0.035 68);
-  --line: oklch(0.63 0.055 52);
+  --line: oklch(0.65 0.05 280);
   --past: oklch(0.39 0.045 45);
   --field: oklch(0.36 0.048 45);
   --band: oklch(0.42 0.06 48);
@@ -53,7 +54,7 @@
   --paper-work: oklch(0.985 0.004 270);
   --ink: oklch(0.27 0.085 270);
   --ink-2: oklch(0.4 0.06 270);
-  --line: oklch(0.56 0.05 55);
+  --line: oklch(0.55 0.07 275);
   --past: oklch(0.975 0.016 72);
   --field: oklch(0.89 0.06 70);
   --rest: oklch(0.8 0.13 62);
@@ -65,7 +66,7 @@
   :root {
     --gutter: 1.5rem;
     --label-col: 11rem;
-    --rest-col: 9rem;
+    --rest-col: 6.5rem;
   }
 }
 
@@ -73,7 +74,7 @@
   :root {
     --gutter: 2.5rem;
     --label-col: 14rem;
-    --rest-col: clamp(10rem, 13vw, 15rem);
+    --rest-col: 8rem;
   }
 }
 

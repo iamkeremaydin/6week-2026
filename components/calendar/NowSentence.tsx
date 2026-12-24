@@ -13,21 +13,28 @@ export function NowSentence({ now }: { now: Now }) {
   const t = useTranslations("now");
   const locale = useLocale();
   const { getPosition } = useCycleText();
-  const { block, nextRest, daysUntilChange } = now;
+  const { today, block, nextRest, daysUntilChange } = now;
 
-  return (
-    <>
-      <div className="now" data-week-number={block.type === "rest" ? 7 : block.weekInCycle}>
-        <h1>
-          <span>{t(block.type)}</span>{" "}
-          <span>{t(block.type === "work" ? "untilRest" : "untilWork", { days: daysUntilChange })}</span>
-        </h1>
-        <p>{t("position", { position: getPosition(block), range: formatDateRange(block.start, getLastDay(block), locale) })}</p>
-      </div>
-      <p className="next-rest">
-        <span>{t("nextRest")}</span>{" "}
-        <strong>{formatDateRange(nextRest.start, getLastDay(nextRest), locale, { withYear: true })}</strong>
-      </p>
-    </>
+  const range = formatDateRange(nextRest.start, getLastDay(nextRest), locale, {
+    withYear: nextRest.start.getFullYear() !== today.getFullYear(),
+  });
+  const position = t("position", { position: getPosition(block) });
+
+  return block.type === "work" ? (
+    <p className="now">
+      <strong>{t("untilRest", { days: daysUntilChange, range })}</strong>{" "}
+      <span>
+        {t("work")} {position}
+      </span>
+    </p>
+  ) : (
+    <p className="now">
+      <strong>
+        {t("rest")} {t("untilWork", { days: daysUntilChange })}
+      </strong>{" "}
+      <span>
+        {position} {t("nextRest", { range })}
+      </span>
+    </p>
   );
 }

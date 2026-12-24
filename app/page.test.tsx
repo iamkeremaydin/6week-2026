@@ -76,13 +76,13 @@ describe("displayed year", () => {
     vi.setSystemTime(new Date(2026, 11, 31, 23, 59));
     await openApp();
     expect(status()).toBe("2026");
-    expect(screen.getByText(/^Week 4 of cycle 8,/)).toBeInTheDocument();
+    expect(screen.getByText(/Week 4 of cycle 8\.$/)).toBeInTheDocument();
 
     vi.setSystemTime(new Date(2027, 0, 1, 0, 1));
     act(() => void window.dispatchEvent(new Event("focus")));
     // React may attach the focus listener just after the first paint; it then rereads the date itself
     await waitFor(() => expect(status()).toBe("2027"));
-    expect(screen.getByText(/^Week 1 of cycle 1,/)).toBeInTheDocument();
+    expect(screen.getByText(/Week 1 of cycle 1\.$/)).toBeInTheDocument();
   });
 
   it("marks the current week only in the year that contains today", async () => {
@@ -93,7 +93,7 @@ describe("displayed year", () => {
     expect(status()).toBe("2026");
     expect(currentWeek()).toBeNull();
     // The sentence is about today, whichever year is on screen
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("This is a work week. Rest starts in 38 days.");
+    expect(plain(document.querySelector(".now"))).toBe("Rest starts in 38 days: February 8–14. This is a work week. Week 1 of cycle 1.");
     click("Today");
     expect(status()).toBe("2027");
     expect(currentWeek()).not.toBeNull();

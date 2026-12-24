@@ -6,13 +6,18 @@ const STEPS = ["work", "rest", "repeat"] as const;
 const STATES = ["past", "current", "future"] as const;
 
 /** The method in three steps, and what the shapes in the calendar mean. */
-export function HowItWorks() {
+export function HowItWorks({ onReplay }: { onReplay: () => void }) {
   const t = useTranslations("how");
   const tFilters = useTranslations("filters");
 
   return (
     <section className="how" aria-labelledby="how-title">
-      <h2 id="how-title">{t("title")}</h2>
+      <div className="how-head">
+        <h2 id="how-title">{t("title")}</h2>
+        <button type="button" className="button" onClick={onReplay}>
+          {t("replay")}
+        </button>
+      </div>
       <ol>
         {STEPS.map((step) => (
           <li key={step}>

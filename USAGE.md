@@ -334,7 +334,7 @@ Colors are roles in `app/styles/tokens.css`, switched by two attributes on `<htm
 
 ```css
 :root[data-theme="light"] {
-  --sun: oklch(0.875 0.165 93); /* the rest column */
+  --rest: oklch(0.82 0.13 64); /* rest weeks */
 }
 ```
 
@@ -354,7 +354,8 @@ All texts are in `i18n/locales/en.json` and `tr.json`.
 - Select a week for its dates, or a month under the rows to open it.
 - Tab moves between cycles; the arrow keys, Home and End move between weeks.
 - Select a cycle's name to change it. Names are stored per year in the browser (`cycle-names-<year>`).
-- On phones, past cycles fold into one row until you open them.
+- On phones, each cycle is a small row that marks today. Select it to open its weeks and its name.
+- The introduction plays once, on the first visit (`hasSeenIntro`). Replay it from "How it works".
 
 ## Advanced Usage
 

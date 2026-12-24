@@ -9,15 +9,23 @@ import { click, cycleButton, inCalendar, openApp, plain, rename, setUpApp } from
 setUpApp(new Date(2026, 11, 24, 12));
 
 const heading = () => screen.getByRole("heading", { level: 1 });
+const now = () => plain(document.querySelector(".now"));
 const week = (name: RegExp) => screen.getByRole("button", { name });
 const weeks = () => [...document.querySelectorAll<HTMLButtonElement>("button.week")];
+
+describe("the first message", () => {
+  it("divides the displayed year into cycles, in both languages", async () => {
+    await openApp();
+    expect(heading()).toHaveTextContent("A whole year, 8 short cycles. Work for 6 weeks, rest for 1.");
+    click("Türkçe");
+    expect(heading()).toHaveTextContent("Koca bir yıl, 8 kısa döngü. 6 hafta çalışın, 1 hafta dinlenin.");
+  });
+});
 
 describe("the sentence about today", () => {
   it("counts to the next rest week, even in the following year", async () => {
     await openApp();
-    expect(heading()).toHaveTextContent("This is a work week. Rest starts in 46 days.");
-    expect(plain(screen.getByText(/^Week 3 of cycle 8/))).toBe("Week 3 of cycle 8, December 21–27.");
-    expect(plain(screen.getByText("Next rest").parentElement)).toBe("Next rest February 8–14, 2027");
+    expect(now()).toBe("Rest starts in 46 days: February 8–14, 2027. This is a work week. Week 3 of cycle 8.");
     expect(document.documentElement.dataset.week).toBe("work");
   });
 
@@ -25,8 +33,7 @@ describe("the sentence about today", () => {
     vi.setSystemTime(new Date(2026, 7, 26, 12));
     localStorage.setItem("preferred-locale", "tr");
     await openApp();
-    expect(heading()).toHaveTextContent("Dinlenme haftasındasınız. Çalışmaya 5 gün var.");
-    expect(plain(screen.getByText(/^5\. döngünün/))).toBe("5. döngünün dinlenme haftası, 24–30 Ağustos.");
+    expect(now()).toBe("Dinlenme haftasındasınız. Çalışmaya 5 gün var. 5. döngünün dinlenme haftası. Sonraki dinlenme: 12–18 Ekim.");
     expect(document.documentElement.dataset.week).toBe("rest");
   });
 
@@ -34,7 +41,7 @@ describe("the sentence about today", () => {
     localStorage.setItem("cycle-names-2026", '{"8":"Yıl sonu"}');
     localStorage.setItem("preferred-locale", "tr");
     await openApp();
-    expect(plain(heading().nextElementSibling)).toBe("“Yıl sonu” döngüsünün 3. haftası, 21–27 Aralık.");
+    expect(now()).toMatch(/Çalışma haftasındasınız\. “Yıl sonu” döngüsünün 3\. haftası\.$/);
   });
 });
 
@@ -114,14 +121,27 @@ describe("the year view", () => {
     expect(weeks().filter(({ tabIndex }) => tabIndex === 0)).toHaveLength(8);
   });
 
-  it("folds past cycles until asked for", async () => {
+  it("opens the weeks of one cycle at a time on a phone", async () => {
+    localStorage.setItem("cycle-names-2026", '{"2":"Spring"}');
     await openApp();
-    const folded = () => document.querySelectorAll("[data-folded]").length;
-    expect(folded()).toBe(7);
-    click("Show 7 past cycles");
-    expect(folded()).toBe(0);
-    click("Hide past cycles");
-    expect(folded()).toBe(7);
+    const toggles = [...document.querySelectorAll<HTMLElement>(".cycle-toggle")];
+    const open = () => toggles.flatMap((toggle, index) => toggle.getAttribute("aria-expanded") === "true" ? index + 1 : []);
+    expect(toggles).toHaveLength(8);
+    expect(plain(toggles[1])).toBe("Cycle 2 Feb–Apr“Spring”, February 16 – April 5");
+    expect(plain(toggles[7])).toMatch(/^Cycle 8 Today/);
+
+    // The page does not scroll by itself
+    expect(open()).toEqual([]);
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+
+    fireEvent.click(toggles[7]);
+    expect(open()).toEqual([8]);
+    fireEvent.click(toggles[1]);
+    expect(open()).toEqual([2]);
+    const body = document.getElementById(toggles[1].getAttribute("aria-controls")!)!;
+    expect(within(body).getByRole("group", { name: "Spring" })).toBeInTheDocument();
+    fireEvent.click(toggles[1]);
+    expect(open()).toEqual([]);
   });
 
   it("follows other cycle lengths", async () => {

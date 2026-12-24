@@ -16,17 +16,21 @@ import { useTranslations } from "next-intl";
 import { CycleMark } from "@/components/icons";
 import { SystemControls } from "@/components/SystemControls";
 import { useCycleLogic } from "@/hooks/useCycleLogic";
+import { useIntro } from "@/hooks/useIntro";
 import { useTheme } from "@/hooks/useTheme";
 import { useToday } from "@/hooks/useToday";
 import { buildSixPlusOneBlocks } from "@/lib/calendar/cycle-logic";
 import type { ViewMode } from "@/lib/calendar/types";
 import { getNow } from "@/lib/calendar/weeks";
 import { CycleNamingProvider } from "@/lib/context/CycleNamingContext";
+import { prefersReducedMotion } from "@/lib/motion";
 import { Filters } from "./Filters";
 import { HowItWorks } from "./HowItWorks";
 import { NamesNotice } from "./NamesNotice";
 import { NowSentence } from "./NowSentence";
+import { SkipIntro } from "./SkipIntro";
 import { ViewSwitch } from "./ViewSwitch";
+import { YearHeadline } from "./YearHeadline";
 import { YearNavigation } from "./YearNavigation";
 import { YearTimeline } from "./YearTimeline";
 
@@ -45,7 +49,7 @@ export interface CalendarViewProps {
 }
 
 /**
- * The whole page: the sentence about today, the controls and one of three views of the displayed year.
+ * The whole page: the promise, where today is in the year, the controls and one of three views of the displayed year.
  */
 export function CalendarView({
   year = new Date().getFullYear(),
@@ -61,6 +65,8 @@ export function CalendarView({
   const [todayRequests, setTodayRequests] = useState(0);
   const [monthRequests, setMonthRequests] = useState(0);
   const viewRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const intro = useIntro();
   const today = useToday();
   const { theme } = useTheme();
   const t = useTranslations("app");
@@ -86,7 +92,7 @@ export function CalendarView({
     };
   }, [today, year, cycleStartDate, workWeeks, restWeeks, weekStartsOn]);
 
-  // In a rest week the whole page takes the color of the rest column
+  // In a rest week the whole page takes the color of rest
   const weekType = now?.block.type;
   useLayoutEffect(() => {
     const { dataset } = document.documentElement;
@@ -106,10 +112,10 @@ export function CalendarView({
   // Runs after the view has switched to the current year
   useEffect(() => {
     if (todayRequests > 0) {
-      const isReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      // In the year view the whole cycle, because phones show the current week only as a shape
       viewRef.current
-        ?.querySelector("[aria-current]")
-        ?.scrollIntoView({ behavior: isReduced ? "auto" : "smooth", block: "center" });
+        ?.querySelector(".cycle[data-current], [aria-current]")
+        ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
     }
   }, [todayRequests]);
 
@@ -137,20 +143,24 @@ export function CalendarView({
       setMonthRequests((count) => count + 1);
     });
 
+  const replayIntro = () => {
+    setView("timeline");
+    intro.replay();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    mainRef.current?.querySelector("h1")?.focus({ preventScroll: true });
+  };
+
   const resetFilter = () => setFilterOptions({ blockType: "all" });
   const viewProps = { year, today, blocks, filterOptions, onResetFilter: resetFilter, onYearChange, nextYearRest };
 
   return (
     <MotionConfig reducedMotion="user">
       <CycleNamingProvider year={year}>
-        {weekType === "rest" && <div className="rest-spread" aria-hidden="true" />}
+        {weekType === "rest" && !intro.isNew && <div className="rest-spread" aria-hidden="true" />}
         <a href="#calendar" className="skip-link">
           {t("skipToCalendar")}
         </a>
         <div className="stage" data-view={view}>
-          <ViewTransition>
-            <div className="rest-column" aria-hidden="true" />
-          </ViewTransition>
           <header className="topbar">
             <p className="brand">
               <CycleMark />
@@ -158,7 +168,8 @@ export function CalendarView({
             </p>
             <SystemControls />
           </header>
-          <main>
+          <main ref={mainRef}>
+            <YearHeadline cycleCount={totalCycles} workWeeks={workWeeks} restWeeks={restWeeks} />
             {now && <NowSentence now={now} />}
             <div className="toolbar">
               {onYearChange && <YearNavigation year={year} onYearChange={onYearChange} onShowToday={showToday} />}
@@ -170,7 +181,15 @@ export function CalendarView({
               />
             </div>
             <NamesNotice year={year} />
-            <section id="calendar" ref={viewRef} tabIndex={-1} className="calendar">
+            <section
+              id="calendar"
+              ref={viewRef}
+              tabIndex={-1}
+              className="calendar"
+              data-intro={intro.step ?? undefined}
+              onPointerDown={intro.step === null ? undefined : intro.skip}
+            >
+              {intro.step !== null && <SkipIntro onSkip={intro.skip} />}
               <Suspense fallback={<div className="calendar-loading" />}>
                 <ViewTransition default="calendar-change">
                   {view === "timeline" && <YearTimeline key={year} {...viewProps} onOpenMonth={openMonth} />}
@@ -190,7 +209,7 @@ export function CalendarView({
             </section>
           </main>
         </div>
-        <HowItWorks />
+        <HowItWorks onReplay={replayIntro} />
       </CycleNamingProvider>
     </MotionConfig>
   );
