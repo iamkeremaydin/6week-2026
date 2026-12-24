@@ -9,6 +9,12 @@
     "month": "Month",
     "agenda": "Agenda"
   },
+  "yearNavigation": {
+    "label": "Year",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "today": "Today"
+  },
   "calendar": {
     "workWeek": "Work Week",
     "restWeek": "Rest Week",

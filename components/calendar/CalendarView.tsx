@@ -1,10 +1,12 @@
 "use client";
 
 import { m, AnimatePresence } from "motion/react";
-import { useState, lazy, Suspense } from "react";
+import { useState, useRef, useEffect, lazy, Suspense } from "react";
 import { useTranslations } from 'next-intl';
 import { useCycleLogic } from "@/hooks/useCycleLogic";
+import { useToday } from "@/hooks/useToday";
 import { Legend } from "./Legend";
+import { YearNavigation } from "./YearNavigation";
 import { SystemControls } from "../SystemControls";
 import { CycleNamingProvider } from "@/lib/context/CycleNamingContext";
 import type { ViewMode } from "@/lib/calendar/types";
@@ -15,6 +17,8 @@ const AgendaList = lazy(() => import("./AgendaList").then(mod => ({ default: mod
 
 export interface CalendarViewProps {
   year?: number;
+  /** Shows the year controls and receives the year the user picks. */
+  onYearChange?: (year: number) => void;
   cycleStartDate?: Date;
   workWeeks?: number;
   restWeeks?: number;
@@ -29,6 +33,7 @@ export interface CalendarViewProps {
  */
 export function CalendarView({
   year = new Date().getFullYear(),
+  onYearChange,
   cycleStartDate = new Date(year, 0, 1),
   workWeeks = 6,
   restWeeks = 1,
@@ -37,6 +42,9 @@ export function CalendarView({
   onToggleDarkMode = () => {},
 }: CalendarViewProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("timeline");
+  const [todayRequests, setTodayRequests] = useState(0);
+  const viewRef = useRef<HTMLDivElement>(null);
+  const today = useToday();
   const tApp = useTranslations('app');
   const tViewModes = useTranslations('viewModes');
   const tHome = useTranslations('home');
@@ -56,6 +64,20 @@ export function CalendarView({
     restWeeks,
     weekStartsOn,
   });
+
+  const handleShowToday = () => {
+    onYearChange?.((today ?? new Date()).getFullYear());
+    setTodayRequests((count) => count + 1);
+  };
+
+  // Runs after the view has switched to the current year
+  useEffect(() => {
+    if (todayRequests > 0) {
+      viewRef.current
+        ?.querySelector('[aria-current]')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [todayRequests]);
 
   const VIEW_MODES = [
     { value: "timeline" as const, label: tViewModes('timeline'), icon: "M4 6h16M4 12h16M4 18h16" },
@@ -84,12 +106,15 @@ export function CalendarView({
             </p>
           </m.div>
 
-          {/* View mode selector */}
+          {/* Year navigation and view mode selector */}
           <m.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="flex justify-center"
+            className="flex flex-wrap items-center justify-center gap-3 sm:gap-4"
           >
+            {onYearChange && (
+              <YearNavigation year={year} onYearChange={onYearChange} onShowToday={handleShowToday} />
+            )}
             <div className="inline-flex bg-white dark:bg-gray-900 rounded-lg p-1 shadow-lg border border-gray-200 dark:border-gray-800 gap-2 sm:gap-1">
               {VIEW_MODES.map((mode) => (
                 <m.button
@@ -130,7 +155,7 @@ export function CalendarView({
           {/* Main content area */}
           <div className="grid lg:grid-cols-[1fr_280px] xl:grid-cols-[1fr_320px] gap-3 sm:gap-4">
             {/* Calendar views */}
-            <div className="bg-white dark:bg-gray-900 rounded-xl p-2 sm:p-3 md:p-4 shadow-lg border border-gray-200 dark:border-gray-800 min-h-[500px] lg:min-h-[700px] overflow-x-hidden">
+            <div ref={viewRef} className="bg-white dark:bg-gray-900 rounded-xl p-2 sm:p-3 md:p-4 shadow-lg border border-gray-200 dark:border-gray-800 min-h-[500px] lg:min-h-[700px] overflow-x-hidden">
               <Suspense fallback={
                 <div className="flex items-center justify-center h-[500px]">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-work-500"></div>
@@ -147,6 +172,7 @@ export function CalendarView({
                     >
                       <YearTimeline
                         key={year}
+                        year={year}
                         blocks={filteredBlocks}
                         currentBlock={currentBlock}
                       />
@@ -162,6 +188,7 @@ export function CalendarView({
                       transition={{ duration: 0.3 }}
                     >
                       <MonthGrid
+                        key={todayRequests}
                         blocks={blocks}
                         year={year}
                         getBlockForDate={getBlockForDate}

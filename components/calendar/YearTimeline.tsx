@@ -15,6 +15,7 @@ const NAMING_HINT_KEY = 'hasSeenCycleNamingHint';
 const subscribeToNothing = () => () => {};
 
 interface YearTimelineProps {
+  year: number;
   blocks: Block[];
   currentBlock?: Block;
 }
@@ -28,7 +29,7 @@ interface CycleData {
  * Vertical timeline view with month indicators and editable cycle names.
  * User-defined cycle names are stored per year and propagate to all components.
  */
-export function YearTimeline({ blocks, currentBlock }: YearTimelineProps) {
+export function YearTimeline({ year, blocks, currentBlock }: YearTimelineProps) {
   const [editingCycle, setEditingCycle] = useState<number | null>(null);
   const [editValue, setEditValue] = useState<string>("");
   const [hoveredMonth, setHoveredMonth] = useState<number | null>(null);
@@ -188,7 +189,7 @@ export function YearTimeline({ blocks, currentBlock }: YearTimelineProps) {
                     {month}
                   </span>
                   <span className="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-500">
-                    2026
+                    {year}
                   </span>
                 </m.div>
               );
@@ -250,6 +251,7 @@ export function YearTimeline({ blocks, currentBlock }: YearTimelineProps) {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: cycleIndex * 0.1, duration: 0.5 }}
+                  aria-current={isCurrentCycle ? "true" : undefined}
                   className="relative"
                 >
                   {/* Start marker on timeline */}

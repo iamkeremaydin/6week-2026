@@ -4,9 +4,13 @@ import { CalendarView } from "@/components/calendar/CalendarView";
 import { m } from "motion/react";
 import { useState, useEffect } from "react";
 import { useTranslations } from 'next-intl';
+import { useToday } from "@/hooks/useToday";
 
 export default function Home() {
   const [isDarkMode, setIsDarkMode] = useState(true);
+  // null follows the current date, so the calendar moves on by itself at New Year
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const today = useToday();
   const t = useTranslations('home');
 
   // Apply dark mode on mount since it's the default theme
@@ -19,12 +23,18 @@ export default function Home() {
     document.documentElement.classList.toggle("dark");
   };
 
+  if (!today) {
+    return null;
+  }
+
+  const currentYear = today.getFullYear();
+
   return (
     <div className="min-h-screen">
       {/* Main calendar */}
       <CalendarView
-        year={2026}
-        cycleStartDate={new Date(2026, 0, 1)}
+        year={selectedYear ?? currentYear}
+        onYearChange={(year) => setSelectedYear(year === currentYear ? null : year)}
         workWeeks={6}
         restWeeks={1}
         weekStartsOn={1}
