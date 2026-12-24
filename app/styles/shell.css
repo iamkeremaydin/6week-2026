@@ -363,7 +363,10 @@
     .filters {
       margin-inline-start: auto;
     }
+  }
 
+  /* From here all controls fit on one row, in both languages and with long cycle names */
+  @media (min-width: 80rem) {
     .filters-inline {
       display: flex;
       align-items: center;

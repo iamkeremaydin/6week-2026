@@ -68,7 +68,7 @@ Week weights: 300, 400, 500, 600, 700, 800, then 400 for rest (`--week-weight`, 
 
 ## Layout
 
-**From 48rem.** Three areas share one grid: a label column, the calendar, and the seventh column. The column starts at the top of the page and carries the next rest date beside the sentence. In the year view it continues through every row to the bottom; in the month and agenda views it ends at the controls, because their rows have seven days instead of seven weeks. From 64rem the filters stand in the toolbar; below that they open from a button. At 1440 × 900 the whole year fits without scrolling; row heights follow the viewport height.
+**From 48rem.** Three areas share one grid: a label column, the calendar, and the seventh column. The column starts at the top of the page and carries the next rest date beside the sentence. In the year view it continues through every row to the bottom; in the month and agenda views it ends at the controls, because their rows have seven days instead of seven weeks. From 80rem the filters stand in the toolbar; below that they open from a button, so the controls always fit on one row. At 1440 × 900 the whole year fits without scrolling; row heights follow the viewport height.
 
 **Phone.** Top bar, sentence, a yellow strip with the next rest week, one row of controls, then the calendar. The view switch is a fixed bar at the bottom.
 

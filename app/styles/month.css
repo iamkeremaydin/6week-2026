@@ -5,7 +5,6 @@
 
   .month-head {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
     padding-inline: var(--gutter);
@@ -13,9 +12,11 @@
   }
 
   .month-head h2 {
-    margin-inline-end: auto;
+    flex: 1;
+    min-inline-size: 0;
     font-family: var(--font-slab);
-    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 3rem);
+    /* The longest name, "September 2026", stays on one line beside the arrows from 360px */
+    font-size: clamp(1.25rem, 6.4vw, 1.75rem);
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.03em;
@@ -169,6 +170,10 @@
 
     .month-head {
       padding-inline-start: calc(var(--gutter) + var(--label-col));
+    }
+
+    .month-head h2 {
+      font-size: clamp(1.75rem, 1.3rem + 1.8vw, 3rem);
     }
 
     .month-head .button {
