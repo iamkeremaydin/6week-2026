@@ -1,0 +1,193 @@
+@layer components {
+  /* A panel next to its button. Without anchor positioning it stands in the middle of the window. */
+  .popover {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    inline-size: min(21rem, calc(100vw - 2rem));
+    block-size: fit-content;
+    max-block-size: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 1rem;
+    overflow: auto;
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 0.75rem 2rem -0.5rem oklch(0 0 0 / 0.35);
+    transition: opacity 150ms, translate 150ms var(--ease);
+  }
+
+  .popover-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .week-details {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .week-details > .icon-button {
+    position: absolute;
+    inset-block-start: 0.35rem;
+    inset-inline-end: 0.35rem;
+  }
+
+  .week-details h3 {
+    padding-inline-end: 2.5rem;
+    padding-block-end: 0.35rem;
+    font-family: var(--font-slab);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .week-details p {
+    overflow-wrap: anywhere;
+  }
+
+  .week-details .shape {
+    display: inline-block;
+    margin-inline-end: 0.25rem;
+  }
+
+  .notice,
+  .empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin: 0.5rem var(--gutter);
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    background: var(--field);
+  }
+
+  .notice p,
+  .empty p {
+    max-inline-size: 44rem;
+    text-wrap: pretty;
+  }
+
+  .empty p {
+    margin-inline-end: auto;
+  }
+
+  /* How it works */
+  .how {
+    display: grid;
+    gap: 1.75rem;
+    padding: 2.5rem var(--gutter) 3rem;
+    border-block-start: 1.5px solid var(--line);
+  }
+
+  .how h2 {
+    font-family: var(--font-slab);
+    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 3rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .how ol {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .how h3 {
+    padding-block-end: 0.25rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .how li p {
+    max-inline-size: 32rem;
+    color: var(--ink-2);
+  }
+
+  .legend ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .legend-shape {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 1.5px solid var(--line);
+    border-radius: 2px;
+  }
+
+  .legend-shape[data-type="rest"] {
+    border-radius: 50%;
+  }
+
+  .legend-shape[data-state="past"] {
+    border-color: var(--past);
+    background: var(--past);
+  }
+
+  .legend-shape[data-type="rest"][data-state="past"] {
+    border-color: var(--sun-deep);
+    background: var(--sun-deep);
+  }
+
+  .legend-shape[data-state="current"] {
+    border-color: var(--ink);
+    background: var(--ink);
+  }
+
+  @media (min-width: 64rem) {
+    .how ol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .popover {
+      inset: auto 0 0;
+      inline-size: 100%;
+      max-inline-size: none;
+      margin: 0;
+      padding: 1.25rem var(--gutter);
+      border-width: 1.5px 0 0;
+      border-radius: 0;
+    }
+
+    .popover .button {
+      flex: 1;
+    }
+  }
+}
+
+@supports (position-area: block-end) {
+  @media (min-width: 48rem) {
+    .popover {
+      position-anchor: --popover-anchor;
+      position-area: block-end;
+      position-try-fallbacks: flip-block;
+      inset: auto;
+      margin: 0.5rem;
+    }
+  }
+}
+
+@starting-style {
+  .popover {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
