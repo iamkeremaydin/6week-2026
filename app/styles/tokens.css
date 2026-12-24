@@ -6,11 +6,9 @@
   --ink: oklch(0.945 0.012 270);
   --ink-2: oklch(0.77 0.03 270);
   --line: oklch(0.57 0.045 270);
-  --past: oklch(0.335 0.055 270);
   --field: oklch(0.27 0.042 270);
   --plate: oklch(0.285 0.055 270);
   --rest: oklch(0.81 0.095 65);
-  --on-rest: oklch(0.26 0.05 50);
   --rest-line: oklch(0.81 0.095 65);
   --band: oklch(0.33 0.045 50);
   --on-band: oklch(0.95 0.025 75);
@@ -18,7 +16,6 @@
 
   --gutter: 1rem;
   --label-col: 5.75rem;
-  --rest-col: 3.75rem;
   --tap: 2.75rem;
   --ease: cubic-bezier(0.3, 0, 0.1, 1);
 }
@@ -28,11 +25,9 @@
   --ink: oklch(0.27 0.085 270);
   --ink-2: oklch(0.46 0.055 270);
   --line: oklch(0.62 0.045 270);
-  --past: oklch(0.885 0.045 270);
   --field: oklch(0.945 0.012 270);
   --plate: oklch(0.915 0.036 270);
   --rest: oklch(0.82 0.13 64);
-  --on-rest: oklch(0.3 0.06 45);
   --rest-line: oklch(0.6 0.13 55);
   --band: oklch(0.945 0.04 75);
   --on-band: oklch(0.3 0.06 45);
@@ -46,7 +41,6 @@
   --ink: oklch(0.95 0.02 75);
   --ink-2: oklch(0.82 0.035 68);
   --line: oklch(0.65 0.05 280);
-  --past: oklch(0.39 0.045 45);
   --field: oklch(0.36 0.048 45);
   --plate: oklch(0.36 0.045 45);
   --band: oklch(0.42 0.06 48);
@@ -58,7 +52,6 @@
   --ink: oklch(0.27 0.085 270);
   --ink-2: oklch(0.4 0.06 270);
   --line: oklch(0.55 0.07 275);
-  --past: oklch(0.975 0.016 72);
   --field: oklch(0.89 0.06 70);
   --plate: oklch(0.975 0.016 72);
   --rest: oklch(0.8 0.13 62);
@@ -70,7 +63,6 @@
   :root {
     --gutter: 1.5rem;
     --label-col: 11rem;
-    --rest-col: 6.5rem;
   }
 }
 
@@ -78,7 +70,6 @@
   :root {
     --gutter: 2.5rem;
     --label-col: 14rem;
-    --rest-col: 8rem;
   }
 }
 
@@ -91,16 +82,6 @@
   --color-line: var(--line);
   --color-field: var(--field);
   --color-rest: var(--rest);
-  --color-on-rest: var(--on-rest);
   --color-band: var(--band);
   --color-on-band: var(--on-band);
 }
-
-/* Weight builds over six work weeks, then lifts */
-[data-week-number="1"] { --week-weight: 300; }
-[data-week-number="2"] { --week-weight: 400; }
-[data-week-number="3"] { --week-weight: 500; }
-[data-week-number="4"] { --week-weight: 600; }
-[data-week-number="5"] { --week-weight: 700; }
-[data-week-number="6"] { --week-weight: 800; }
-[data-week-number="7"] { --week-weight: 400; }

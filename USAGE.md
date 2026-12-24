@@ -13,31 +13,15 @@ Comprehensive guide to using the 6+1 Week Cycle Calendar component.
 
 ## Quick Start
 
-### 1. Basic Integration
+The calendar is a whole page. `app/page.tsx` shows how it is put together: `useToday` gives the date, `usePlace` keeps the visitor's place in the address, and `CalendarView` shows it.
 
-The simplest way to use the calendar:
-
-```tsx
-import { CalendarView } from "@/components/calendar/CalendarView";
-
-export default function MyPage() {
-  return <CalendarView year={2026} />;
-}
-```
-
-This will display a full calendar for 2026 with default settings (6 work weeks + 1 rest week, starting January 1st).
-
-### 2. Custom Configuration
-
-Customize the cycle parameters:
+The length of a cycle can be changed there:
 
 ```tsx
 <CalendarView
-  year={2026}
-  cycleStartDate={new Date(2026, 2, 15)} // Start mid-March
-  workWeeks={4}                           // 4 weeks of work
-  restWeeks={2}                           // 2 weeks of rest
-  weekStartsOn={0}                        // Week starts on Sunday
+  {...props}
+  workWeeks={4} // 4 weeks of work
+  restWeeks={2} // 2 weeks of rest
 />
 ```
 
@@ -45,36 +29,27 @@ Customize the cycle parameters:
 
 ### CalendarView
 
-The main component that includes all three view modes and controls.
+The page with its three levels: the year, a cycle, and the days as months or a list.
 
 #### Props
 
 ```typescript
 interface CalendarViewProps {
-  year?: number;           // Default: current year
-  onYearChange?: (year: number) => void; // Shows the year controls
-  cycleStartDate?: Date;   // Default: January 1st of year
-  workWeeks?: number;      // Default: 6
-  restWeeks?: number;      // Default: 1
-  weekStartsOn?: 0 | 1;   // Default: 1 (Monday)
+  today: Date;
+  defaultYear: number;             // Shown until the visitor picks a year
+  place: Place;                    // Year, cycle and view, see lib/calendar/place.ts
+  onOpen: (place: Place) => void;  // One level deeper
+  onChange: (place: Place) => void; // Another place on the same level
+  onGoUp: (parent: Place) => void; // One level up
+  workWeeks?: number;              // Default: 6
+  restWeeks?: number;              // Default: 1
+  weekStartsOn?: 0 | 1;            // Default: 1 (Monday)
 }
-```
-
-#### Example
-
-```tsx
-<CalendarView
-  year={2026}
-  cycleStartDate={new Date(2026, 0, 1)}
-  workWeeks={6}
-  restWeeks={1}
-  weekStartsOn={1}
-/>
 ```
 
 `CalendarView` needs `LanguageProvider` and `LazyMotion` around it, as in `app/layout.tsx`. It fills the width of the page and sets `data-week` on `<html>`, which gives the page its color in a rest week.
 
-The parts inside it (`YearTimeline`, `MonthGrid`, `AgendaList`, `Filters` and others) share its state and are not meant to be used alone. To build your own interface, use the hook below.
+The parts inside it (`YearPlan`, `CycleLevel`, `DaysLevel` and others) share its state and are not meant to be used alone. To build your own interface, use the hook below.
 
 ## Hook API
 
@@ -225,38 +200,7 @@ if (isWorkWeek(date, blocks)) {
 
 ## Examples
 
-### Example 1: Simple Calendar Display
-
-```tsx
-import { CalendarView } from "@/components/calendar/CalendarView";
-
-export default function Page() {
-  return (
-    <CalendarView year={2026} />
-  );
-}
-```
-
-### Example 2: Custom Cycle Configuration
-
-```tsx
-import { CalendarView } from "@/components/calendar/CalendarView";
-
-export default function Page() {
-  // Academic semester: 10 weeks work, 2 weeks break
-  return (
-    <CalendarView
-      year={2026}
-      cycleStartDate={new Date(2026, 8, 1)} // September 1
-      workWeeks={10}
-      restWeeks={2}
-      weekStartsOn={1}
-    />
-  );
-}
-```
-
-### Example 3: Using the Hook with Custom UI
+### Example 1: Using the Hook with Custom UI
 
 ```tsx
 import { useCycleLogic } from "@/hooks/useCycleLogic";
@@ -292,7 +236,7 @@ export default function CustomCalendar() {
 }
 ```
 
-### Example 4: Programmatic Calendar Generation
+### Example 2: Programmatic Calendar Generation
 
 ```tsx
 import { buildSixPlusOneBlocks } from "@/lib/calendar/cycle-logic";
@@ -348,25 +292,21 @@ Both fonts are self-hosted with `next/font` in `app/layout.tsx`. A replacement n
 
 All texts are in `i18n/locales/en.json` and `tr.json`.
 
-## Year View
+## Levels
 
-- One row per cycle and one column per work week. Rest weeks are circles in the last column.
-- Select a week for its dates, or a month under the rows to open it.
-- Tab moves between cycles; the arrow keys, Home and End move between weeks.
-- Select a cycle's name to change it. Names are stored per year in the browser (`cycle-names-<year>`).
-- On phones, each cycle is a small row that marks today. Select it to open its weeks and its name.
-- The introduction plays once, on the first visit (`hasSeenIntro`). Replay it from "How it works".
+- **Year:** the cycles with their goals and dates. Type a goal and press Enter to go on to the next cycle. Goals are stored per year in the browser as cycle names (`cycle-names-<year>`). Select a cycle to open it.
+- **Cycle:** the weeks of one cycle with their dates. Select a week to open its month.
+- **Days:** month or agenda, with filters.
+
+The back button leads one level up. The address of each level can be saved or shared, for example `?year=2027&cycle=3`. Goals are not part of it.
+
+The introduction plays once, on the first visit (`hasSeenIntro`). Replay it from the link under the year.
+
+## Years
+
+The calendar offers the years in `lib/calendar/years.ts` (2026 and 2027) and opens on the current or the nearest one. The calculation itself works for any year.
 
 ## Advanced Usage
-
-### Changing Years
-
-```tsx
-function MyCalendar() {
-  const [year, setYear] = useState(2026);
-  return <CalendarView year={year} onYearChange={setYear} />;
-}
-```
 
 ### Export to ICS/Calendar Format
 
@@ -512,11 +452,10 @@ Example E2E test (`e2e/calendar.spec.ts`):
 ```typescript
 import { test, expect } from '@playwright/test';
 
-test('calendar view switches work', async ({ page }) => {
+test('opens the months', async ({ page }) => {
   await page.goto('/');
-  
-  // Switch to month view
-  await page.getByRole('button', { name: 'Month' }).click();
+
+  await page.getByRole('button', { name: 'See the days' }).click();
   await expect(page.getByRole('table')).toBeVisible();
 });
 ```

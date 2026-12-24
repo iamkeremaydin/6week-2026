@@ -1,28 +1,21 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { ViewMode } from "@/lib/calendar/types";
+import type { DaysView } from "@/lib/calendar/place";
 
-const VIEWS: ViewMode[] = ["timeline", "month", "agenda"];
+const VIEWS: DaysView[] = ["month", "agenda"];
 
-interface ViewSwitchProps {
-  view: ViewMode;
-  onViewChange: (view: ViewMode) => void;
-}
-
-/** Year, month or agenda. Fixed to the bottom of the screen on phones, within reach of the thumb. */
-export function ViewSwitch({ view, onViewChange }: ViewSwitchProps) {
+/** The days as months or as a list. */
+export function ViewSwitch({ view, onViewChange }: { view: DaysView; onViewChange: (view: DaysView) => void }) {
   const t = useTranslations("views");
 
   return (
-    <div className="view-switch">
-      <div role="group" aria-label={t("label")} className="segments">
-        {VIEWS.map((option) => (
-          <button key={option} type="button" aria-pressed={view === option} onClick={() => onViewChange(option)}>
-            {t(option)}
-          </button>
-        ))}
-      </div>
+    <div role="group" aria-label={t("label")} className="pill-switch">
+      {VIEWS.map((option) => (
+        <button key={option} type="button" aria-pressed={view === option} onClick={() => onViewChange(option)}>
+          {t(option)}
+        </button>
+      ))}
     </div>
   );
 }

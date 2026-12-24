@@ -8,7 +8,7 @@ export function YearSwitch({ year, onYearChange }: { year: number; onYearChange:
   const t = useTranslations("yearNavigation");
 
   return (
-    <div role="group" aria-label={t("label")} className="year-switch">
+    <div role="group" aria-label={t("label")} className="pill-switch">
       {SUPPORTED_YEARS.map((option) => (
         <button key={option} type="button" aria-pressed={option === year} onClick={() => onYearChange(option)}>
           {option}

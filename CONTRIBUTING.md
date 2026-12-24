@@ -71,7 +71,7 @@ We follow conventional commits:
 │   ├── globals.css    # Imports Tailwind and the files in styles/
 │   └── styles/        # Design tokens and one file per area
 ├── components/
-│   ├── calendar/      # The page: headline, introduction, controls and the three views
+│   ├── calendar/      # The page and its three levels: year, cycle, days
 │   ├── icons/         # Icons
 │   ├── Popover.tsx    # Panel next to a button, sheet on phones
 │   └── SystemControls.tsx # Language and theme

@@ -1,6 +1,6 @@
 /* What the levels below the year share, and the cycle level: one shape, cut into its weeks */
 @layer components {
-  .stage:not([data-view="timeline"]) {
+  .stage:not([data-view="year"]) {
     --cut: 0.375rem;
     --corner: 1.5rem;
   }
@@ -17,6 +17,10 @@
     gap: 0 1rem;
     /* The text of the buttons, not their padding, stands on the edge of the page */
     margin-inline: -0.375rem;
+  }
+
+  .level-nav > .pill-switch {
+    margin-inline-end: 0.375rem;
   }
 
   .level-steps {
@@ -172,7 +176,7 @@
   }
 
   @media (min-width: 40rem) {
-    .stage:not([data-view="timeline"]) {
+    .stage:not([data-view="year"]) {
       --cut: 0.5rem;
       --corner: 2rem;
     }

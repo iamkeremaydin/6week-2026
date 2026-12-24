@@ -3,7 +3,7 @@
  * Only the outer corners are round, so that the plates read as parts of one whole and not as separate cards.
  */
 @layer components {
-  .stage[data-view="timeline"] {
+  .stage[data-view="year"] {
     display: flex;
     flex-direction: column;
     min-block-size: 100dvh;
@@ -11,12 +11,12 @@
   }
 
   @media (min-width: 64rem) {
-    .stage[data-view="timeline"] {
+    .stage[data-view="year"] {
       --gutter: clamp(2.5rem, 4.5vw, 6rem);
     }
   }
 
-  .stage[data-view="timeline"] > main,
+  .stage[data-view="year"] > main,
   .plan,
   .plan-year {
     display: flex;
@@ -49,7 +49,7 @@
     letter-spacing: -0.035em;
   }
 
-  .plan-head > .year-switch {
+  .plan-head > .pill-switch {
     justify-self: start;
     margin-block-start: 0.5rem;
   }
@@ -96,13 +96,13 @@
     background: var(--bar-rest);
   }
 
-  .year-switch {
+  .pill-switch {
     display: flex;
     border-radius: 999px;
     background: var(--field);
   }
 
-  .year-switch button {
+  .pill-switch button {
     min-block-size: var(--tap);
     padding-inline: 0.875rem;
     border: 1.5px solid transparent;
@@ -112,7 +112,7 @@
     font-weight: 500;
   }
 
-  .year-switch button[aria-pressed="true"] {
+  .pill-switch button[aria-pressed="true"] {
     border-color: var(--ink);
     background: var(--paper);
     color: var(--ink);
@@ -348,7 +348,13 @@
     }
   }
 
-  .plan-foot > .text-button {
+  .plan-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.75rem;
+  }
+
+  .plan-links > .text-button {
     color: inherit;
     font-weight: 400;
     text-decoration-thickness: 1px;
@@ -380,7 +386,7 @@
       grid-column: 1;
     }
 
-    .plan-head > .year-switch {
+    .plan-head > .pill-switch {
       grid-area: 1 / 2 / span 2;
       margin: 0;
     }
@@ -484,17 +490,6 @@
     .plate:nth-child(8) {
       border-end-end-radius: var(--corner);
     }
-  }
-}
-
-/* The view switch of the deeper levels is fixed to the bottom of a phone; this level has none */
-@media (max-width: 47.99rem) {
-  body:has(.stage[data-view="timeline"]) {
-    padding-block-end: 0;
-  }
-
-  html:has(.stage[data-view="timeline"]) {
-    scroll-padding-block: 1rem;
   }
 }
 

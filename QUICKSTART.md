@@ -22,31 +22,9 @@ Open [http://localhost:3000](http://localhost:3000) (or the port shown in your t
 
 ## Basic Usage
 
-### 1. Import and Use
+The calendar is a whole page, put together in `app/page.tsx`. Change `workWeeks` and `restWeeks` there for another rhythm, and `lib/calendar/years.ts` for other years.
 
-```tsx
-import { CalendarView } from "@/components/calendar/CalendarView";
-
-export default function Page() {
-  return <CalendarView year={2026} />;
-}
-```
-
-That's it! You now have a fully functional calendar.
-
-### 2. Customize Configuration
-
-```tsx
-<CalendarView
-  year={2026}
-  cycleStartDate={new Date(2026, 2, 15)}  // Start mid-March
-  workWeeks={4}                            // 4 work weeks
-  restWeeks={2}                            // 2 rest weeks
-  weekStartsOn={0}                         // Sunday
-/>
-```
-
-### 3. Build Your Own UI
+### Build Your Own UI
 
 ```tsx
 import { useCycleLogic } from "@/hooks/useCycleLogic";
@@ -69,10 +47,10 @@ function MyCalendar() {
 
 ## Key Features
 
-- 📅 **Three Views**: Year, Month, Agenda
-- 🟡 **Rest at a glance**: The seventh column is always rest, and in a rest week it fills the page
+- 📅 **From far to near**: The year in cycles, a cycle in weeks, the days as months or a list
+- 🟠 **Rest at a glance**: Rest is always last, round and apricot, and in a rest week it colors the page
 - 🌓 **Light and dark**: Switch in the top-right corner; the choice is kept
-- 🔍 **Filterable**: By type (work/rest) or cycle number, in every view
+- 🔍 **Filterable**: The days by type (work/rest) or cycle
 - 📱 **Responsive**: Designed separately for phones and desktops
 
 ## Testing
@@ -140,7 +118,7 @@ See [DESIGN.md](./DESIGN.md) for all roles and the contrast they need.
 
 ## Cycle Names
 
-Select the name of a cycle in the year view to change it. Enter or leaving the field saves, Escape cancels. Names are stored per year in the browser.
+Type a goal into a cycle on the first screen. Enter saves and moves on to the next cycle, leaving the field saves, Escape cancels. Goals are stored per year in the browser.
 
 ## Project Structure
 
@@ -153,17 +131,20 @@ Select the name of a cycle in the year view to change it. Enter or leaving the f
 ├── components/
 │   ├── calendar/
 │   │   ├── CalendarView.tsx   # Main container
-│   │   ├── YearTimeline.tsx   # Year view
-│   │   ├── MonthGrid.tsx      # Month view
-│   │   ├── AgendaList.tsx     # Agenda view
-│   │   └── Filters.tsx        # Work/rest and cycle filters
+│   │   ├── YearPlan.tsx       # Level 1: the year
+│   │   ├── CycleLevel.tsx     # Level 2: one cycle
+│   │   ├── DaysLevel.tsx      # Level 3: days, with filters
+│   │   ├── MonthGrid.tsx      # Days as a month
+│   │   └── AgendaList.tsx     # Days as a list
 │   └── icons/
 ├── hooks/
-│   └── useCycleLogic.ts   # State management
+│   ├── useCycleLogic.ts   # Weeks and filters
+│   └── usePlace.ts        # The visitor's place, kept in the address
 ├── i18n/locales/          # Texts in English and Turkish
 └── lib/calendar/
     ├── cycle-logic.ts     # Core functions
-    ├── weeks.ts           # Week states, filters, "now"
+    ├── weeks.ts           # Week states and filters
+    ├── years.ts           # The years on offer
     └── types.ts           # TypeScript types
 ```
 

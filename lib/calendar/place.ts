@@ -5,20 +5,23 @@
 
 import { isSupportedYear } from "./years";
 
+export type DaysView = "month" | "agenda";
+
 export interface Place {
   /** Missing while the visitor has not picked a year. The calendar then follows today. */
   year?: number;
   /** The opened cycle. With a view, the cycle that the view was opened from. */
   cycle?: number;
-  view?: "month" | "agenda";
-  /** 0-11, for the month view. Missing for the month of today. */
+  view?: DaysView;
+  /** 0-11, for the month view. Missing for the month of today, or for January in a year without today. */
   month?: number;
 }
 
-export type Level = "year" | "cycle" | "month" | "agenda";
+export type Level = "year" | "cycle" | "days";
 
 export function getLevel({ view, cycle }: Place): Level {
-  return view ?? (cycle ? "cycle" : "year");
+  if (view) return "days";
+  return cycle ? "cycle" : "year";
 }
 
 /** Reads an address. Anything it does not know is left out. */

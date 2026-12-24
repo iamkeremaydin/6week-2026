@@ -26,45 +26,14 @@
     margin-block-start: 0.5rem;
   }
 
-  .week-details {
-    display: grid;
-    gap: 0.15rem;
-  }
-
-  .week-details > .icon-button {
-    position: absolute;
-    inset-block-start: 0.35rem;
-    inset-inline-end: 0.35rem;
-  }
-
-  .week-details h3 {
-    padding-inline-end: 2.5rem;
-    padding-block-end: 0.35rem;
-    font-family: var(--font-slab);
-    font-size: 1.375rem;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-  }
-
-  .week-details p {
-    overflow-wrap: anywhere;
-  }
-
-  .week-details .shape {
-    display: inline-block;
-    margin-inline-end: 0.25rem;
-  }
-
   .notice,
   .empty {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 0.75rem;
-    margin: 0.5rem var(--gutter);
+    margin-block: 0.5rem 1rem;
     padding: 0.75rem 1rem;
-    border: 1.5px solid var(--line);
     border-radius: 8px;
     background: var(--field);
   }
@@ -83,23 +52,16 @@
   .how {
     display: grid;
     gap: 1.75rem;
-    padding: 2.5rem var(--gutter) 3rem;
+    padding: 2rem var(--gutter) 3rem;
     border-block-start: 1.5px solid var(--line);
   }
 
   .how h2 {
     font-family: var(--font-slab);
-    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 3rem);
+    font-size: 1.5rem;
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.03em;
-  }
-
-  .how-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1.5rem;
   }
 
   .how ol {
@@ -131,29 +93,22 @@
   }
 
   .legend-shape {
-    inline-size: 1.25rem;
+    inline-size: 2rem;
     block-size: 1.25rem;
-    border: 1.5px solid var(--line);
-    border-radius: 2px;
+    background: var(--plate);
   }
 
-  .legend-shape[data-type="rest"] {
-    border-color: var(--rest-line);
-    border-radius: 50%;
+  .legend-shape[data-shape="rest"] {
+    border-radius: 99px;
     background: var(--band);
   }
 
-  .legend-shape[data-state="past"] {
-    border-color: var(--past);
-    background: var(--past);
+  .legend-shape[data-shape="past"] {
+    background: color-mix(in oklab, var(--plate) 50%, var(--paper));
+    border: 1px solid var(--plate);
   }
 
-  .legend-shape[data-type="rest"][data-state="past"] {
-    background: var(--rest);
-  }
-
-  .legend-shape[data-state="current"] {
-    border-color: var(--ink);
+  .legend-shape[data-shape="current"] {
     background: var(--ink);
   }
 

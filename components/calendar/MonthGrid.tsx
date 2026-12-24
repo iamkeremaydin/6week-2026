@@ -1,13 +1,11 @@
 "use client";
 
-import { addDays, addMonths, eachWeekOfInterval, endOfMonth, isSameDay, isSameMonth, startOfMonth } from "date-fns";
+import { addDays, eachWeekOfInterval, endOfMonth, isSameDay, isSameMonth, startOfMonth } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronIcon } from "@/components/icons";
 import { useCycleText } from "@/hooks/useCycleText";
 import { getBlockForDate } from "@/lib/calendar/cycle-logic";
 import type { Block, FilterOptions } from "@/lib/calendar/types";
 import { getLastDay, matchesFilter } from "@/lib/calendar/weeks";
-import { isSupportedYear } from "@/lib/calendar/years";
 import {
   formatDate,
   formatMonthYear,
@@ -24,12 +22,11 @@ interface MonthGridProps {
   blocks: Block[];
   filterOptions: FilterOptions;
   onResetFilter: () => void;
-  onMonthChange: (monthIndex: number, year: number) => void;
-  onYearChange?: (year: number) => void;
+  onMonthChange: (monthIndex: number) => void;
 }
 
 /**
- * One month, one row per week: a rectangle for work, a pill on a yellow band for rest.
+ * One month, one row per week: a rectangle for work, a pill for rest.
  * Each cycle is named once, at its first week in the month.
  */
 export function MonthGrid({
@@ -40,12 +37,10 @@ export function MonthGrid({
   filterOptions,
   onResetFilter,
   onMonthChange,
-  onYearChange,
 }: MonthGridProps) {
   const t = useTranslations("month");
   const tWeek = useTranslations("week");
   const tEmpty = useTranslations("empty");
-  const tYear = useTranslations("year");
   const locale = useLocale();
   const { getCycleTitle, getPosition } = useCycleText();
 
@@ -65,34 +60,8 @@ export function MonthGrid({
   const matches = blocks.filter(isMatch);
   const closestMatch = matches.find((block) => block.start > month) ?? matches.at(-1);
 
-  const renderMonthButton = (offset: -1 | 1) => {
-    const target = addMonths(month, offset);
-    const isReachable = target.getFullYear() === year || (onYearChange !== undefined && isSupportedYear(target.getFullYear()));
-    return (
-      <button
-        type="button"
-        className="button"
-        disabled={!isReachable}
-        aria-label={t(offset === -1 ? "previous" : "next", { month: formatMonthYear(target, locale) })}
-        onClick={() => onMonthChange(target.getMonth(), target.getFullYear())}
-      >
-        {offset === -1 && <ChevronIcon direction="left" />}
-        <span className="long">{formatDate(target, "LLLL", locale)}</span>
-        {offset === 1 && <ChevronIcon direction="right" />}
-      </button>
-    );
-  };
-
   return (
-    <div className="month-view">
-      <div className="month-head">
-        <h2 tabIndex={-1} aria-live="polite">
-          {formatMonthYear(month, locale)}
-        </h2>
-        {renderMonthButton(-1)}
-        {renderMonthButton(1)}
-      </div>
-
+    <div>
       {!hasMatch && (
         <EmptyState
           message={tEmpty("month", { month: formatMonthYear(month, locale) })}
@@ -102,9 +71,9 @@ export function MonthGrid({
             <button
               type="button"
               className="button button-solid"
-              onClick={() => onMonthChange(closestMatch.start.getMonth(), year)}
+              onClick={() => onMonthChange(closestMatch.start.getMonth())}
             >
-              {tYear("openMonth", { month: formatDate(closestMatch.start, "LLLL", locale) })}
+              {t("open", { month: formatDate(closestMatch.start, "LLLL", locale) })}
             </button>
           )}
         </EmptyState>
@@ -131,7 +100,6 @@ export function MonthGrid({
               className="month-row"
               data-type={block?.type}
               data-dimmed={!isMatch(block) || undefined}
-              data-week-number={block && (block.type === "rest" ? 7 : block.weekInCycle)}
             >
               <span role="rowheader" className="month-week">
                 {block && (

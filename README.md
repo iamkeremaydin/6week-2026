@@ -29,12 +29,13 @@ Open [http://localhost:3000](http://localhost:3000)
 
 ## Features
 
-- The whole year on the first screen, divided into cycles of 6 work weeks and 1 rest week
-- Where you are today, and how long until the next rest week
+- The whole year on the first screen, divided into 8 cycles, each with a goal you can type in place
+- From far to near: open a cycle to see its weeks, and a week to see its days
+- Where you are today, and when the next rest week is
 - A short introduction on the first visit, which can be skipped and replayed
-- Three views: Year, Month and Agenda, with work/rest and single-cycle filters
-- Cycle names, stored in the browser
-- Any year, with the next rest week shown across New Year
+- Days as months or as a list, with work/rest and single-cycle filters
+- Goals stay in your browser
+- 2026 and 2027, each planned on its own
 - Turkish and English, light and dark (default)
 - Designed for phones and desktops, usable with a keyboard and a screen reader
 

@@ -49,7 +49,7 @@
     min-block-size: var(--tap);
     padding-inline: 0.9rem;
     border: 1.5px solid var(--line);
-    border-radius: 8px;
+    border-radius: 999px;
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.2;
@@ -91,22 +91,22 @@
 @media (forced-colors: active) {
   .button-solid,
   .filters-toggle[data-active],
-  .segments button[aria-pressed="true"],
-  .week[data-state="current"],
-  .day[aria-current],
-  .agenda-week[aria-current] > button {
+  .pill-switch button[aria-pressed="true"],
+  .day[aria-current] {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
   }
 
-  .week[data-state="past"] {
-    border: 1px dotted CanvasText;
+  .plate,
+  .week-plate,
+  .agenda-week,
+  .day[data-in-week] {
+    border: 1px solid CanvasText;
   }
 
   .shape,
-  .shapes i,
-  .day-marks i,
+  .rhythm i,
   .legend-shape {
     forced-color-adjust: none;
   }

@@ -4,7 +4,7 @@ paths:
   - "lib/preferences.ts"
   - "lib/calendar/cycle-names.ts"
   - "lib/context/**"
-  - "components/calendar/NamingHint.tsx"
+  - "hooks/useIntro.ts"
 ---
 
 # Stored data in live browsers
@@ -13,7 +13,8 @@ paths:
 | --- | --- |
 | `preferred-locale` | `en` or `tr` |
 | `preferred-theme` | `dark` or `light` |
-| `hasSeenCycleNamingHint` | `true` |
+| `hasSeenIntro` | `true` |
+| `hasSeenCycleNamingHint` | `true`; no longer written, but marks a returning visitor |
 | `cycle-names-<year>` | JSON object, cycle number to name: `{"1":"Kickoff"}` |
 
 - Do not rename a key or change a format without reading the old one.

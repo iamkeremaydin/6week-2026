@@ -47,21 +47,19 @@ OKLCH tokens in `app/styles/tokens.css`, switched by two attributes on `<html>`:
 | Role | Used for | Light | Dark | Light, rest week | Dark, rest week |
 | --- | --- | --- | --- | --- | --- |
 | `--paper` | Page | `.985 .004 270` | `.2 .035 270` | `.935 .045 72` | `.29 .045 45` |
-| `--ink` | Text, the current week, selected controls | `.27 .085 270` | `.945 .012 270` | `.27 .085 270` | `.95 .02 75` |
+| `--ink` | Text, today, selected controls | `.27 .085 270` | `.945 .012 270` | `.27 .085 270` | `.95 .02 75` |
 | `--ink-2` | Secondary text | `.46 .055 270` | `.77 .03 270` | `.4 .06 270` | `.82 .035 68` |
-| `--line` | Outlines of future weeks and controls; past weeks without text | `.62 .045 270` | `.57 .045 270` | `.55 .07 275` | `.65 .05 280` |
-| `--past` | Fill of past work weeks | `.885 .045 270` | `.335 .055 270` | `.975 .016 72` | `.39 .045 45` |
+| `--line` | Outlines of controls; mixed into the work part of the bars | `.62 .045 270` | `.57 .045 270` | `.55 .07 275` | `.65 .05 280` |
 | `--field` | Control background | `.945 .012 270` | `.27 .042 270` | `.89 .06 70` | `.36 .048 45` |
-| `--plate` | The parts of the year and of a cycle | `.915 .036 270` | `.285 .055 270` | `.975 .016 72` | `.36 .045 45` |
-| `--rest` | Fill of past rest weeks | `.82 .13 64` | `.81 .095 65` | `.8 .13 62` | `.81 .095 65` |
-| `--on-rest` | Text on `--rest` | `.3 .06 45` | `.26 .05 50` | `.3 .06 45` | `.26 .05 50` |
-| `--rest-line` | Outline of rest weeks; rest shapes without text | `.6 .13 55` | `.81 .095 65` | `.55 .12 52` | `.81 .095 65` |
-| `--band` | Fill of coming rest weeks; rest rows in month and agenda | `.945 .04 75` | `.33 .045 50` | `.89 .07 70` | `.42 .06 48` |
+| `--plate` | Cycles in the year, work weeks everywhere else | `.915 .036 270` | `.285 .055 270` | `.975 .016 72` | `.36 .045 45` |
+| `--rest` | Mixed into the rest part of the bars | `.82 .13 64` | `.81 .095 65` | `.8 .13 62` | `.81 .095 65` |
+| `--rest-line` | Rest shapes without text | `.6 .13 55` | `.81 .095 65` | `.55 .12 52` | `.81 .095 65` |
+| `--band` | Rest weeks | `.945 .04 75` | `.33 .045 50` | `.89 .07 70` | `.42 .06 48` |
 | `--on-band` | Text on `--band` | `.3 .06 45` | `.95 .025 75` | `.3 .06 45` | `.95 .025 75` |
 
-- Text pairs meet 4.5:1. `--line` and `--rest-line` meet 3:1 on `--paper`, so shapes without text can rely on them. `--past` is a fill only and always carries a date.
-- In a rest week `--line` stays indigo, so that work and rest shapes keep their two colors. The dark page is then a deep brown; that is the price of a dark warm color and lasts one week at a time.
-- In the dark theme rest weeks are light shapes with dark text. Large areas use the quiet `--band`.
+- Text pairs meet 4.5:1. `--line` and `--rest-line` meet 3:1 on `--paper`, so outlines of controls can rely on them. Plates and bands are quieter than that, because their text carries the meaning.
+- What has passed is its own color mixed half into the paper, with `--ink-2` text. No opacity, so the text keeps its contrast.
+- In a rest week the ink of the light theme stays indigo. The dark page is then a deep brown; that is the price of a dark warm color and lasts one week at a time.
 
 ## Type
 
@@ -85,7 +83,7 @@ Both are self-hosted through `next/font` with the `latin` and `latin-ext` subset
 
 - 4px base. Page gutter 1rem on phones, 1.5rem from 48rem, then `clamp(2.5rem, 4.5vw, 6rem)` from 64rem. Everything on a page shares its left and right edge.
 - Cuts are 6px on phones and 8px from 40rem. The outer corners are 1.5rem and 2rem.
-- Controls: radius 8px; the switches are pills.
+- Controls are pills. Notices have a radius of 8px.
 - No shadows except under popovers. No gradients.
 - Touch targets are at least 44 × 44px on phones and 40px high with a mouse.
 
@@ -127,22 +125,24 @@ The parts of the year become parts of a cycle. Order: way back and neighbors, nu
 
 ## Days level
 
-**Month view.** One row per week: a rectangle for work, a pill on an apricot band for rest. The cycle is named once, at its first week in the month. The arrows are labeled with the month they lead to and continue into the next year.
+For people who need a date. Reached from a cycle (then filtered to that cycle), or from one quiet link under the year. Month and agenda are two forms of the same level, so the switch between them keeps the place. Filters, the explanation and the legend exist only here.
 
-**Agenda.** Weeks as a list, grouped by cycle. Each row is a button that opens the details. Past weeks are hidden until asked for.
+**Month.** One bar per week: square for work, round and apricot for rest. A cycle is named once, at its first week in the month. The arrows are labeled with the month they lead to and stop at January 2026 and December 2027. Days of another year that complete a week are light, have no bar, and belong to no cycle.
 
-**Filters.** Work/rest and single cycle, applied in all views. In the year and month views other weeks step back (no fill, no outline, lighter text, not clickable) and keep their place, because position has meaning there. The agenda lists only matches. If nothing matches, the view says why and offers one way out. The work/rest switch is also the legend.
+**Agenda.** One shape per cycle, cut into its weeks. A row opens the details: first and last day, position, days until or since, and a link to its month. Past weeks are hidden until asked for, unless everything on the list has passed. The 2026 list ends with an offer to plan 2027.
 
-**Notice.** If the saved names of a year cannot be read, a short notice says that new names for that year will not be kept.
+**Filters.** Work/rest and single cycle. In the month other weeks lose their bar and keep their place, because position has meaning there. The agenda lists only matches. If nothing matches, the view says why and offers one way out. Changing the year clears the cycle filter, because the years are independent.
 
-**Focus.** 3px outline in the current text color, offset by 2px, on every interactive element.
+**Notice.** If the saved names of a year cannot be read, a short notice on every level says that new names for that year will not be kept.
+
+**Focus.** 3px outline in the current text color on every interactive element: 2px outside controls, inside plates and rows.
 
 ## Motion
 
 - Motion explains a change and lasts 150–300ms. There are no entrance animations on load, with two exceptions below.
 - **Introduction:** once, see the Year level.
 - **Rest week:** when the page opens in a rest week, the apricot spreads over the page once (900ms). It waits for no one and does not run together with the introduction.
-- Changing the view cross-fades the calendar only. The headline and controls do not move.
+- Changing the level grows or shrinks the opened cycle, see the Cycle level. Changing between month and agenda cross-fades the calendar only.
 - `prefers-reduced-motion: reduce` removes all movement. The introduction is then skipped and the finished year is shown.
 
 ## Browser support
@@ -151,8 +151,9 @@ Baseline: Safari 16.4, Chrome 111, Firefox 128. Versions are from MDN browser co
 
 | Feature | Native from (Chrome / Firefox / Safari) | Fallback |
 | --- | --- | --- |
-| OKLCH, container queries, `dvh`, `:has()` | Within the baseline | None needed |
+| OKLCH, `color-mix()`, `dvh` | Within the baseline | None needed |
 | View transitions | 111 / 144 / 18 | The view changes at once |
+| `:has()` | 105 / 121 / 15.4 | None needed |
 | Popover | 114 / 125 / 17 | Same element, positioned with CSS; the script handles Escape and outside clicks |
 | Anchor positioning (`position-area`) | 129 / 147 / 26 | Phones: a sheet at the bottom, always. Desktop: a centered card |
 | `@starting-style` | 117 / 129 / 17.5 | Opens without a transition |
@@ -162,8 +163,8 @@ CSS nesting is not used, because it is newer than the baseline.
 
 ## Code
 
-- `app/styles/tokens.css` holds the tokens and maps them into Tailwind's `@theme`; `base.css` the element defaults; the other files hold one area each. Calendar parts use named classes, because state, theme and container queries meet there. Tailwind utilities are for one-off layout.
-- Saved data keeps its keys and formats: `cycle-names-<year>`, `preferred-locale`, `hasSeenCycleNamingHint`, `preferred-theme` (`light` or `dark`, stored only after someone picks one). The introduction uses the new key `hasSeenIntro`.
+- `app/styles/tokens.css` holds the tokens and maps them into Tailwind's `@theme`; `base.css` the element defaults; `plan.css`, `cycle.css` and `days.css` hold one level each, `month.css` and `agenda.css` its two forms. Calendar parts use named classes, because state, theme and container queries meet there. Tailwind utilities are for one-off layout.
+- Saved data keeps its keys and formats: `cycle-names-<year>`, `preferred-locale`, `hasSeenCycleNamingHint`, `preferred-theme` (`light` or `dark`, stored only after someone picks one). The introduction uses the key `hasSeenIntro`. The place of the visitor is only in the address, not in storage.
 - The calendar sets `data-week` on `<html>` and gives the browser bar on phones (`theme-color`) the color of the paper.
 - An inline script in the document head sets the theme and language before the first paint.
 - Dates come only from `lib/calendar/cycle-logic.ts`. The interface never calculates cycles itself.

@@ -1,45 +1,17 @@
+/* Days as a month. Each week is one bar: square for work, round for rest. */
 @layer components {
-  .month-view {
-    padding-block: 0.5rem 1.5rem;
-  }
-
-  .month-head {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding-inline: var(--gutter);
-    padding-block-end: 0.5rem;
-  }
-
-  .month-head h2 {
-    flex: 1;
-    min-inline-size: 0;
-    font-family: var(--font-slab);
-    /* The longest name, "September 2026", stays on one line beside the arrows from 360px */
-    font-size: clamp(1.25rem, 6.4vw, 1.75rem);
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-  }
-
-  .month-head .button {
-    min-inline-size: var(--tap);
-    padding-inline: 0.6rem;
-  }
-
-  .month-head .long {
-    display: none;
+  .month-table {
+    display: grid;
+    gap: var(--cut);
   }
 
   .month-row {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     align-items: center;
-    padding: 0.35rem var(--gutter);
   }
 
   .month-days {
-    padding-block: 0.25rem 0;
     color: var(--ink-2);
     font-size: 0.875rem;
     text-align: center;
@@ -49,21 +21,19 @@
     display: none;
   }
 
-  .month-row[data-type="rest"] {
-    background: var(--band);
-    color: var(--on-band);
-    padding-block: 0.6rem;
-    margin-block: 0.35rem;
-  }
-
   .month-week {
     grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: 0.6rem;
-    padding-block-end: 0.25rem;
+    padding-block: 0.25rem;
     font-size: 0.9375rem;
+  }
+
+  /* A week that has no label takes no space for one */
+  .month-week:empty {
+    padding: 0;
   }
 
   .month-week strong {
@@ -72,25 +42,23 @@
     overflow-wrap: anywhere;
   }
 
-  .month-row:not([data-type="rest"]) .month-week > span {
+  .month-week > span {
     color: var(--ink-2);
   }
 
   .day {
-    --edge: var(--line);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-block-size: 3.1rem;
-    border-block: 1.5px solid transparent;
+    min-block-size: 3rem;
     line-height: 1.1;
   }
 
   .day b {
     font-family: var(--font-slab);
     font-size: 1.1875rem;
-    font-weight: var(--week-weight, 400);
+    font-weight: 500;
     letter-spacing: 0;
   }
 
@@ -99,62 +67,72 @@
     font-weight: 500;
   }
 
-  .day[data-outside] {
-    color: var(--ink-2);
-  }
-
   .day[data-in-week] {
-    border-color: var(--edge);
+    background: var(--plate);
   }
 
-  .day[data-first] {
-    border-inline-start: 1.5px solid var(--edge);
-    border-start-start-radius: var(--corner, 2px);
-    border-end-start-radius: var(--corner, 2px);
-  }
-
-  .day[data-last] {
-    border-inline-end: 1.5px solid var(--edge);
-    border-start-end-radius: var(--corner, 2px);
-    border-end-end-radius: var(--corner, 2px);
-  }
-
-  .day[data-in-week][data-past] {
-    border-color: var(--past);
-    background: var(--past);
-  }
-
-  .month-row[data-type="rest"] .day {
-    --edge: var(--rest-line);
-    --corner: 99px;
+  .month-row[data-type="rest"] .day[data-in-week] {
+    background: var(--band);
     color: var(--on-band);
   }
 
-  .month-row[data-type="rest"]:not([data-dimmed]) .day[data-in-week][data-past] {
-    border-color: var(--rest);
-    background: var(--rest);
-    color: var(--on-rest);
+  .day[data-in-week][data-past] {
+    background: color-mix(in oklab, var(--plate) 50%, var(--paper));
+    color: var(--ink-2);
   }
 
-  .day[aria-current] {
-    border-color: var(--ink) !important;
+  .month-row[data-type="rest"] .day[data-in-week][data-past] {
+    background: color-mix(in oklab, var(--band) 50%, var(--paper));
+  }
+
+  /* Days of the months around this one */
+  .day[data-outside] b {
+    font-weight: 300;
+  }
+
+  /* Days of another year belong to no cycle here, so they have no bar either */
+  .day:not([data-in-week]) {
+    color: var(--ink-2);
+  }
+
+  .month-row:nth-child(2) .day[data-first] {
+    border-start-start-radius: var(--corner);
+  }
+
+  .month-row:nth-child(2) .day[data-last] {
+    border-start-end-radius: var(--corner);
+  }
+
+  .month-row:last-child .day[data-first] {
+    border-end-start-radius: var(--corner);
+  }
+
+  .month-row:last-child .day[data-last] {
+    border-end-end-radius: var(--corner);
+  }
+
+  .month-row[data-type="rest"]:nth-child(n) .day[data-first] {
+    border-start-start-radius: 99px;
+    border-end-start-radius: 99px;
+  }
+
+  .month-row[data-type="rest"]:nth-child(n) .day[data-last] {
+    border-start-end-radius: 99px;
+    border-end-end-radius: 99px;
+  }
+
+  .month-row:nth-child(n) .day[aria-current] {
     background: var(--ink);
-    color: var(--paper) !important;
+    color: var(--paper);
   }
 
-  .month-row[data-type="rest"] .day[aria-current] {
+  .month-row[data-type="rest"]:nth-child(n) .day[aria-current] {
     border-radius: 99px;
   }
 
   /* Weeks outside the filter keep their place but lose their shape */
-  .month-row[data-dimmed] {
+  .month-row[data-dimmed]:nth-child(n) .day:not([aria-current]) {
     background: none;
-    color: var(--ink-2);
-  }
-
-  .month-row[data-dimmed] .day:not([aria-current]) {
-    border-color: transparent !important;
-    background: none !important;
     color: var(--ink-2);
   }
 
@@ -163,35 +141,17 @@
     font-weight: 300;
   }
 
+  .month-row[data-dimmed] .month-week {
+    color: var(--ink-2);
+  }
+
   @media (min-width: 48rem) {
-    .month-view {
-      --row: clamp(4rem, calc((100dvh - 31.5rem) / 5), 7rem);
-      padding-block: 0.75rem 2rem;
-    }
-
-    .month-head {
-      padding-inline-start: calc(var(--gutter) + var(--label-col));
-    }
-
-    .month-head h2 {
-      font-size: clamp(1.75rem, 1.3rem + 1.8vw, 3rem);
-    }
-
-    .month-head .button {
-      padding-inline: 0.75rem;
-    }
-
-    .month-head .long {
-      display: inline;
+    .month-table {
+      --row: clamp(3.5rem, calc((100dvh - 24rem) / 6), 6.5rem);
     }
 
     .month-row {
       grid-template-columns: var(--label-col) repeat(7, minmax(0, 1fr));
-    }
-
-    .month-row[data-type="rest"] {
-      margin-block: 0.25rem;
-      padding-block: 0.5rem;
     }
 
     .month-days {
@@ -219,7 +179,7 @@
     }
 
     .day b {
-      font-size: clamp(1.5rem, 2.2vw, 2.25rem);
+      font-size: clamp(1.375rem, 1.8vw, 2rem);
     }
 
     .day small {

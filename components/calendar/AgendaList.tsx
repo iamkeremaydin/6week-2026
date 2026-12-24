@@ -2,34 +2,49 @@
 
 import { useId, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
+import { differenceInCalendarDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
 import { useCycleText } from "@/hooks/useCycleText";
 import type { Block } from "@/lib/calendar/types";
 import { getLastDay, getWeekState, groupByCycle } from "@/lib/calendar/weeks";
-import { formatDateRange, formatFullDateWithWeekday } from "@/lib/i18n/dateFormats";
+import { isSupportedYear } from "@/lib/calendar/years";
+import { formatDate, formatDateRange, formatFullDateWithWeekday } from "@/lib/i18n/dateFormats";
 import { EmptyState } from "./EmptyState";
 
 interface AgendaListProps {
   year: number;
   today: Date;
-  blocks: Block[];
   /** The weeks that match the filter. */
   matches: Block[];
   onResetFilter: () => void;
-  onYearChange?: (year: number) => void;
-  nextYearRest?: Block;
+  onOpenMonth: (monthIndex: number) => void;
+  onPlanYear: (year: number) => void;
+}
+
+interface AgendaWeekProps {
+  block: Block;
+  today: Date;
+  isStruck: boolean;
+  onOpenMonth: (monthIndex: number) => void;
 }
 
 /** One week. The row is a button that opens the details below it. */
-function AgendaWeek({ block, today, isStruck }: { block: Block; today: Date; isStruck: boolean }) {
+function AgendaWeek({ block, today, isStruck, onOpenMonth }: AgendaWeekProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const detailsId = useId();
   const t = useTranslations("week");
+  const tMonth = useTranslations("month");
   const locale = useLocale();
   const { getPosition } = useCycleText();
   const state = getWeekState(block, today);
   const lastDay = getLastDay(block);
+  const month = state === "current" ? today : block.start;
+  const status = {
+    past: () => t("ended", { days: differenceInCalendarDays(today, lastDay) }),
+    current: () => t("daysLeft", { days: differenceInCalendarDays(lastDay, today) }),
+    future: () => t("starts", { days: differenceInCalendarDays(block.start, today) }),
+  }[state];
 
   return (
     <li
@@ -37,7 +52,6 @@ function AgendaWeek({ block, today, isStruck }: { block: Block; today: Date; isS
       data-type={block.type}
       data-state={state}
       data-struck={isStruck || undefined}
-      data-week-number={block.type === "rest" ? 7 : block.weekInCycle}
       aria-current={state === "current" ? "date" : undefined}
     >
       <button
@@ -46,11 +60,10 @@ function AgendaWeek({ block, today, isStruck }: { block: Block; today: Date; isS
         aria-controls={isExpanded ? detailsId : undefined}
         onClick={() => setIsExpanded(!isExpanded)}
       >
-        <i className={`shape shape-${block.type}`} />
-        <span className="agenda-dates">{formatDateRange(block.start, lastDay, locale)}</span>{" "}
         <span className="agenda-label">
           {block.type === "rest" ? t("rest") : t("number", { week: block.weekInCycle })}
         </span>{" "}
+        <span className="agenda-dates">{formatDateRange(block.start, lastDay, locale)}</span>{" "}
         {state !== "future" && <span className="agenda-state">{t(state)}</span>}
         <ChevronIcon direction={isExpanded ? "up" : "down"} />
       </button>
@@ -77,7 +90,14 @@ function AgendaWeek({ block, today, isStruck }: { block: Block; today: Date; isS
                 <dt>{t("position")}</dt>
                 <dd>{getPosition(block)}</dd>
               </div>
+              <div>
+                <dt>{t("status")}</dt>
+                <dd>{status()}</dd>
+              </div>
             </dl>
+            <button type="button" className="text-button" onClick={() => onOpenMonth(month.getMonth())}>
+              {tMonth("open", { month: formatDate(month, "LLLL", locale) })}
+            </button>
           </m.div>
         )}
       </AnimatePresence>
@@ -89,41 +109,38 @@ function AgendaWeek({ block, today, isStruck }: { block: Block; today: Date; isS
 export function AgendaList({
   year,
   today,
-  blocks,
   matches,
   onResetFilter,
-  onYearChange,
-  nextYearRest,
+  onOpenMonth,
+  onPlanYear,
 }: AgendaListProps) {
   const t = useTranslations("agenda");
   const tEmpty = useTranslations("empty");
+  const tStatus = useTranslations("status");
   const locale = useLocale();
   const { getCycleTitle } = useCycleText();
-  // null until the user picks: hidden by default, but shown when the whole year has passed,
-  // because the list would otherwise be empty
+  // null until the user picks: hidden by default, but shown when everything on the list has passed,
+  // because it would otherwise be empty
   const [showPastChoice, setShowPastChoice] = useState<boolean | null>(null);
   const [isStruck, setIsStruck] = useState(true);
 
   const isPast = (block: Block) => getWeekState(block, today) === "past";
-  const showPast = showPastChoice ?? blocks.every(isPast);
+  const showPast = showPastChoice ?? matches.every(isPast);
   const visible = showPast ? matches : matches.filter((block) => !isPast(block));
 
   return (
-    <div className="agenda-view">
-      <div className="agenda-head">
-        <h2 tabIndex={-1}>{t("heading", { year })}</h2>
-        <div className="agenda-options">
+    <div>
+      <div className="agenda-options">
+        <label className="check">
+          <input type="checkbox" checked={showPast} onChange={(event) => setShowPastChoice(event.target.checked)} />
+          {t("showPastWeeks")}
+        </label>
+        {showPast && (
           <label className="check">
-            <input type="checkbox" checked={showPast} onChange={(event) => setShowPastChoice(event.target.checked)} />
-            {t("showPastWeeks")}
+            <input type="checkbox" checked={isStruck} onChange={(event) => setIsStruck(event.target.checked)} />
+            {t("strikePastWeeks")}
           </label>
-          {showPast && (
-            <label className="check">
-              <input type="checkbox" checked={isStruck} onChange={(event) => setIsStruck(event.target.checked)} />
-              {t("strikePastWeeks")}
-            </label>
-          )}
-        </div>
+        )}
       </div>
 
       {visible.length === 0 && (
@@ -141,30 +158,28 @@ export function AgendaList({
 
       {groupByCycle(visible).map(({ cycleNumber, weeks }) => (
         <section key={cycleNumber} className="agenda-cycle">
-          <h3>{getCycleTitle(cycleNumber)}</h3>
+          <h2>{getCycleTitle(cycleNumber)}</h2>
           <ul>
             {weeks.map((block) => (
-              <AgendaWeek key={block.start.getTime()} block={block} today={today} isStruck={isStruck && isPast(block)} />
+              <AgendaWeek
+                key={block.start.getTime()}
+                block={block}
+                today={today}
+                isStruck={isStruck && isPast(block)}
+                onOpenMonth={onOpenMonth}
+              />
             ))}
           </ul>
         </section>
       ))}
 
-      {nextYearRest && (
-        <div className="agenda-end">
-          <p>
-            {t("endOfYear", { year })}{" "}
-            {t("nextRest", {
-              year: year + 1,
-              range: formatDateRange(nextYearRest.start, getLastDay(nextYearRest), locale),
-            })}
-          </p>
-          {onYearChange && (
-            <button type="button" className="button" onClick={() => onYearChange(year + 1)}>
-              {t("openYear", { year: year + 1 })}
-            </button>
-          )}
-        </div>
+      {isSupportedYear(year + 1) && (
+        <p className="agenda-end">
+          {t("endOfYear", { year })}{" "}
+          <button type="button" className="text-button" onClick={() => onPlanYear(year + 1)}>
+            {tStatus("planYear", { year: year + 1 })}
+          </button>
+        </p>
       )}
     </div>
   );

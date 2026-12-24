@@ -12,11 +12,11 @@ interface YearStatusProps {
   year: number;
   today: Date;
   blocks: Block[];
-  onYearChange?: (year: number) => void;
+  onPlanYear?: (year: number) => void;
 }
 
 /** Today and the next rest week in one line. It never mentions a rest week of another year. */
-export function YearStatus({ year, today, blocks, onYearChange }: YearStatusProps) {
+export function YearStatus({ year, today, blocks, onPlanYear }: YearStatusProps) {
   const t = useTranslations("status");
   const locale = useLocale();
   const { getPosition } = useCycleText();
@@ -36,10 +36,10 @@ export function YearStatus({ year, today, blocks, onYearChange }: YearStatusProp
     <p>
       {t("today", { date: formatDate(today, locale === "tr" ? "d MMMM" : "MMMM d", locale), position: getPosition(current) })}{" "}
       {range ? t("nextRest", { range }) : t("noRestLeft", { year })}
-      {!range && onYearChange && isSupportedYear(year + 1) && (
+      {!range && onPlanYear && isSupportedYear(year + 1) && (
         <>
           {" "}
-          <button type="button" className="text-button" onClick={() => onYearChange(year + 1)}>
+          <button type="button" className="text-button" onClick={() => onPlanYear(year + 1)}>
             {t("planYear", { year: year + 1 })}
           </button>
         </>

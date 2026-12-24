@@ -24,9 +24,17 @@ interface YearPlanProps {
   onSkipIntro: () => void;
   onReplayIntro: () => void;
   onYearChange?: (year: number) => void;
+  /** Leads on to the next year from the end of this one. */
+  onPlanYear?: (year: number) => void;
   onOpenCycle: (cycleNumber: number) => void;
-  /** The cycle the visitor comes back from, and where the page was scrolled to when they opened it. */
-  returnFrom?: { cycle: number; scrollTop: number };
+  onOpenDays: () => void;
+  returnFrom?: ReturnPoint;
+}
+
+/** Where the page was scrolled to when the visitor went deeper, and the cycle they come back from, if any. */
+export interface ReturnPoint {
+  scrollTop: number;
+  cycle?: number;
 }
 
 /**
@@ -69,7 +77,9 @@ export function YearPlan({
   onSkipIntro,
   onReplayIntro,
   onYearChange,
+  onPlanYear,
   onOpenCycle,
+  onOpenDays,
   returnFrom,
 }: YearPlanProps) {
   const t = useTranslations("plan");
@@ -78,13 +88,16 @@ export function YearPlan({
   const locale = useLocale();
   const cycles = groupByCycle(blocks);
   const listRef = useRef<HTMLOListElement>(null);
+  const daysRef = useRef<HTMLButtonElement>(null);
   const returnRef = useRef(returnFrom);
 
-  // Coming back leads to the same place: the same scroll position, with the focus on the cycle that was open
+  // Coming back leads to the same place: the same scroll position, with the focus on what was opened
   useLayoutEffect(() => {
     if (!returnRef.current) return;
     const { cycle, scrollTop } = returnRef.current;
-    const button = listRef.current?.children[cycle - 1]?.querySelector<HTMLElement>(".plate-open");
+    const button = cycle
+      ? listRef.current?.children[cycle - 1]?.querySelector<HTMLElement>(".plate-open")
+      : daysRef.current;
     window.scrollTo({ top: scrollTop, behavior: "instant" });
     button?.focus({ preventScroll: true });
     button?.scrollIntoView({ block: "nearest", behavior: "instant" });
@@ -154,10 +167,15 @@ export function YearPlan({
       </section>
 
       <footer className="plan-foot">
-        <YearStatus year={year} today={today} blocks={blocks} onYearChange={onYearChange} />
-        <button type="button" className="text-button" onClick={onReplayIntro}>
-          {tHow("replay")}
-        </button>
+        <YearStatus year={year} today={today} blocks={blocks} onPlanYear={onPlanYear} />
+        <div className="plan-links">
+          <button ref={daysRef} type="button" className="text-button" onClick={onOpenDays}>
+            {t("days")}
+          </button>
+          <button type="button" className="text-button" onClick={onReplayIntro}>
+            {tHow("replay")}
+          </button>
+        </div>
       </footer>
     </div>
   );

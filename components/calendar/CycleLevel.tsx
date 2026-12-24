@@ -40,7 +40,7 @@ export function CycleLevel({
   const tPlan = useTranslations("plan");
   const tCycle = useTranslations("cycle");
   const tWeek = useTranslations("week");
-  const tYear = useTranslations("year");
+  const tMonth = useTranslations("month");
   const locale = useLocale();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -122,7 +122,7 @@ export function CycleLevel({
                     </span>
                     <ChevronIcon direction="right" />
                     <span className="sr-only">
-                      {formatDateRange(week.start, getLastDay(week), locale)}. {tYear("openMonth", { month: formatDate(week.start, "LLLL", locale) })}
+                      {formatDateRange(week.start, getLastDay(week), locale)}. {tMonth("open", { month: formatDate(week.start, "LLLL", locale) })}
                     </span>
                   </button>
                 </li>

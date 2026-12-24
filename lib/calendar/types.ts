@@ -50,9 +50,6 @@ export type MonthRange = {
 /** User-defined labels for cycles, keyed by cycle number. */
 export type CycleLabels = Record<number, string>;
 
-/** Available calendar view modes. */
-export type ViewMode = "timeline" | "month" | "agenda";
 
 /** Callback signature for cycle label changes. */
 export type CycleLabelChangeHandler = (cycleNumber: number, label: string) => void;
-

@@ -18,12 +18,13 @@ const BLOCK_TYPES = ["all", "work", "rest"] as const;
 /** Work/rest and single-cycle filters. The shapes on the buttons double as the legend. */
 function FilterControls({ cycleNumbers, filterOptions, onFilterChange }: FiltersProps) {
   const t = useTranslations("filters");
+  const tCycle = useTranslations("cycle");
   const { getCycleOption } = useCycleText();
   const selectId = useId();
 
   return (
     <>
-      <div role="group" aria-label={t("type")} className="segments">
+      <div role="group" aria-label={t("type")} className="pill-switch">
         {BLOCK_TYPES.map((type) => (
           <button
             key={type}
@@ -50,7 +51,10 @@ function FilterControls({ cycleNumbers, filterOptions, onFilterChange }: Filters
         <option value="">{t("allCycles")}</option>
         {cycleNumbers.map((cycleNumber) => (
           <option key={cycleNumber} value={cycleNumber}>
-            {getCycleOption(cycleNumber)}
+            {/* The chosen cycle shows its number only, so that a long name is never cut off in the closed list */}
+            {cycleNumber === filterOptions.cycleNumber
+              ? tCycle("name", { number: cycleNumber })
+              : getCycleOption(cycleNumber)}
           </option>
         ))}
       </select>
