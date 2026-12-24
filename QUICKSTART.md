@@ -69,11 +69,11 @@ function MyCalendar() {
 
 ## Key Features
 
-- 📅 **Three Views**: Timeline, Month Grid, Agenda
-- 🎨 **Animated**: Smooth, premium animations
-- 🌓 **Dark Mode**: Toggle in top-right corner
-- 🔍 **Filterable**: By type (work/rest) or cycle number
-- 📱 **Responsive**: Works on all devices
+- 📅 **Three Views**: Year, Month, Agenda
+- 🟡 **Rest at a glance**: The seventh column is always rest, and in a rest week it fills the page
+- 🌓 **Light and dark**: Switch in the top-right corner; the choice is kept
+- 🔍 **Filterable**: By type (work/rest) or cycle number, in every view
+- 📱 **Responsive**: Designed separately for phones and desktops
 
 ## Testing
 
@@ -127,79 +127,44 @@ const blocks = buildSixPlusOneBlocks(
 
 ### Change Colors
 
-Edit `app/globals.css` (Tailwind v4 uses CSS-based configuration):
+Every color is a role in `app/styles/tokens.css`, with one value for each theme and for rest weeks:
 
 ```css
-@theme {
-  /* Customize work cycle colors */
-  --color-work-500: #0ea5e9;
-  --color-work-600: #0284c7;
-  
-  /* Customize rest cycle colors */
-  --color-rest-500: #d946ef;
-  --color-rest-600: #c026d3;
+:root[data-theme="light"] {
+  --paper: oklch(0.985 0.004 255); /* the page */
+  --sun: oklch(0.875 0.165 93);    /* the rest column */
 }
 ```
 
-### Adjust Animations
+See [DESIGN.md](./DESIGN.md) for all roles and the contrast they need.
 
-Use constants from `lib/calendar/constants.ts`:
+## Cycle Names
 
-```tsx
-import { ANIMATION_CONFIG } from "@/lib/calendar/constants";
-
-// In your component
-transition={{ 
-  duration: ANIMATION_CONFIG.DURATION_NORMAL, 
-  delay: ANIMATION_CONFIG.DELAY_STAGGER 
-}}
-```
-
-Or customize inline for specific cases:
-
-```tsx
-transition={{ duration: 0.5, delay: 0.1 }}
-```
-
-## Timeline Features
-
-### Month Indicators
-
-The Timeline view displays month names at the top, showing which months each cycle spans.
-
-### Editable Cycle Labels
-
-Click on the cycle markers to add custom labels:
-
-- Click the marker at the end of each 6+1 cycle
-- Type your label (e.g., "Q1 Review", "Sprint 3")
-- Click ✓ to save or ✕ to cancel
-- Labels persist throughout your session
+Select the name of a cycle in the year view to change it. Enter or leaving the field saves, Escape cancels. Names are stored per year in the browser.
 
 ## Project Structure
 
 ```
 6week/
-├── app/                    # Next.js pages
-│   ├── page.tsx           # Demo page
-│   └── layout.tsx         # Root layout
+├── app/
+│   ├── page.tsx           # The calendar page
+│   ├── layout.tsx         # Root layout
+│   └── styles/            # Design tokens and styles
 ├── components/
-│   ├── calendar/          # Calendar components
+│   ├── calendar/
 │   │   ├── CalendarView.tsx   # Main container
-│   │   ├── YearTimeline.tsx   # Timeline view
+│   │   ├── YearTimeline.tsx   # Year view
 │   │   ├── MonthGrid.tsx      # Month view
 │   │   ├── AgendaList.tsx     # Agenda view
-│   │   └── Legend.tsx         # Controls
-│   └── icons/             # Reusable icons
-│       ├── SunIcon.tsx    # Sun icon
-│       ├── MoonIcon.tsx   # Moon icon
-│       └── index.ts       # Icon exports
+│   │   └── Filters.tsx        # Work/rest and cycle filters
+│   └── icons/
 ├── hooks/
 │   └── useCycleLogic.ts   # State management
+├── i18n/locales/          # Texts in English and Turkish
 └── lib/calendar/
     ├── cycle-logic.ts     # Core functions
-    ├── types.ts           # TypeScript types
-    └── constants.ts       # Configuration constants
+    ├── weeks.ts           # Week states, filters, "now"
+    └── types.ts           # TypeScript types
 ```
 
 ## Performance & Quality

@@ -66,27 +66,23 @@ We follow conventional commits:
 ```
 6week/
 ├── app/                # Next.js app directory
-│   ├── layout.tsx     # Root layout
-│   ├── page.tsx       # Demo page
-│   └── globals.css    # Global styles
+│   ├── layout.tsx     # Root layout: fonts, language, theme
+│   ├── page.tsx       # The calendar page
+│   ├── globals.css    # Imports Tailwind and the files in styles/
+│   └── styles/        # Design tokens and one file per area
 ├── components/
-│   ├── calendar/      # Calendar-specific components
-│   │   ├── CalendarView.tsx
-│   │   ├── YearTimeline.tsx
-│   │   ├── MonthGrid.tsx
-│   │   ├── AgendaList.tsx
-│   │   └── Legend.tsx
-│   └── icons/         # Reusable icon components
-│       ├── SunIcon.tsx
-│       ├── MoonIcon.tsx
-│       └── index.ts
+│   ├── calendar/      # The page: sentence, controls and the three views
+│   ├── icons/         # Icons
+│   ├── Popover.tsx    # Panel next to a button, sheet on phones
+│   └── SystemControls.tsx # Language and theme
 ├── hooks/             # Custom React hooks
-│   └── useCycleLogic.ts
-├── lib/               # Core logic and utilities
-│   └── calendar/      # Calendar calculation functions
-│       ├── cycle-logic.ts
-│       ├── types.ts
-│       └── constants.ts  # Configuration constants
+├── i18n/locales/      # All texts, one file per language
+├── lib/
+│   ├── calendar/      # Cycle calculation and week helpers
+│   ├── context/       # Cycle names
+│   ├── i18n/          # Language provider and date formats
+│   └── preferences.ts # Stored language and theme
+├── test/              # Helpers for tests that render the page
 └── ...
 ```
 
@@ -144,38 +140,6 @@ export function buildSixPlusOneBlocks(config: CycleConfig, year: number): Block[
 }
 ```
 
-### Constants Usage
-
-- Use constants from `lib/calendar/constants.ts` instead of magic numbers
-- Import only what you need for better tree-shaking
-- Add new constants to the file rather than hardcoding values
-
-```typescript
-// Good
-import { ANIMATION_CONFIG, DIMENSIONS } from "@/lib/calendar/constants";
-
-transition={{ 
-  duration: ANIMATION_CONFIG.DURATION_NORMAL,
-  delay: ANIMATION_CONFIG.DELAY_STAGGER 
-}}
-
-// Avoid - magic numbers
-transition={{ 
-  duration: 0.3,
-  delay: 0.01 
-}}
-```
-
-```typescript
-// Good
-import { CYCLE_CONFIG } from "@/lib/calendar/constants";
-
-const totalWeeks = CYCLE_CONFIG.TOTAL_WEEKS_IN_CYCLE;
-
-// Avoid - hardcoded values
-const totalWeeks = 7;
-```
-
 ### React Components
 
 - Use functional components with hooks
@@ -196,45 +160,29 @@ export function MyComponent({ initialValue }: { initialValue: number }) {
 
 ### Styling
 
-- Use Tailwind CSS v4 utility classes
-- Follow the existing color scheme (work/rest colors)
-- Ensure dark mode support with `dark:` classes
-- Keep responsive design in mind
-- Customize colors in `app/globals.css` using the `@theme` block
+Read [DESIGN.md](./DESIGN.md) first. It explains the idea behind the interface and the rules for color, type, spacing and motion.
 
-```tsx
-<div className="bg-white dark:bg-gray-900 p-4 md:p-6 rounded-lg">
-  {/* ... */}
-</div>
-```
+- Use the color roles from `app/styles/tokens.css` (`--ink`, `--sun`, …), never raw values. They switch with the theme and in rest weeks, so there are no `dark:` variants.
+- Put styles for calendar parts in the file of their area in `app/styles/`, inside `@layer components`. Use Tailwind utilities for one-off layout.
+- Tell work and rest apart by shape as well as color.
+- Check 360, 768 and 1440 px, both languages, both themes and a rest week.
 
-**Tailwind v4 Custom Colors:**
+### Texts
 
-```css
-/* In app/globals.css */
-@theme {
-  --color-work-500: #0ea5e9;
-  --color-rest-500: #d946ef;
-}
-```
+- Add every text to both files in `i18n/locales/`. A missing key is a type error.
+- Write full sentence patterns per language. Do not join fragments, and do not add Turkish suffixes to names or numbers that can change.
 
 ### Animations
 
-- Use Motion (Framer Motion) with LazyMotion for optimized bundle size
+- Use CSS for simple state changes, and Motion when an element enters or leaves
 - Use `m` instead of `motion` for all animated elements
-- Keep animations subtle and purposeful
-- Ensure 60fps performance
-- Use animation constants from `lib/calendar/constants.ts`
+- Animations explain a change and last 150-300 ms
+- Respect reduced motion: `MotionConfig` in `CalendarView` and `base.css` handle it
 
 ```tsx
 import { m } from 'motion/react';
-import { ANIMATION_CONFIG } from '@/lib/calendar/constants';
 
-<m.div
-  initial={{ opacity: 0 }}
-  animate={{ opacity: 1 }}
-  transition={{ duration: ANIMATION_CONFIG.DURATION_NORMAL }}
->
+<m.div exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}>
   {/* ... */}
 </m.div>
 ```
@@ -271,7 +219,7 @@ import { test, expect } from '@playwright/test';
 
 test('calendar loads correctly', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText(/6\+1 Week Cycle/i)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 ```
 
@@ -315,22 +263,6 @@ const handler = () => onClick();
 ```
 
 **ESLint will warn** if you write code that prevents compiler optimization.
-
-### Constants Usage
-
-Always use constants instead of magic numbers:
-
-```tsx
-import { ANIMATION_CONFIG, CYCLE_CONFIG } from '@/lib/calendar/constants';
-
-// ✅ Good
-const duration = ANIMATION_CONFIG.DURATION_NORMAL;
-const weeks = CYCLE_CONFIG.DEFAULT_WORK_WEEKS;
-
-// ❌ Avoid
-const duration = 0.3;
-const weeks = 6;
-```
 
 ### Dead Code Detection
 
@@ -382,7 +314,6 @@ Add screenshots for UI changes
 
 ### High Priority
 
-- [ ] Accessibility improvements (ARIA labels, keyboard navigation)
 - [ ] Performance optimizations
 - [ ] Test coverage improvements
 - [ ] Documentation enhancements

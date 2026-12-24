@@ -29,15 +29,16 @@ Open [http://localhost:3000](http://localhost:3000)
 
 ## Features
 
-- Three view modes: Timeline, Month, Agenda
-- Turkish/English language support (auto-detection + manual toggle)
-- Dark mode support (default)
-- Filtering by work/rest weeks
-- Editable cycle labels
-- Fully responsive design
+- One sentence at the top: work or rest week, and how long until that changes
+- Three views: Year, Month and Agenda, with work/rest and single-cycle filters
+- Cycle names, stored in the browser
+- Any year, with the next rest week shown across New Year
+- Turkish and English, light and dark (default)
+- Designed for phones and desktops, usable with a keyboard and a screen reader
 
 ## Documentation
 
+- [Design](./DESIGN.md) - Colors, type, motion and component rules
 - [Quick Start](./QUICKSTART.md) - Installation and basic setup
 - [Usage Guide](./USAGE.md) - API reference and examples
 - [Contributing](./CONTRIBUTING.md) - How to contribute
