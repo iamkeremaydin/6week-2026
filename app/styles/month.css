@@ -50,8 +50,8 @@
   }
 
   .month-row[data-type="rest"] {
-    background: var(--sun);
-    color: var(--on-sun);
+    background: var(--band);
+    color: var(--on-band);
     padding-block: 0.6rem;
     margin-block: 0.35rem;
   }
@@ -125,14 +125,15 @@
   }
 
   .month-row[data-type="rest"] .day {
-    --edge: var(--on-sun);
+    --edge: var(--rest-line);
     --corner: 99px;
-    color: var(--on-sun);
+    color: var(--on-band);
   }
 
   .month-row[data-type="rest"] .day[data-in-week][data-past] {
-    border-color: var(--sun-deep);
-    background: var(--sun-deep);
+    border-color: var(--rest);
+    background: var(--rest);
+    color: var(--on-rest);
   }
 
   .day[aria-current] {

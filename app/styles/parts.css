@@ -131,7 +131,9 @@
   }
 
   .legend-shape[data-type="rest"] {
+    border-color: var(--rest-line);
     border-radius: 50%;
+    background: var(--band);
   }
 
   .legend-shape[data-state="past"] {
@@ -140,8 +142,7 @@
   }
 
   .legend-shape[data-type="rest"][data-state="past"] {
-    border-color: var(--sun-deep);
-    background: var(--sun-deep);
+    background: var(--rest);
   }
 
   .legend-shape[data-state="current"] {

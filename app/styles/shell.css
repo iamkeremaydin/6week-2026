@@ -12,7 +12,7 @@
 
   .rest-column {
     display: none;
-    background: var(--sun);
+    background: var(--band);
     z-index: -1;
   }
 
@@ -52,7 +52,7 @@
   }
 
   .mark circle {
-    fill: var(--sun-deep);
+    fill: var(--rest-line);
   }
 
   .system-controls {
@@ -113,8 +113,8 @@
     align-items: baseline;
     column-gap: 0.5rem;
     padding: 0.6rem var(--gutter);
-    background: var(--sun);
-    color: var(--on-sun);
+    background: var(--band);
+    color: var(--on-band);
   }
 
   .next-rest strong {
@@ -294,11 +294,11 @@
     .system-controls {
       inline-size: var(--rest-col);
       justify-content: center;
-      color: var(--on-sun);
+      color: var(--on-band);
     }
 
     .system-controls :focus-visible {
-      outline-color: var(--on-sun);
+      outline-color: var(--on-band);
     }
 
     .stage > main > .now {

@@ -102,8 +102,8 @@
   }
 
   .agenda-week[data-type="rest"] {
-    background: var(--sun);
-    color: var(--on-sun);
+    background: var(--band);
+    color: var(--on-band);
   }
 
   .agenda-week[data-type="rest"] > button {
@@ -115,7 +115,7 @@
   }
 
   .agenda-week[data-type="rest"] :focus-visible {
-    outline-color: var(--on-sun);
+    outline-color: var(--on-band);
   }
 
   .agenda-week[data-state="current"] {

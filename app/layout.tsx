@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 /** `--paper` of the default theme; CalendarView keeps it in step with the theme and the week. */
-export const viewport: Viewport = { themeColor: "#0c1322" };
+export const viewport: Viewport = { themeColor: "#101526" };
 
 // latin-ext holds ğ, ı, İ and ş
 const heptaSlab = Hepta_Slab({ subsets: ["latin", "latin-ext"], variable: "--font-hepta" });

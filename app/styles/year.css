@@ -17,7 +17,7 @@
     inset-inline-end: 0;
     inline-size: var(--rest-col);
     z-index: -1;
-    background: var(--sun);
+    background: var(--band);
   }
 
   .week-heads,
@@ -36,7 +36,7 @@
   }
 
   .week-heads > :last-child {
-    color: var(--on-sun);
+    color: var(--on-band);
     hyphens: auto;
     overflow-wrap: anywhere;
     font-weight: 600;
@@ -210,19 +210,20 @@
     inline-size: 3.25rem;
     block-size: 3.25rem;
     border-radius: 50%;
-    color: var(--on-sun);
+    color: var(--on-band);
   }
 
   .week[data-type="rest"][data-state="past"] {
-    background: var(--sun-deep);
+    background: var(--rest);
+    color: var(--on-rest);
   }
 
   .week[data-type="rest"][data-state="future"] {
-    border: 2px solid var(--on-sun);
+    border: 2px solid var(--rest-line);
   }
 
   .week[data-type="rest"][data-state="next-year"] {
-    border: 2px dashed var(--on-sun);
+    border: 2px dashed var(--rest-line);
   }
 
   .week[data-type="rest"][data-state="current"] {
@@ -235,7 +236,7 @@
   }
 
   .week[data-type="rest"]:focus-visible {
-    outline-color: var(--on-sun);
+    outline-color: var(--on-band);
   }
 
   @media (hover: hover) {
@@ -254,7 +255,7 @@
   }
 
   .week[data-type="rest"][data-lit]:not([data-state="current"], :disabled) {
-    box-shadow: 0 0 0 3px var(--on-sun);
+    box-shadow: 0 0 0 3px var(--on-band);
   }
 
   /* Weeks outside the filter keep their place but lose their shape */
@@ -265,7 +266,7 @@
   }
 
   .week[data-type="rest"]:disabled {
-    color: var(--on-sun);
+    color: var(--on-band);
   }
 
   .week:disabled b {
@@ -297,14 +298,14 @@
   }
 
   .day-marks [data-day="today"] {
-    background: var(--sun);
+    background: var(--band);
     block-size: 6px;
     align-self: end;
     margin-block-start: -3px;
   }
 
   :root:not([data-theme="light"]) .day-marks [data-day="today"] {
-    background: var(--sun-deep);
+    background: var(--rest);
   }
 
   .week[data-type="rest"] .day-marks {

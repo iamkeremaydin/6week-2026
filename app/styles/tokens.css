@@ -1,16 +1,18 @@
 /* Roles and values are explained in DESIGN.md. Dark is the default theme. */
 
 :root {
-  --paper: oklch(0.195 0.035 266);
+  --paper: oklch(0.2 0.035 270);
   --paper-work: var(--paper);
-  --ink: oklch(0.945 0.012 260);
-  --ink-2: oklch(0.76 0.03 262);
-  --line: oklch(0.55 0.04 264);
-  --past: oklch(0.315 0.045 265);
-  --field: oklch(0.265 0.04 265);
-  --sun: oklch(0.41 0.087 78);
-  --sun-deep: oklch(0.51 0.106 77);
-  --on-sun: oklch(0.95 0.045 90);
+  --ink: oklch(0.945 0.012 270);
+  --ink-2: oklch(0.77 0.03 270);
+  --line: oklch(0.57 0.045 270);
+  --past: oklch(0.335 0.055 270);
+  --field: oklch(0.27 0.042 270);
+  --rest: oklch(0.81 0.095 65);
+  --on-rest: oklch(0.26 0.05 50);
+  --rest-line: oklch(0.81 0.095 65);
+  --band: oklch(0.33 0.045 50);
+  --on-band: oklch(0.95 0.025 75);
   color-scheme: dark;
 
   --gutter: 1rem;
@@ -20,43 +22,43 @@
 }
 
 :root[data-theme="light"] {
-  --paper: oklch(0.985 0.004 255);
-  --ink: oklch(0.25 0.06 264);
-  --ink-2: oklch(0.45 0.045 262);
-  --line: oklch(0.62 0.035 260);
-  --past: oklch(0.895 0.03 262);
-  --field: oklch(0.945 0.01 260);
-  --sun: oklch(0.875 0.165 93);
-  --sun-deep: oklch(0.79 0.155 86);
-  --on-sun: oklch(0.27 0.055 80);
+  --paper: oklch(0.985 0.004 270);
+  --ink: oklch(0.27 0.085 270);
+  --ink-2: oklch(0.46 0.055 270);
+  --line: oklch(0.62 0.045 270);
+  --past: oklch(0.885 0.045 270);
+  --field: oklch(0.945 0.012 270);
+  --rest: oklch(0.82 0.13 64);
+  --on-rest: oklch(0.3 0.06 45);
+  --rest-line: oklch(0.6 0.13 55);
+  --band: oklch(0.945 0.04 75);
+  --on-band: oklch(0.3 0.06 45);
   color-scheme: light;
 }
 
-/* In a rest week the seventh column becomes the page */
+/* In a rest week the color of rest becomes the page */
 :root[data-week="rest"] {
-  --paper: oklch(0.32 0.068 77);
-  --paper-work: oklch(0.195 0.035 266);
-  --ink: oklch(0.945 0.03 92);
-  --ink-2: oklch(0.82 0.045 90);
-  --line: oklch(0.63 0.075 78);
-  --past: oklch(0.395 0.06 77);
-  --field: oklch(0.38 0.07 77);
-  --sun: oklch(0.43 0.092 78);
-  --sun-deep: oklch(0.52 0.108 77);
-  --on-sun: oklch(0.95 0.04 92);
+  --paper: oklch(0.29 0.045 45);
+  --paper-work: oklch(0.2 0.035 270);
+  --ink: oklch(0.95 0.02 75);
+  --ink-2: oklch(0.82 0.035 68);
+  --line: oklch(0.63 0.055 52);
+  --past: oklch(0.39 0.045 45);
+  --field: oklch(0.36 0.048 45);
+  --band: oklch(0.42 0.06 48);
 }
 
 :root[data-theme="light"][data-week="rest"] {
-  --paper: oklch(0.915 0.125 96);
-  --paper-work: oklch(0.985 0.004 255);
-  --ink: oklch(0.25 0.06 264);
-  --ink-2: oklch(0.38 0.05 262);
-  --line: oklch(0.55 0.06 90);
-  --past: oklch(0.965 0.055 98);
-  --field: oklch(0.875 0.115 95);
-  --sun: oklch(0.83 0.16 90);
-  --sun-deep: oklch(0.78 0.155 86);
-  --on-sun: oklch(0.27 0.055 80);
+  --paper: oklch(0.935 0.045 72);
+  --paper-work: oklch(0.985 0.004 270);
+  --ink: oklch(0.27 0.085 270);
+  --ink-2: oklch(0.4 0.06 270);
+  --line: oklch(0.56 0.05 55);
+  --past: oklch(0.975 0.016 72);
+  --field: oklch(0.89 0.06 70);
+  --rest: oklch(0.8 0.13 62);
+  --rest-line: oklch(0.55 0.12 52);
+  --band: oklch(0.89 0.07 70);
 }
 
 @media (min-width: 48rem) {
@@ -83,8 +85,10 @@
   --color-ink-2: var(--ink-2);
   --color-line: var(--line);
   --color-field: var(--field);
-  --color-sun: var(--sun);
-  --color-on-sun: var(--on-sun);
+  --color-rest: var(--rest);
+  --color-on-rest: var(--on-rest);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
 }
 
 /* Weight builds over six work weeks, then lifts */
