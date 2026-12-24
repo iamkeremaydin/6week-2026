@@ -1,58 +1,13 @@
-import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { LazyMotion, domAnimation } from "motion/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
-import Home from "./page";
-
-// Views load lazily, which can take over the default second on a busy machine
-configure({ asyncUtilTimeout: 10_000 });
-vi.setConfig({ testTimeout: 30_000 });
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { click, goals, inCalendar, openApp, plain, setUpApp, title, writeGoal } from "@/test/app";
 
 /** Exactly what the version before multi-year support stored. */
 const NAMES_2026 = '{"1":"Kickoff","8":"Yıl sonu"}';
 
-const status = () => screen.getByRole("status").textContent;
-const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
-const cycleButton = (index: number) => screen.findAllByTitle("Click to edit cycle name").then((all) => all[index]);
+setUpApp(new Date(2027, 0, 1, 12));
 
-async function openApp() {
-  const app = render(
-    <LanguageProvider>
-      <LazyMotion features={domAnimation} strict>
-        <Home />
-      </LazyMotion>
-    </LanguageProvider>
-  );
-  await screen.findAllByTitle(/Click to edit cycle name|Döngü adını düzenlemek/);
-  return app;
-}
-
-async function rename(index: number, name: string) {
-  fireEvent.click(await cycleButton(index));
-  const input = screen.getByPlaceholderText(/Enter cycle name/);
-  fireEvent.change(input, { target: { value: name } });
-  fireEvent.keyDown(input, { key: "Enter" });
-}
-
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date(2027, 0, 1, 12));
-  // jsdom has neither of these
-  vi.stubGlobal("IntersectionObserver", class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  });
-  Element.prototype.scrollIntoView = vi.fn();
-  localStorage.clear();
-  localStorage.setItem("preferred-locale", "en");
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-  vi.useRealTimers();
-});
+const yearSwitch = () => within(screen.getByRole("group", { name: "Year" }));
 
 describe("saved cycle names", () => {
   it("keeps the 2026 value byte-identical while 2027 is edited", async () => {
@@ -60,24 +15,20 @@ describe("saved cycle names", () => {
     const setItem = vi.spyOn(Storage.prototype, "setItem");
     await openApp();
 
-    expect(status()).toBe("2027");
-    expect(await cycleButton(0)).toHaveTextContent("Cycle 1");
+    expect(title()).toBe("Your 2027 plan");
+    expect(goals()[0]).toHaveValue("");
     expect(localStorage.getItem("cycle-names-2027")).toBeNull();
 
-    await rename(0, "New start");
-    expect(await cycleButton(0)).toHaveTextContent("New start");
+    writeGoal(0, "New start");
+    expect(goals()[0]).toHaveValue("New start");
     expect(localStorage.getItem("cycle-names-2027")).toBe('{"1":"New start"}');
 
-    click("Previous year");
-    expect(status()).toBe("2026");
-    expect(await cycleButton(0)).toHaveTextContent("Kickoff");
-    expect(await cycleButton(7)).toHaveTextContent("Yıl sonu");
-    click("Previous year");
-    expect(await cycleButton(0)).toHaveTextContent("Cycle 1");
-    click("Next year");
-    click("Next year");
-    expect(status()).toBe("2027");
-    expect(await cycleButton(0)).toHaveTextContent("New start");
+    click("2026");
+    expect(title()).toBe("Your 2026 plan");
+    expect(goals().map(({ value }) => value)).toEqual(["Kickoff", "", "", "", "", "", "", "Yıl sonu"]);
+    click("2027");
+    expect(title()).toBe("Your 2027 plan");
+    expect(goals()[0]).toHaveValue("New start");
 
     expect(localStorage.getItem("cycle-names-2026")).toBe(NAMES_2026);
     // One edit, one write
@@ -87,21 +38,31 @@ describe("saved cycle names", () => {
   it("adds to the existing 2026 names when 2026 is edited", async () => {
     localStorage.setItem("cycle-names-2026", NAMES_2026);
     await openApp();
-    click("Previous year");
-    await rename(1, "Spring");
+    click("2026");
+    writeGoal(1, "Spring");
     expect(localStorage.getItem("cycle-names-2026")).toBe('{"1":"Kickoff","2":"Spring","8":"Yıl sonu"}');
     expect(localStorage.getItem("cycle-names-2027")).toBeNull();
   });
 
+  it("leaves the names of years that are no longer shown untouched", async () => {
+    localStorage.setItem("cycle-names-2025", '{"3":"Launch"}');
+    localStorage.setItem("cycle-names-2028", '{"1":"Later"}');
+    await openApp();
+    writeGoal(0, "Now");
+    click("2026");
+    writeGoal(0, "Then");
+    expect(localStorage.getItem("cycle-names-2025")).toBe('{"3":"Launch"}');
+    expect(localStorage.getItem("cycle-names-2028")).toBe('{"1":"Later"}');
+  });
+
   it.each(["{broken", "null", "[]", '"text"'])("leaves an unreadable value (%s) untouched", async (stored) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    localStorage.setItem("cycle-names-2025", stored);
+    localStorage.setItem("cycle-names-2026", stored);
     await openApp();
-    click("Previous year");
-    click("Previous year");
-    await rename(2, `Kept for ${stored}`);
-    expect(await cycleButton(2)).toHaveTextContent(`Kept for ${stored}`);
-    expect(localStorage.getItem("cycle-names-2025")).toBe(stored);
+    click("2026");
+    writeGoal(2, `Kept for ${stored}`);
+    expect(goals()[2]).toHaveValue(`Kept for ${stored}`);
+    expect(localStorage.getItem("cycle-names-2026")).toBe(stored);
   });
 
   it("works when storage is unavailable", async () => {
@@ -111,10 +72,10 @@ describe("saved cycle names", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(blocked);
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked);
     await openApp();
-    click("Next year");
-    expect(status()).toBe("2028");
-    await rename(0, "In memory");
-    expect(await cycleButton(0)).toHaveTextContent("In memory");
+    click("2026");
+    expect(title()).toBe("Your 2026 plan");
+    writeGoal(0, "In memory");
+    expect(goals()[0]).toHaveValue("In memory");
   });
 });
 
@@ -122,56 +83,63 @@ describe("displayed year", () => {
   it("moves to the new year when the tab regains focus", async () => {
     vi.setSystemTime(new Date(2026, 11, 31, 23, 59));
     await openApp();
-    expect(status()).toBe("2026");
-    expect(screen.getByText("Currently in cycle #8")).toBeInTheDocument();
+    expect(title()).toBe("Your 2026 plan");
+    expect(screen.getByText(/Week 4 of cycle 8\./)).toBeInTheDocument();
 
     vi.setSystemTime(new Date(2027, 0, 1, 0, 1));
     act(() => void window.dispatchEvent(new Event("focus")));
     // React may attach the focus listener just after the first paint; it then rereads the date itself
-    await waitFor(() => expect(status()).toBe("2027"));
-    expect(screen.getByText("Currently in cycle #1")).toBeInTheDocument();
+    await waitFor(() => expect(title()).toBe("Your 2027 plan"));
+    expect(screen.getByText(/Week 1 of cycle 1\./)).toBeInTheDocument();
   });
 
-  it("marks a current cycle only in the year that contains today", async () => {
+  it("marks the current cycle and week only in the year that contains today", async () => {
     await openApp();
-    expect(await screen.findByText("CURRENT")).toBeInTheDocument();
-    click("Previous year");
-    await waitFor(() => expect(screen.queryByText("CURRENT")).not.toBeInTheDocument());
-    expect(screen.queryByText(/Currently in cycle/)).not.toBeInTheDocument();
-    click("Today");
-    expect(status()).toBe("2027");
-    expect(screen.getByText("CURRENT")).toBeInTheDocument();
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    expect(inCalendar().getByRole("heading", { name: /^Cycle 1\s*You are here$/ })).toBeInTheDocument();
+    click("2026");
+    expect(screen.queryByText("You are here")).not.toBeInTheDocument();
+    expect(screen.getByText("2026 is over.")).toBeInTheDocument();
+
+    click(/Open the weeks of cycle 1$/);
+    expect(document.querySelector("#calendar [aria-current]")).toBeNull();
+    click("Back: Your 2026 plan");
+    await screen.findByRole("heading", { name: "Your 2026 plan" });
+    click("2027");
+    click(/Open the weeks of cycle 1$/);
+    expect(plain(document.querySelector("#calendar [aria-current]"))).toMatch(/^Week 1 This week, 2 days left/);
   });
 
-  it("keeps the month view in the displayed year and returns to today", async () => {
+  it("keeps the month in the displayed year and returns to today", async () => {
     await openApp();
-    click(/^Month/); // the label is rendered twice, for mobile and desktop
+    click("See the days");
     expect(await screen.findByRole("heading", { name: "January 2027" })).toBeInTheDocument();
-    click("Previous year");
-    expect(await screen.findByRole("heading", { name: "January 2026" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Today" })).not.toBeInTheDocument();
+    click("2026");
+    expect(title()).toBe("January 2026");
     click("Today");
-    expect(await screen.findByRole("heading", { name: "January 2027" })).toBeInTheDocument();
+    expect(title()).toBe("January 2027");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
   it("lists the weeks of a past year in the agenda", async () => {
-    await openApp();
-    click(/^Agenda/);
-    const pastWeeks = await screen.findByLabelText("Show Past Weeks");
+    await openApp("?view=agenda");
+    const pastWeeks = await screen.findByLabelText("Show past weeks");
     expect(pastWeeks).not.toBeChecked();
-    expect(screen.getByRole("heading", { name: "Week 1 of Cycle 1" })).toBeInTheDocument();
-    click("Previous year");
+    expect(screen.getByRole("heading", { name: "Cycle 1" })).toBeInTheDocument();
+    expect(inCalendar().getByText("This week")).toBeInTheDocument();
+    click("2026");
     expect(pastWeeks).toBeChecked();
-    expect(screen.getByText("Jan 1 - Jan 4, 2026")).toBeInTheDocument();
-    expect(screen.queryByText("Current")).not.toBeInTheDocument();
+    expect(plain(inCalendar().getAllByRole("listitem")[0])).toMatch(/^Week 1 January 1–4/);
+    expect(inCalendar().queryByText("This week")).not.toBeInTheDocument();
+    fireEvent.click(pastWeeks);
+    expect(screen.getByText("All weeks that match the filter have passed.")).toBeInTheDocument();
   });
 
-  it("labels the year controls in Turkish", async () => {
-    localStorage.setItem("preferred-locale", "tr");
+  it("labels the year controls in both languages", async () => {
     await openApp();
+    expect(yearSwitch().getAllByRole("button").map(plain)).toEqual(["2026", "2027"]);
+    click("Türkçe");
     const group = within(screen.getByRole("group", { name: "Yıl" }));
-    for (const name of ["Önceki yıl", "Sonraki yıl", "Bugün"]) {
-      expect(group.getByRole("button", { name })).toBeInTheDocument();
-    }
+    expect(group.getByRole("button", { name: "2027" })).toHaveAttribute("aria-pressed", "true");
   });
 });

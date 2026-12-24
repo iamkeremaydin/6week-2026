@@ -1,3 +1,3 @@
-export { SunIcon } from "./SunIcon";
-export { MoonIcon } from "./MoonIcon";
-
+export { ChevronIcon } from "./ChevronIcon";
+export { CycleMark } from "./CycleMark";
+export { ThemeIcon } from "./ThemeIcon";

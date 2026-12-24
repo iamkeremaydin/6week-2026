@@ -29,15 +29,19 @@ Open [http://localhost:3000](http://localhost:3000)
 
 ## Features
 
-- Three view modes: Timeline, Month, Agenda
-- Turkish/English language support (auto-detection + manual toggle)
-- Dark mode support (default)
-- Filtering by work/rest weeks
-- Editable cycle labels
-- Fully responsive design
+- The whole year on the first screen, divided into 8 cycles, each with a goal you can type in place
+- From far to near: open a cycle to see its weeks, and a week to see its days
+- Where you are today, and when the next rest week is
+- A short introduction on the first visit, which can be skipped and replayed
+- Days as months or as a list, with work/rest and single-cycle filters
+- Goals stay in your browser
+- 2026 and 2027, each planned on its own
+- Turkish and English, light and dark (default)
+- Designed for phones and desktops, usable with a keyboard and a screen reader
 
 ## Documentation
 
+- [Design](./DESIGN.md) - Colors, type, motion and component rules
 - [Quick Start](./QUICKSTART.md) - Installation and basic setup
 - [Usage Guide](./USAGE.md) - API reference and examples
 - [Contributing](./CONTRIBUTING.md) - How to contribute

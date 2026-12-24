@@ -22,31 +22,9 @@ Open [http://localhost:3000](http://localhost:3000) (or the port shown in your t
 
 ## Basic Usage
 
-### 1. Import and Use
+The calendar is a whole page, put together in `app/page.tsx`. Change `workWeeks` and `restWeeks` there for another rhythm, and `lib/calendar/years.ts` for other years.
 
-```tsx
-import { CalendarView } from "@/components/calendar/CalendarView";
-
-export default function Page() {
-  return <CalendarView year={2026} />;
-}
-```
-
-That's it! You now have a fully functional calendar.
-
-### 2. Customize Configuration
-
-```tsx
-<CalendarView
-  year={2026}
-  cycleStartDate={new Date(2026, 2, 15)}  // Start mid-March
-  workWeeks={4}                            // 4 work weeks
-  restWeeks={2}                            // 2 rest weeks
-  weekStartsOn={0}                         // Sunday
-/>
-```
-
-### 3. Build Your Own UI
+### Build Your Own UI
 
 ```tsx
 import { useCycleLogic } from "@/hooks/useCycleLogic";
@@ -69,11 +47,11 @@ function MyCalendar() {
 
 ## Key Features
 
-- 📅 **Three Views**: Timeline, Month Grid, Agenda
-- 🎨 **Animated**: Smooth, premium animations
-- 🌓 **Dark Mode**: Toggle in top-right corner
-- 🔍 **Filterable**: By type (work/rest) or cycle number
-- 📱 **Responsive**: Works on all devices
+- 📅 **From far to near**: The year in cycles, a cycle in weeks, the days as months or a list
+- 🟠 **Rest at a glance**: Rest is always last, round and apricot, and in a rest week it colors the page
+- 🌓 **Light and dark**: Switch in the top-right corner; the choice is kept
+- 🔍 **Filterable**: The days by type (work/rest) or cycle
+- 📱 **Responsive**: Designed separately for phones and desktops
 
 ## Testing
 
@@ -127,79 +105,47 @@ const blocks = buildSixPlusOneBlocks(
 
 ### Change Colors
 
-Edit `app/globals.css` (Tailwind v4 uses CSS-based configuration):
+Every color is a role in `app/styles/tokens.css`, with one value for each theme and for rest weeks:
 
 ```css
-@theme {
-  /* Customize work cycle colors */
-  --color-work-500: #0ea5e9;
-  --color-work-600: #0284c7;
-  
-  /* Customize rest cycle colors */
-  --color-rest-500: #d946ef;
-  --color-rest-600: #c026d3;
+:root[data-theme="light"] {
+  --paper: oklch(0.985 0.004 255); /* the page */
+  --rest: oklch(0.82 0.13 64);     /* rest weeks */
 }
 ```
 
-### Adjust Animations
+See [DESIGN.md](./DESIGN.md) for all roles and the contrast they need.
 
-Use constants from `lib/calendar/constants.ts`:
+## Cycle Names
 
-```tsx
-import { ANIMATION_CONFIG } from "@/lib/calendar/constants";
-
-// In your component
-transition={{ 
-  duration: ANIMATION_CONFIG.DURATION_NORMAL, 
-  delay: ANIMATION_CONFIG.DELAY_STAGGER 
-}}
-```
-
-Or customize inline for specific cases:
-
-```tsx
-transition={{ duration: 0.5, delay: 0.1 }}
-```
-
-## Timeline Features
-
-### Month Indicators
-
-The Timeline view displays month names at the top, showing which months each cycle spans.
-
-### Editable Cycle Labels
-
-Click on the cycle markers to add custom labels:
-
-- Click the marker at the end of each 6+1 cycle
-- Type your label (e.g., "Q1 Review", "Sprint 3")
-- Click ✓ to save or ✕ to cancel
-- Labels persist throughout your session
+Type a goal into a cycle on the first screen. Enter saves and moves on to the next cycle, leaving the field saves, Escape cancels. Goals are stored per year in the browser.
 
 ## Project Structure
 
 ```
 6week/
-├── app/                    # Next.js pages
-│   ├── page.tsx           # Demo page
-│   └── layout.tsx         # Root layout
+├── app/
+│   ├── page.tsx           # The calendar page
+│   ├── layout.tsx         # Root layout
+│   └── styles/            # Design tokens and styles
 ├── components/
-│   ├── calendar/          # Calendar components
+│   ├── calendar/
 │   │   ├── CalendarView.tsx   # Main container
-│   │   ├── YearTimeline.tsx   # Timeline view
-│   │   ├── MonthGrid.tsx      # Month view
-│   │   ├── AgendaList.tsx     # Agenda view
-│   │   └── Legend.tsx         # Controls
-│   └── icons/             # Reusable icons
-│       ├── SunIcon.tsx    # Sun icon
-│       ├── MoonIcon.tsx   # Moon icon
-│       └── index.ts       # Icon exports
+│   │   ├── YearPlan.tsx       # Level 1: the year
+│   │   ├── CycleLevel.tsx     # Level 2: one cycle
+│   │   ├── DaysLevel.tsx      # Level 3: days, with filters
+│   │   ├── MonthGrid.tsx      # Days as a month
+│   │   └── AgendaList.tsx     # Days as a list
+│   └── icons/
 ├── hooks/
-│   └── useCycleLogic.ts   # State management
+│   ├── useCycleLogic.ts   # Weeks and filters
+│   └── usePlace.ts        # The visitor's place, kept in the address
+├── i18n/locales/          # Texts in English and Turkish
 └── lib/calendar/
     ├── cycle-logic.ts     # Core functions
-    ├── types.ts           # TypeScript types
-    └── constants.ts       # Configuration constants
+    ├── weeks.ts           # Week states and filters
+    ├── years.ts           # The years on offer
+    └── types.ts           # TypeScript types
 ```
 
 ## Performance & Quality

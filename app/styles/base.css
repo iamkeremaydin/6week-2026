@@ -1,0 +1,133 @@
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.45;
+    font-variant-numeric: lining-nums tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  button:not(:disabled),
+  select,
+  label:has(input) {
+    cursor: pointer;
+  }
+
+  button,
+  select,
+  input {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  /* These only receive the focus from a script */
+  h1:focus-visible,
+  h2:focus-visible,
+  .popover:focus-visible,
+  .calendar:focus-visible {
+    outline: none;
+  }
+}
+
+@layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-block-size: var(--tap);
+    padding-inline: 0.9rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .button-solid {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .icon-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--tap);
+    block-size: var(--tap);
+    border-radius: 8px;
+  }
+
+  .button:active,
+  .icon-button:active {
+    transform: translateY(1px);
+  }
+
+  @media (hover: hover) {
+    .button:not(.button-solid):hover,
+    .icon-button:hover {
+      background: color-mix(in oklab, currentColor 12%, transparent);
+    }
+
+    .button-solid:hover {
+      background: color-mix(in oklab, var(--ink) 88%, var(--paper));
+    }
+  }
+}
+
+/* High contrast modes drop backgrounds, which would hide what is current or selected */
+@media (forced-colors: active) {
+  .button-solid,
+  .filters-toggle[data-active],
+  .pill-switch button[aria-pressed="true"],
+  .day[aria-current] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .plate,
+  .week-plate,
+  .agenda-week,
+  .day[data-in-week] {
+    border: 1px solid CanvasText;
+  }
+
+  .shape,
+  .rhythm i,
+  .legend-shape {
+    forced-color-adjust: none;
+  }
+}
+
+@media (min-width: 48rem) and (pointer: fine) {
+  :root {
+    --tap: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

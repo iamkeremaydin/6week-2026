@@ -1,0 +1,87 @@
+/* Roles and values are explained in DESIGN.md. Dark is the default theme. */
+
+:root {
+  --paper: oklch(0.2 0.035 270);
+  --paper-work: var(--paper);
+  --ink: oklch(0.945 0.012 270);
+  --ink-2: oklch(0.77 0.03 270);
+  --line: oklch(0.57 0.045 270);
+  --field: oklch(0.27 0.042 270);
+  --plate: oklch(0.285 0.055 270);
+  --rest: oklch(0.81 0.095 65);
+  --rest-line: oklch(0.81 0.095 65);
+  --band: oklch(0.33 0.045 50);
+  --on-band: oklch(0.95 0.025 75);
+  color-scheme: dark;
+
+  --gutter: 1rem;
+  --label-col: 5.75rem;
+  --tap: 2.75rem;
+  --ease: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+:root[data-theme="light"] {
+  --paper: oklch(0.985 0.004 270);
+  --ink: oklch(0.27 0.085 270);
+  --ink-2: oklch(0.46 0.055 270);
+  --line: oklch(0.62 0.045 270);
+  --field: oklch(0.945 0.012 270);
+  --plate: oklch(0.915 0.036 270);
+  --rest: oklch(0.82 0.13 64);
+  --rest-line: oklch(0.6 0.13 55);
+  --band: oklch(0.945 0.04 75);
+  --on-band: oklch(0.3 0.06 45);
+  color-scheme: light;
+}
+
+/* In a rest week the color of rest becomes the page */
+:root[data-week="rest"] {
+  --paper: oklch(0.29 0.045 45);
+  --paper-work: oklch(0.2 0.035 270);
+  --ink: oklch(0.95 0.02 75);
+  --ink-2: oklch(0.82 0.035 68);
+  --line: oklch(0.65 0.05 280);
+  --field: oklch(0.36 0.048 45);
+  --plate: oklch(0.36 0.045 45);
+  --band: oklch(0.42 0.06 48);
+}
+
+:root[data-theme="light"][data-week="rest"] {
+  --paper: oklch(0.935 0.045 72);
+  --paper-work: oklch(0.985 0.004 270);
+  --ink: oklch(0.27 0.085 270);
+  --ink-2: oklch(0.4 0.06 270);
+  --line: oklch(0.55 0.07 275);
+  --field: oklch(0.89 0.06 70);
+  --plate: oklch(0.975 0.016 72);
+  --rest: oklch(0.8 0.13 62);
+  --rest-line: oklch(0.55 0.12 52);
+  --band: oklch(0.89 0.07 70);
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 1.5rem;
+    --label-col: 11rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gutter: 2.5rem;
+    --label-col: 14rem;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-slab: var(--font-hepta), Rockwell, Georgia, serif;
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-rest: var(--rest);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
+}

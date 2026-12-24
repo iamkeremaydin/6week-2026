@@ -4,7 +4,7 @@ import { tr, enUS } from 'date-fns/locale';
 /**
  * Locale-aware date formatting utilities for Turkish and English.
  * Turkish: Day-first format (1 Ocak 2026)
- * English: Month-first format (Jan 1, 2026)
+ * English: Month-first format (January 1, 2026)
  */
 
 const locales = {
@@ -13,6 +13,9 @@ const locales = {
 } as const;
 
 export type Locale = keyof typeof locales;
+
+/** Dash that keeps both days of a range on one line. */
+const DASH = '\u2060–\u2060';
 
 /**
  * Format a date according to the specified locale and pattern
@@ -25,108 +28,65 @@ export function formatDate(
   return dateFnsFormat(date, formatStr, { locale: locales[locale] });
 }
 
-/**
- * Get month names for a specific locale
- */
-export function getMonthNames(locale: Locale = 'en'): string[] {
-  const months = [];
-  for (let i = 0; i < 12; i++) {
-    const date = new Date(2024, i, 1);
-    months.push(formatDate(date, 'MMMM', locale));
-  }
-  return months;
+/** Short month name: "Dec", "Ara" */
+export function formatShortMonth(date: Date, locale: Locale): string {
+  return formatDate(date, 'MMM', locale);
+}
+
+/** Short weekday names, starting on Monday */
+export function getShortWeekdayNames(locale: Locale): string[] {
+  // 2024-01-01 was a Monday
+  return Array.from({ length: 7 }, (_, index) => formatDate(new Date(2024, 0, index + 1), 'EEE', locale));
+}
+
+interface DateRangeOptions {
+  /** Adds the year at the end */
+  withYear?: boolean;
+  /** Uses short month names */
+  short?: boolean;
 }
 
 /**
- * Get short month names for a specific locale
- */
-export function getShortMonthNames(locale: Locale = 'en'): string[] {
-  const months = [];
-  for (let i = 0; i < 12; i++) {
-    const date = new Date(2024, i, 1);
-    months.push(formatDate(date, 'MMM', locale));
-  }
-  return months;
-}
-
-/**
- * Get weekday names for a specific locale
- */
-export function getWeekdayNames(locale: Locale = 'en'): string[] {
-  const weekdays = [];
-  // Start from Monday (2024-01-01 was a Monday)
-  for (let i = 1; i <= 7; i++) {
-    const date = new Date(2024, 0, i);
-    weekdays.push(formatDate(date, 'EEEE', locale));
-  }
-  return weekdays;
-}
-
-/**
- * Get short weekday names for a specific locale
- */
-export function getShortWeekdayNames(locale: Locale = 'en'): string[] {
-  const weekdays = [];
-  // Start from Monday (2024-01-01 was a Monday)
-  for (let i = 1; i <= 7; i++) {
-    const date = new Date(2024, 0, i);
-    weekdays.push(formatDate(date, 'EEE', locale));
-  }
-  return weekdays;
-}
-
-/**
- * Format a date range according to locale conventions
- * English: "Jan 1 - Jan 7, 2026"
- * Turkish: "1 Oca - 7 Oca 2026"
+ * Format a date range within one year, naming the month once if both days share it
+ * English: "February 8–14, 2027", "November 30 – December 6"
+ * Turkish: "8–14 Şubat 2027", "30 Kasım – 6 Aralık"
+ *
+ * @param lastDay - Last day of the range, inclusive
  */
 export function formatDateRange(
-  startDate: Date,
-  endDate: Date,
-  locale: Locale = 'en'
+  firstDay: Date,
+  lastDay: Date,
+  locale: Locale,
+  { withYear = false, short = false }: DateRangeOptions = {}
 ): string {
-  if (locale === 'tr') {
-    const start = formatDate(startDate, 'd MMM', locale);
-    const end = formatDate(endDate, 'd MMM yyyy', locale);
-    return `${start} - ${end}`;
-  } else {
-    const start = formatDate(startDate, 'MMM d', locale);
-    const end = formatDate(endDate, 'MMM d, yyyy', locale);
-    return `${start} - ${end}`;
-  }
-}
+  const month = (date: Date) => formatDate(date, short ? 'MMM' : 'MMMM', locale);
+  const isSameMonth = firstDay.getMonth() === lastDay.getMonth();
+  const isOneDay = isSameMonth && firstDay.getDate() === lastDay.getDate();
+  const days = isOneDay ? `${firstDay.getDate()}` : `${firstDay.getDate()}${DASH}${lastDay.getDate()}`;
 
-/**
- * Format a full date according to locale conventions
- * English: "January 1, 2026" or "Jan 1, 2026"
- * Turkish: "1 Ocak 2026" or "1 Oca 2026"
- */
-export function formatFullDate(
-  date: Date,
-  locale: Locale = 'en',
-  short: boolean = false
-): string {
   if (locale === 'tr') {
-    return formatDate(date, short ? 'd MMM yyyy' : 'd MMMM yyyy', locale);
-  } else {
-    return formatDate(date, short ? 'MMM d, yyyy' : 'MMMM d, yyyy', locale);
+    const range = isSameMonth
+      ? `${days} ${month(lastDay)}`
+      : `${firstDay.getDate()} ${month(firstDay)} – ${lastDay.getDate()} ${month(lastDay)}`;
+    return withYear ? `${range} ${lastDay.getFullYear()}` : range;
   }
+
+  const range = isSameMonth
+    ? `${month(firstDay)} ${days}`
+    : `${month(firstDay)} ${firstDay.getDate()} – ${month(lastDay)} ${lastDay.getDate()}`;
+  return withYear ? `${range}, ${lastDay.getFullYear()}` : range;
 }
 
 /**
  * Format a date with day of week
  * English: "Monday, January 1, 2026"
- * Turkish: "Pazartesi, 1 Ocak 2026"
+ * Turkish: "1 Ocak 2026 Pazartesi"
  */
 export function formatFullDateWithWeekday(
   date: Date,
   locale: Locale = 'en'
 ): string {
-  if (locale === 'tr') {
-    return formatDate(date, 'EEEE, d MMMM yyyy', locale);
-  } else {
-    return formatDate(date, 'EEEE, MMMM d, yyyy', locale);
-  }
+  return formatDate(date, locale === 'tr' ? 'd MMMM yyyy EEEE' : 'EEEE, MMMM d, yyyy', locale);
 }
 
 /**
@@ -140,4 +100,3 @@ export function formatMonthYear(
 ): string {
   return formatDate(date, 'MMMM yyyy', locale);
 }
-
