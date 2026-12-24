@@ -1,0 +1,595 @@
+@layer components {
+  .year-view {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Browsers without the Popover API need the open sheet above the fixed view switch */
+  .year-view:has(> .popover) {
+    z-index: 20;
+  }
+
+  /* Phones: the column starts with the calendar. On wider screens .rest-column draws it. */
+  .year-view::before {
+    content: "";
+    position: absolute;
+    inset-block: 0 7rem;
+    inset-inline-end: 0;
+    inline-size: var(--rest-col);
+    z-index: -1;
+    background: var(--sun);
+  }
+
+  .week-heads,
+  .weeks {
+    display: grid;
+    grid-template-columns: repeat(var(--work-weeks), minmax(0, 1fr)) var(--rest-col);
+    padding-inline-start: var(--gutter);
+  }
+
+  .week-heads {
+    padding-block: 0.4rem 0.1rem;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .week-heads > :last-child {
+    color: var(--on-sun);
+    font-weight: 600;
+  }
+
+  .week-heads .long {
+    display: none;
+  }
+
+  .past-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 3.5rem;
+    padding-inline: var(--gutter) 0.5rem;
+    inline-size: calc(100% - var(--rest-col));
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: start;
+  }
+
+  .past-toggle svg:first-child {
+    flex: none;
+    color: var(--ink-2);
+  }
+
+  .past-toggle svg:last-child {
+    flex: none;
+    margin-inline-start: auto;
+  }
+
+  .cycle {
+    padding-block-end: 0.35rem;
+  }
+
+  /* The name of a cycle */
+  .cycle-name {
+    inline-size: calc(100% - var(--rest-col));
+    padding-inline-start: calc(var(--gutter) - 0.5rem);
+  }
+
+  .cycle-name button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-content: center;
+    column-gap: 0.6rem;
+    inline-size: 100%;
+    min-block-size: var(--tap);
+    padding: 0.25rem 0.5rem;
+    border-radius: 8px;
+    text-align: start;
+  }
+
+  .cycle-title {
+    padding-inline-end: 1.5rem;
+    font-family: var(--font-slab);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  /* Out of the flow, so that it never starts a line of its own */
+  .cycle-title svg {
+    display: inline;
+    position: absolute;
+    margin: 0.2em 0 0 0.35rem;
+    color: var(--ink-2);
+  }
+
+  .cycle-dates {
+    color: var(--ink-2);
+    font-size: 0.875rem;
+  }
+
+  @media (hover: hover) {
+    .cycle-name button:hover {
+      background: var(--field);
+    }
+  }
+
+  .cycle-input {
+    position: relative;
+    inline-size: 100%;
+    min-block-size: var(--tap);
+    padding: 0.25rem 0.5rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper);
+    font-family: var(--font-slab);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .cycle-input:focus-visible {
+    z-index: 2;
+    outline-offset: 1px;
+  }
+
+  .cycle-input::placeholder {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    color: var(--ink-2);
+    font-weight: 400;
+    opacity: 1;
+  }
+
+  /* A week. Six of them join into one bar; rest stands alone as a circle. */
+  .week {
+    --edge: var(--line);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    min-block-size: 3.25rem;
+    font-family: var(--font-slab);
+    line-height: 1.1;
+  }
+
+  .week b {
+    order: -1;
+    font-size: 1.1875rem;
+    font-weight: var(--week-weight);
+    letter-spacing: 0;
+  }
+
+  .week-month {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .week[data-type="work"][data-run-start] {
+    border-start-start-radius: 2px;
+    border-end-start-radius: 2px;
+  }
+
+  .week[data-type="work"][data-run-end] {
+    border-start-end-radius: 2px;
+    border-end-end-radius: 2px;
+  }
+
+  .week[data-state="past"] {
+    background: var(--past);
+  }
+
+  .week[data-type="work"][data-state="future"] {
+    border-block: 1.5px solid var(--edge);
+  }
+
+  .week[data-type="work"][data-state="future"][data-run-start] {
+    border-inline-start: 1.5px solid var(--edge);
+  }
+
+  .week[data-type="work"][data-state="future"][data-run-end] {
+    border-inline-end: 1.5px solid var(--edge);
+  }
+
+  .week[data-state="current"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .week[data-type="rest"] {
+    grid-column: -2;
+    place-self: center;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    border-radius: 50%;
+    color: var(--on-sun);
+  }
+
+  .week[data-type="rest"][data-state="past"] {
+    background: var(--sun-deep);
+  }
+
+  .week[data-type="rest"][data-state="future"] {
+    border: 2px solid var(--on-sun);
+  }
+
+  .week[data-type="rest"][data-state="next-year"] {
+    border: 2px dashed var(--on-sun);
+  }
+
+  .week[data-type="rest"][data-state="current"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .week:focus-visible {
+    z-index: 1;
+  }
+
+  .week[data-type="rest"]:focus-visible {
+    outline-color: var(--on-sun);
+  }
+
+  @media (hover: hover) {
+    .week:enabled:not([data-state="current"]):hover {
+      background: color-mix(in oklab, var(--ink) 18%, transparent);
+    }
+
+    .week[data-state="current"]:hover {
+      background: color-mix(in oklab, var(--ink) 88%, var(--paper));
+    }
+  }
+
+  /* The month under the pointer in the strip below the rows */
+  .week[data-lit]:not([data-state="current"], :disabled) {
+    box-shadow: inset 0 -5px 0 var(--ink);
+  }
+
+  .week[data-type="rest"][data-lit]:not([data-state="current"], :disabled) {
+    box-shadow: 0 0 0 3px var(--on-sun);
+  }
+
+  /* Weeks outside the filter keep their place but lose their shape */
+  .week:disabled {
+    border-color: transparent !important;
+    background: none;
+    color: var(--ink-2);
+  }
+
+  .week[data-type="rest"]:disabled {
+    color: var(--on-sun);
+  }
+
+  .week:disabled b {
+    font-size: 0.9375rem;
+    font-weight: 300;
+  }
+
+  .week:disabled .day-marks {
+    display: none;
+  }
+
+  .day-marks {
+    position: absolute;
+    inset-inline: 0.35rem;
+    inset-block-end: 0.35rem;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .day-marks i {
+    block-size: 3px;
+    background: currentColor;
+  }
+
+  .day-marks [data-day="future"] {
+    opacity: 0.35;
+  }
+
+  .day-marks [data-day="today"] {
+    background: var(--sun);
+    block-size: 6px;
+    align-self: end;
+    margin-block-start: -3px;
+  }
+
+  :root:not([data-theme="light"]) .day-marks [data-day="today"] {
+    background: var(--sun-deep);
+  }
+
+  .week[data-type="rest"] .day-marks {
+    display: none;
+  }
+
+  /* The current cycle is about twice as tall */
+  .cycle[data-current] .week {
+    min-block-size: 4.75rem;
+  }
+
+  .cycle[data-current] .week b {
+    font-size: 1.5rem;
+  }
+
+  .cycle[data-current] .week[data-type="rest"] {
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    min-block-size: 0;
+  }
+
+  /* The last cycle has no rest week, so its free place points to the next one */
+  .next-year {
+    grid-column-end: -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--rest-col);
+    align-items: center;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: end;
+  }
+
+  .next-year > span:first-child {
+    padding-inline: 0.5rem 0.75rem;
+  }
+
+  .next-year .week {
+    grid-column: 2;
+  }
+
+  .next-year:focus-visible {
+    outline-offset: -3px;
+    border-radius: 8px;
+  }
+
+  @media (hover: hover) {
+    .next-year:enabled:hover > span:first-child {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .hint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    overflow: hidden;
+    inline-size: calc(100% - var(--rest-col));
+    padding-inline-start: var(--gutter);
+    font-size: 0.9375rem;
+  }
+
+  .hint .button {
+    margin-block: 0.35rem;
+  }
+
+  .hint p {
+    padding-block-start: 0.5rem;
+  }
+
+  .months {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 0.75rem var(--gutter) 0;
+    block-size: 7rem;
+  }
+
+  .months button {
+    min-block-size: var(--tap);
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    .months button:hover {
+      background: var(--field);
+    }
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .cycle[data-folded] {
+    display: none;
+  }
+}
+
+@layer components {
+  @media (min-width: 48rem) {
+    /* The whole year fits a laptop screen, whatever its height */
+    .year-view {
+      --row: clamp(3.1rem, calc((100dvh - 27.25rem) / 9), 4.75rem);
+      padding-block-end: 0.75rem;
+    }
+
+    .year-view::before,
+    .past-toggle {
+      display: none;
+    }
+
+    .week-heads {
+      grid-template-columns: var(--label-col) repeat(var(--work-weeks), minmax(0, 1fr)) var(--rest-col);
+      font-size: 0.875rem;
+      text-align: start;
+    }
+
+    .week-heads > span {
+      grid-column: auto;
+      padding-inline-start: 0.75rem;
+    }
+
+    .week-heads > :first-child {
+      grid-column-start: 2;
+    }
+
+    .week-heads > :last-child {
+      padding: 0;
+      text-align: center;
+    }
+
+    .week-heads .long {
+      display: inline;
+    }
+
+    .week-heads .short {
+      display: none;
+    }
+
+    .cycle {
+      display: grid;
+      grid-template-columns: calc(var(--gutter) + var(--label-col)) minmax(0, 1fr);
+      align-items: center;
+      padding-block-end: 0;
+    }
+
+    .cycle-name {
+      inline-size: auto;
+      padding-inline-end: 0.75rem;
+    }
+
+    .cycle-name button {
+      display: grid;
+      gap: 0;
+    }
+
+    .weeks {
+      align-self: stretch;
+      padding-inline-start: 0;
+    }
+
+    .week,
+    .cycle[data-current] .week {
+      flex-flow: row wrap;
+      justify-content: flex-start;
+      align-content: center;
+      align-items: baseline;
+      column-gap: 0.35rem;
+      min-block-size: calc(var(--row) - 6px);
+      margin-block: 3px;
+      padding-inline: 0.75rem 0.25rem;
+    }
+
+    .week b {
+      order: 0;
+      font-size: 1.25rem;
+    }
+
+    .week-month {
+      font-size: 0.875rem;
+    }
+
+    .week[data-type="rest"],
+    .cycle[data-current] .week[data-type="rest"] {
+      flex-flow: column;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 0;
+      margin-block: 1px;
+      padding: 0;
+      inline-size: calc(var(--row) - 2px);
+      block-size: calc(var(--row) - 2px);
+    }
+
+    .week[data-type="rest"] b {
+      order: -1;
+      font-size: 1.1875rem;
+    }
+
+    .week[data-type="rest"] .week-month {
+      font-size: 0.75rem;
+    }
+
+    .cycle[data-current] {
+      --row: clamp(6rem, calc((100dvh - 27.25rem) / 4.5), 9rem);
+    }
+
+    .cycle[data-current] .week b {
+      font-size: 2.25rem;
+    }
+
+    .cycle[data-current] .week-month,
+    .cycle[data-current] .week[data-type="rest"] .week-month {
+      font-size: 1rem;
+    }
+
+    .cycle[data-current] .cycle-title {
+      font-size: 1.375rem;
+    }
+
+    .week[data-type="work"] .day-marks {
+      inset-inline: 0.75rem;
+      inset-block-end: 0.65rem;
+      gap: 3px;
+    }
+
+    .week[data-type="rest"] .day-marks {
+      display: grid;
+      inset-inline: 25%;
+      inset-block-end: 17%;
+    }
+
+    .cycle[data-current] .week[data-type="rest"][data-state="current"] {
+      padding-block-end: 0.85rem;
+    }
+
+    .next-year {
+      font-size: 0.9375rem;
+    }
+
+    .next-year > span:first-child {
+      padding-inline-end: 1.25rem;
+    }
+
+    .hint {
+      grid-column: 2;
+      padding-inline-start: 0.75rem;
+    }
+
+    .months {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      block-size: auto;
+      margin-inline: calc(var(--gutter) + var(--label-col)) var(--rest-col);
+      padding: 0.35rem 0 0;
+    }
+  }
+}
+
+@layer components {
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .week-heads > span {
+      padding-inline-start: 0.5rem;
+    }
+
+    .week[data-type="work"] {
+      column-gap: 0.25rem;
+      padding-inline: 0.5rem 0;
+    }
+
+    .week[data-type="work"] .week-month {
+      font-size: 0.8125rem;
+    }
+
+    .cycle[data-current] .week[data-type="work"] {
+      flex-flow: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding-inline: 0.5rem 0;
+    }
+
+    .cycle[data-current] .week[data-type="work"] b {
+      font-size: 2rem;
+    }
+
+    .week[data-type="work"] .day-marks {
+      inset-inline: 0.5rem;
+    }
+  }
+}

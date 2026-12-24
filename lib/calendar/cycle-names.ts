@@ -86,3 +86,14 @@ export function subscribeToCycleNames(listener: () => void): () => void {
     window.removeEventListener("storage", listener);
   };
 }
+
+/**
+ * Whether new names for a year will survive a reload.
+ * "unreadable": the stored value is damaged and never overwritten. "unsaved": the browser rejected a write.
+ */
+export function getCycleNamesStatus(year: number): "saved" | "unreadable" | "unsaved" {
+  if (readStoredNames(year) === null) {
+    return "unreadable";
+  }
+  return unsavedByYear.has(year) ? "unsaved" : "saved";
+}

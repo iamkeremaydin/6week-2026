@@ -1,415 +1,304 @@
 "use client";
 
-import { m } from "motion/react";
-import { isSameWeek, getMonth, getYear } from "date-fns";
-import { useState, useMemo, useRef, useSyncExternalStore } from "react";
-import { useTranslations, useLocale } from 'next-intl';
-import { formatFullDate, formatDate, type Locale } from "@/lib/i18n/dateFormats";
-import { useCycleNaming } from "@/lib/context/CycleNamingContext";
-import { readStorage, writeStorage } from "@/lib/storage";
-import type { Block } from "@/lib/calendar/types";
+import { useId, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { addDays, isSameDay } from "date-fns";
+import { useLocale, useTranslations } from "next-intl";
+import { ChevronIcon } from "@/components/icons";
+import { Popover } from "@/components/Popover";
+import { useCycleText } from "@/hooks/useCycleText";
+import type { Block, FilterOptions } from "@/lib/calendar/types";
+import { getLastDay, getWeekState, groupByCycle, matchesFilter, type Cycle } from "@/lib/calendar/weeks";
+import { formatDate, formatDateRange, formatShortMonth } from "@/lib/i18n/dateFormats";
+import { CycleName } from "./CycleName";
+import { EmptyState } from "./EmptyState";
+import { NamingHint } from "./NamingHint";
+import { WeekDetails } from "./WeekDetails";
 
-const NAMING_HINT_KEY = 'hasSeenCycleNamingHint';
-
-/** The hint only changes through this component, so there is nothing to subscribe to. */
-const subscribeToNothing = () => () => {};
+/** One past cycle is as quick to scan as the button that would hide it. */
+const MIN_FOLDED_CYCLES = 2;
 
 interface YearTimelineProps {
   year: number;
+  today: Date;
   blocks: Block[];
-  currentBlock?: Block;
+  filterOptions: FilterOptions;
+  onResetFilter: () => void;
+  onOpenMonth: (monthIndex: number) => void;
+  onYearChange?: (year: number) => void;
+  nextYearRest?: Block;
 }
 
-interface CycleData {
-  cycleNumber: number;
-  weeks: Block[];
+/** Day and month in the order of the language. The month is shown where it helps. */
+function WeekDate({ date, showMonth }: { date: Date; showMonth: boolean }) {
+  const locale = useLocale();
+  const day = <b>{date.getDate()}</b>;
+  const month = showMonth && <span className="week-month">{formatShortMonth(date, locale)}</span>;
+  return locale === "tr" ? <>{day} {month}</> : <>{month} {day}</>;
+}
+
+/** Seven marks for the days of the current week. */
+function DayMarks({ block, today }: { block: Block; today: Date }) {
+  const days = Array.from({ length: 7 }, (_, index) => addDays(block.start, index)).filter((day) => day < block.end);
+  return (
+    <span className="day-marks" aria-hidden="true">
+      {days.map((day) => (
+        <i key={day.getTime()} data-day={isSameDay(day, today) ? "today" : day < today ? "past" : "future"} />
+      ))}
+    </span>
+  );
+}
+
+/** Past cycles as small squares and dots. */
+function PastMiniature({ cycles, workWeeks }: { cycles: Cycle[]; workWeeks: number }) {
+  const width = workWeeks * 7 + 6;
+  return (
+    <svg width={width} height={cycles.length * 6} viewBox={`0 0 ${width} ${cycles.length * 6}`} fill="currentColor" aria-hidden="true">
+      {cycles.map(({ cycleNumber, weeks }, row) =>
+        weeks.map(({ type, weekInCycle }) =>
+          type === "rest" ? (
+            <circle key={`${cycleNumber}-${weekInCycle}`} cx={width - 4} cy={row * 6 + 2} r="2.25" />
+          ) : (
+            <rect key={`${cycleNumber}-${weekInCycle}`} x={(weekInCycle - 1) * 7} y={row * 6} width="5.5" height="4" />
+          )
+        )
+      )}
+    </svg>
+  );
 }
 
 /**
- * Vertical timeline view with month indicators and editable cycle names.
- * User-defined cycle names are stored per year and propagate to all components.
+ * The year as rows of seven weeks, one row per cycle. The last column is always rest.
+ * On phones, past cycles fold away so that the current week is on the first screen.
  */
-export function YearTimeline({ year, blocks, currentBlock }: YearTimelineProps) {
-  const [editingCycle, setEditingCycle] = useState<number | null>(null);
-  const [editValue, setEditValue] = useState<string>("");
-  const [hoveredMonth, setHoveredMonth] = useState<number | null>(null);
-  const [isHintDismissed, setIsHintDismissed] = useState(false);
-  const hasSeenHint = useSyncExternalStore(
-    subscribeToNothing,
-    () => Boolean(readStorage(NAMING_HINT_KEY)),
-    () => true
-  );
-  const showNamingHint = !hasSeenHint && !isHintDismissed;
-  const cycleRefs = useRef<Map<number, HTMLDivElement>>(new Map());
-  const { getCycleName, setCycleName } = useCycleNaming();
-  const t = useTranslations('timeline');
-  const tCalendar = useTranslations('calendar');
-  const tMonths = useTranslations('months');
-  const locale = useLocale() as Locale;
+export function YearTimeline({
+  year,
+  today,
+  blocks,
+  filterOptions,
+  onResetFilter,
+  onOpenMonth,
+  onYearChange,
+  nextYearRest,
+}: YearTimelineProps) {
+  const t = useTranslations("year");
+  const tWeek = useTranslations("week");
+  const tEmpty = useTranslations("empty");
+  const locale = useLocale();
+  const { getCycleTitle, getPosition } = useCycleText();
+  const listId = useId();
+  const [showPast, setShowPast] = useState(false);
+  const [details, setDetails] = useState<{ block: Block; anchor: HTMLElement } | null>(null);
+  const [litMonth, setLitMonth] = useState<number | null>(null);
+  // The one week per cycle that the Tab key reaches; arrow keys move between weeks
+  const [tabStops, setTabStops] = useState<Record<number, number>>({});
 
-  // Month names from translations (no emojis)
-  const MONTHS = useMemo(() => [
-    tMonths('january'),
-    tMonths('february'),
-    tMonths('march'),
-    tMonths('april'),
-    tMonths('may'),
-    tMonths('june'),
-    tMonths('july'),
-    tMonths('august'),
-    tMonths('september'),
-    tMonths('october'),
-    tMonths('november'),
-    tMonths('december'),
-  ], [tMonths]);
+  const cycles = groupByCycle(blocks);
+  // Work weeks have a column each; all rest weeks of a cycle share the last one
+  const workWeeks = Math.max(1, ...blocks.filter(({ type }) => type === "work").map(({ weekInCycle }) => weekInCycle));
+  const isMatch = (block: Block) => matchesFilter(block, filterOptions);
+  const isPastCycle = ({ weeks }: Cycle) => weeks.every((week) => getWeekState(week, today) === "past");
+  const pastCycles = cycles.filter(isPastCycle);
+  const canFold = pastCycles.length >= MIN_FOLDED_CYCLES && pastCycles.length < cycles.length;
+  const isFilterInPast = pastCycles.some(({ cycleNumber }) => cycleNumber === filterOptions.cycleNumber);
+  const isFolded = canFold && !showPast && !isFilterInPast;
+  const currentCycle = cycles.find(({ weeks }) => weeks.some((week) => getWeekState(week, today) === "current"));
+  const hintCycle = currentCycle ?? cycles[0];
 
-  // Group blocks into cycles
-  const cycles = useMemo((): CycleData[] => {
-    const cycleMap = new Map<number, Block[]>();
-    
-    blocks.forEach((block) => {
-      const cycleBlocks = cycleMap.get(block.cycleNumber) || [];
-      cycleBlocks.push(block);
-      cycleMap.set(block.cycleNumber, cycleBlocks);
+  const getTabStop = ({ cycleNumber, weeks }: Cycle) => {
+    const enabled = weeks.filter(isMatch);
+    const chosen =
+      enabled.find((week) => week.weekInCycle === tabStops[cycleNumber]) ??
+      enabled.find((week) => getWeekState(week, today) === "current") ??
+      enabled[0];
+    return chosen?.weekInCycle;
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    const grid = event.currentTarget;
+    const current = (event.target as HTMLElement).closest<HTMLElement>("[data-week-number]");
+    if (!current) return;
+
+    const all = [...grid.querySelectorAll<HTMLButtonElement>("button[data-week-number]:enabled")];
+    const index = all.findIndex((week) => week === current);
+    const inRow = all.filter((week) => week.dataset.cycle === current.dataset.cycle);
+    const inColumn = all.filter((week) => week.dataset.weekNumber === current.dataset.weekNumber);
+    const candidates = {
+      ArrowRight: all.slice(index + 1),
+      ArrowLeft: all.slice(0, index).reverse(),
+      ArrowDown: inColumn.slice(inColumn.indexOf(current as HTMLButtonElement) + 1),
+      ArrowUp: inColumn.slice(0, inColumn.indexOf(current as HTMLButtonElement)).reverse(),
+      Home: inRow,
+      End: [...inRow].reverse(),
+    }[event.key];
+    if (!candidates) return;
+
+    event.preventDefault();
+    // Folded weeks cannot take the focus, so the first one that does is the next visible week
+    candidates.some((week) => {
+      week.focus();
+      return document.activeElement === week;
     });
-
-    return Array.from(cycleMap.entries()).map(([cycleNumber, weeks]) => ({
-      cycleNumber,
-      weeks,
-    }));
-  }, [blocks]);
-
-  // Map months (0-11) to cycle numbers that contain them
-  // For months with multiple cycles, prefer the cycle that starts in that month
-  const monthToCycleMap = useMemo(() => {
-    const map = new Map<number, number>();
-    const monthWeekCounts = new Map<number, Map<number, number>>(); // month -> cycle -> week count
-    
-    cycles.forEach((cycle) => {
-      cycle.weeks.forEach((week) => {
-        const month = getMonth(week.start);
-        if (!monthWeekCounts.has(month)) {
-          monthWeekCounts.set(month, new Map());
-        }
-        const cycleCounts = monthWeekCounts.get(month)!;
-        cycleCounts.set(cycle.cycleNumber, (cycleCounts.get(cycle.cycleNumber) || 0) + 1);
-      });
-    });
-
-    // For each month, choose the cycle with most weeks, or the one that starts in that month
-    monthWeekCounts.forEach((cycleCounts, month) => {
-      let bestCycle = -1;
-      let maxWeeks = 0;
-      const startCycle = cycles.find(c => getMonth(c.weeks[0].start) === month)?.cycleNumber;
-      
-      cycleCounts.forEach((weeks, cycleNum) => {
-        if (weeks > maxWeeks || (weeks === maxWeeks && cycleNum === startCycle)) {
-          maxWeeks = weeks;
-          bestCycle = cycleNum;
-        }
-      });
-      
-      if (bestCycle !== -1) {
-        map.set(month, bestCycle);
-      }
-    });
-    
-    return map;
-  }, [cycles]);
-
-  // Handle month click - scroll to corresponding cycle
-  const handleMonthClick = (monthIndex: number) => {
-    const cycleNumber = monthToCycleMap.get(monthIndex);
-    if (cycleNumber) {
-      const cycleElement = cycleRefs.current.get(cycleNumber);
-      if (cycleElement) {
-        cycleElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        // Add a brief highlight effect
-        cycleElement.classList.add('ring-2', 'ring-work-500', 'ring-offset-2');
-        setTimeout(() => {
-          cycleElement.classList.remove('ring-2', 'ring-work-500', 'ring-offset-2');
-        }, 1000);
-      }
-    }
   };
 
-  const handleCycleNameClick = (cycleNumber: number) => {
-    const currentName = getCycleName(cycleNumber) || "";
-    setEditValue(currentName);
-    setEditingCycle(cycleNumber);
-  };
+  const renderWeek = (block: Block, index: number, weeks: Block[]) => {
+    const state = getWeekState(block, today);
+    const previous = weeks[index - 1];
+    const next = weeks[index + 1];
+    const matches = isMatch(block);
+    const isNewMonth = !previous || previous.start.getMonth() !== block.start.getMonth();
 
-  const handleCycleNameSave = (cycleNumber: number) => {
-    if (editValue.trim()) {
-      setCycleName(cycleNumber, editValue.trim());
-    }
-    setEditingCycle(null);
-    setEditValue("");
-  };
-
-  const handleKeyDown = (event: React.KeyboardEvent, cycleNumber: number) => {
-    if (event.key === "Enter") {
-      handleCycleNameSave(cycleNumber);
-    } else if (event.key === "Escape") {
-      setEditingCycle(null);
-      setEditValue("");
-    }
-  };
-
-  const handleDismissHint = () => {
-    setIsHintDismissed(true);
-    writeStorage(NAMING_HINT_KEY, 'true');
+    return (
+      <button
+        key={block.weekInCycle}
+        type="button"
+        className="week"
+        disabled={!matches}
+        tabIndex={getTabStop({ cycleNumber: block.cycleNumber, weeks }) === block.weekInCycle ? 0 : -1}
+        aria-current={state === "current" ? "date" : undefined}
+        aria-haspopup="dialog"
+        data-type={block.type}
+        data-state={state}
+        data-cycle={block.cycleNumber}
+        data-week-number={block.type === "rest" ? 7 : block.weekInCycle}
+        data-run-start={!previous || getWeekState(previous, today) !== state || undefined}
+        data-run-end={!next || next.type !== block.type || getWeekState(next, today) !== state || undefined}
+        data-new-month={isNewMonth || undefined}
+        data-lit={(litMonth !== null && [block.start, getLastDay(block)].some((day) => day.getMonth() === litMonth)) || undefined}
+        onFocus={() => setTabStops((stops) => ({ ...stops, [block.cycleNumber]: block.weekInCycle }))}
+        onClick={(event) => setDetails(details?.block === block ? null : { block, anchor: event.currentTarget })}
+      >
+        <WeekDate date={block.start} showMonth={isNewMonth || block.type === "rest"} />
+        <span className="sr-only">
+          {tWeek("details", {
+            type: block.type,
+            range: formatDateRange(block.start, getLastDay(block), locale),
+            position: getPosition(block),
+            state,
+          })}
+        </span>
+        {state === "current" && <DayMarks block={block} today={today} />}
+      </button>
+    );
   };
 
   return (
-    <div className="w-full h-full overflow-y-auto overflow-x-hidden">
-      <div className="flex gap-2 sm:gap-6 md:gap-8 min-h-[800px] relative px-1 sm:px-4 max-w-full">
-        {/* Left side - Months (no emojis, cleaner design) */}
-        <div className="shrink-0 w-16 sm:w-24 border-r border-gray-200 dark:border-gray-700">
-          <div className="sticky top-0 space-y-2 pr-3">
-            {MONTHS.map((month, index) => {
-              const hasCycle = monthToCycleMap.has(index);
-              return (
-                <m.div
-                  key={month}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05, duration: 0.3 }}
-                  onClick={() => hasCycle && handleMonthClick(index)}
-                  onMouseEnter={() => hasCycle && setHoveredMonth(index)}
-                  onMouseLeave={() => setHoveredMonth(null)}
-                  className={`
-                    h-12 flex flex-col justify-center py-2 rounded transition-colors
-                    ${hasCycle 
-                      ? 'cursor-pointer hover:bg-work-50 dark:hover:bg-work-950/30 hover:border-l-2 hover:border-work-500 dark:hover:border-work-400' 
-                      : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'}
-                  `}
-                >
-                  <span className="text-[10px] sm:text-xs font-medium text-gray-700 dark:text-gray-300 truncate">
-                    {month}
-                  </span>
-                  <span className="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-500">
-                    {year}
-                  </span>
-                </m.div>
-              );
-            })}
-          </div>
-        </div>
+    <div className="year-view" style={{ "--work-weeks": workWeeks } as CSSProperties}>
+      <h2 className="sr-only" tabIndex={-1}>
+        {t("heading", { year })}
+      </h2>
 
-        {/* Right side - Cycles */}
-        <div className="flex-1 relative min-w-0" style={{ minHeight: "800px" }}>
-          {/* Timeline line */}
-          <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-gray-300 dark:bg-gray-700" />
+      {!blocks.some(isMatch) && (
+        <EmptyState message={tEmpty("year", { year })} onResetFilter={onResetFilter} />
+      )}
 
-          {/* Cycles with increased spacing */}
-          <div className="ml-4 sm:ml-8 space-y-8 sm:space-y-6">
-            {/* Cycle Naming Onboarding Hint - Positioned at top */}
-            {showNamingHint && cycles.length > 0 && (
-              <m.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                className="bg-work-50 dark:bg-work-950/30 border border-work-200 dark:border-work-800 rounded-lg p-4 flex items-start gap-3"
-              >
-                <div className="shrink-0 text-2xl">💡</div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900 dark:text-white mb-1">
-                    {t('cycleNamingHintMobile')}
-                  </p>
-                  <button
-                    onClick={handleDismissHint}
-                    className="text-xs text-work-600 dark:text-work-400 font-medium hover:underline"
-                  >
-                    {t('gotIt')}
-                  </button>
-                </div>
-              </m.div>
-            )}
-
-            {cycles.map((cycle, cycleIndex) => {
-              const isCurrentCycle = cycle.weeks.some(week => 
-                currentBlock && isSameWeek(week.start, currentBlock.start)
-              );
-              const restWeek = cycle.weeks.find(w => w.type === "rest");
-              const cycleName = getCycleName(cycle.cycleNumber);
-              const isEditing = editingCycle === cycle.cycleNumber;
-
-              const isHovered = Array.from(monthToCycleMap.entries())
-                .some(([month, cycleNum]) => cycleNum === cycle.cycleNumber && hoveredMonth === month);
-
-              return (
-                <m.div
-                  key={cycle.cycleNumber}
-                  ref={(el) => {
-                    if (el) {
-                      cycleRefs.current.set(cycle.cycleNumber, el);
-                    } else {
-                      cycleRefs.current.delete(cycle.cycleNumber);
-                    }
-                  }}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: cycleIndex * 0.1, duration: 0.5 }}
-                  aria-current={isCurrentCycle ? "true" : undefined}
-                  className="relative"
-                >
-                  {/* Start marker on timeline */}
-                  <m.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: cycleIndex * 0.1 + 0.2, type: "spring" }}
-                    className="absolute left-[-27px] top-4"
-                  >
-                    <div className="w-2.5 h-2.5 rounded-full bg-work-500 dark:bg-work-400 border-2 border-white dark:border-gray-900 shadow-sm" />
-                  </m.div>
-
-                  {/* Cycle Card - cleaner, less dense */}
-                  <m.div
-                    initial={{ scaleY: 0 }}
-                    animate={{ scaleY: 1 }}
-                    transition={{ delay: cycleIndex * 0.1 + 0.1, duration: 0.5 }}
-                    className={`
-                      w-full max-w-full sm:w-[420px] md:w-[480px] rounded-xl bg-white dark:bg-gray-900 border 
-                      ${isCurrentCycle 
-                        ? "border-work-500 dark:border-work-400 shadow-md" 
-                        : isHovered
-                        ? "border-work-400 dark:border-work-500 shadow-lg bg-work-50/50 dark:bg-work-950/20"
-                        : "border-gray-200 dark:border-gray-800 shadow-xs hover:shadow-md"}
-                      ${cycleIndex === 0 && showNamingHint ? "ring-2 ring-work-400 dark:ring-work-500 ring-offset-2" : ""}
-                      p-4 sm:p-4 md:p-5 transition-all duration-200
-                    `}
-                    style={{ transformOrigin: "top" }}
-                  >
-                    {/* Header - Dates first (primary), Cycle name second (secondary) */}
-                    <div className="mb-4">
-                      {/* Date Range - Balanced visual hierarchy */}
-                      <div className="mb-3 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wide">
-                            {t('start')}
-                          </span>
-                          <span className="text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-200">
-                            {formatFullDate(cycle.weeks[0].start, locale, true)}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wide">
-                            {t('end')}
-                          </span>
-                          <span className="text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-200">
-                            {formatFullDate(new Date(cycle.weeks[cycle.weeks.length - 1].end.getTime() - 1), locale, true)}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Cycle name - Balanced visual hierarchy */}
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1 mr-2 sm:mr-3 min-w-0">
-                          {isEditing ? (
-                            <input
-                              type="text"
-                              value={editValue}
-                              onChange={(e) => setEditValue(e.target.value)}
-                              onBlur={() => handleCycleNameSave(cycle.cycleNumber)}
-                              onKeyDown={(e) => handleKeyDown(e, cycle.cycleNumber)}
-                              placeholder={t('cyclePlaceholder')}
-                              autoFocus
-                              className="w-full text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-800 border-2 border-work-500 dark:border-work-400 rounded-lg px-3 py-2 sm:px-2 sm:py-1.5 focus:outline-hidden focus:ring-2 focus:ring-work-400 dark:focus:ring-work-500 focus:border-transparent"
-                            />
-                          ) : (
-                            <button
-                              onClick={() => handleCycleNameClick(cycle.cycleNumber)}
-                              className="group w-full text-left min-w-0"
-                              title={t('clickToEditCycleName')}
-                            >
-                              <div className="flex items-center gap-1 min-w-0 overflow-hidden">
-                                <span className="text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-200 truncate">
-                                  {cycleName || `${tCalendar('cycle')} ${cycle.cycleNumber}`}
-                                </span>
-                                {/* Subtle edit indicator - only shown for default (unedited) cycle names */}
-                                {!cycleName && (
-                                  <svg
-                                    className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gray-400 dark:text-gray-500 opacity-60 shrink-0 ml-0.5"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                                    />
-                                  </svg>
-                                )}
-                                {/* Hover edit icon - shown on hover for all cycles */}
-                                <svg
-                                  className="w-3 h-3 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                                  />
-                                </svg>
-                              </div>
-                            </button>
-                          )}
-                          <div className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                            {cycle.weeks.length} {tCalendar('weeks')}
-                          </div>
-                        </div>
-                        {isCurrentCycle && (
-                          <div className="px-2 py-0.5 bg-work-500 dark:bg-work-600 text-white text-[10px] font-bold rounded-full whitespace-nowrap">
-                            {t('current')}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Progress bar - simplified */}
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="flex-1 flex items-center gap-1.5">
-                        <div className="flex-1 h-1.5 bg-work-400 dark:bg-work-600 rounded-full" />
-                        <span className="text-[10px] text-gray-600 dark:text-gray-400">{t('workAbbrev')}</span>
-                      </div>
-                      <div className="flex-1 flex items-center gap-1.5">
-                        <div className="flex-1 h-1.5 bg-rest-400 dark:bg-rest-600 rounded-full" />
-                        <span className="text-[10px] text-gray-600 dark:text-gray-400">{t('restAbbrev')}</span>
-                      </div>
-                    </div>
-
-                    {/* Rest Week Badge (no emoji) */}
-                    {restWeek && (
-                      <m.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: cycleIndex * 0.1 + 0.4 }}
-                        className="bg-rest-100 dark:bg-rest-900/30 border border-rest-300 dark:border-rest-700 rounded-lg p-2.5 flex items-center justify-between"
-                      >
-                        <div>
-                          <div className="text-[10px] sm:text-xs font-semibold text-rest-700 dark:text-rest-400">
-                            {t('restWeek')}
-                          </div>
-                          <div className="text-[10px] text-rest-600 dark:text-rest-500 mt-0.5">
-                            {formatDate(restWeek.start, locale === 'tr' ? 'd MMM' : 'MMM d', locale)} - {formatDate(new Date(restWeek.end.getTime() - 1), locale === 'tr' ? 'd MMM' : 'MMM d', locale)}
-                          </div>
-                        </div>
-                      </m.div>
-                    )}
-                  </m.div>
-                </m.div>
-              );
-            })}
-          </div>
-        </div>
+      <div className="week-heads" aria-hidden="true">
+        {Array.from({ length: workWeeks }, (_, index) => index + 1).map((week) => (
+          <span key={week} data-week-number={week}>
+            <span className="long">{tWeek("number", { week })}</span>
+            <span className="short">{week}</span>
+          </span>
+        ))}
+        <span>{t("restColumn")}</span>
       </div>
+
+      {canFold && (
+        <button
+          type="button"
+          className="past-toggle"
+          aria-expanded={!isFolded}
+          aria-controls={listId}
+          onClick={() => {
+            // A filter on a past cycle keeps it open, so hiding the past also clears that filter
+            if (isFilterInPast) onResetFilter();
+            setShowPast(isFolded);
+          }}
+        >
+          <PastMiniature cycles={pastCycles} workWeeks={workWeeks} />
+          {isFolded ? t("showPast", { count: pastCycles.length }) : t("hidePast")}
+          <ChevronIcon direction={isFolded ? "down" : "up"} />
+        </button>
+      )}
+
+      <ol id={listId} className="cycles" onKeyDown={handleKeyDown}>
+        {cycles.map((cycle, index) => {
+          const { cycleNumber, weeks } = cycle;
+          const isLast = index === cycles.length - 1;
+          const isCutOff = isLast && !weeks.some((week) => week.type === "rest");
+          return (
+            <li
+              key={cycleNumber}
+              className="cycle"
+              data-current={cycle === currentCycle || undefined}
+              data-folded={(isFolded && isPastCycle(cycle)) || undefined}
+            >
+              <CycleName cycleNumber={cycleNumber} weeks={weeks} />
+              <div role="group" aria-label={getCycleTitle(cycleNumber)} className="weeks">
+                {weeks.map(renderWeek)}
+                {isCutOff && nextYearRest && (
+                  <button
+                    type="button"
+                    className="next-year"
+                    style={{ gridColumnStart: weeks.length + 1 }}
+                    disabled={!onYearChange}
+                    onClick={() => onYearChange?.(year + 1)}
+                  >
+                    <span>{t("nextYearRest", { year: year + 1 })}</span>{" "}
+                    <span className="week" data-type="rest" data-state="next-year" data-week-number={7}>
+                      <WeekDate date={nextYearRest.start} showMonth />
+                    </span>
+                    <span className="sr-only">
+                      {t("nextYearRestDates", {
+                        range: formatDateRange(nextYearRest.start, getLastDay(nextYearRest), locale),
+                        year: year + 1,
+                      })}
+                    </span>
+                  </button>
+                )}
+              </div>
+              {cycle === hintCycle && <NamingHint />}
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="months" role="group" aria-label={t("months")}>
+        {Array.from({ length: 12 }, (_, monthIndex) => {
+          const month = new Date(year, monthIndex, 1);
+          return (
+            <button
+              key={monthIndex}
+              type="button"
+              aria-label={t("openMonth", { month: formatDate(month, "LLLL", locale) })}
+              onClick={() => onOpenMonth(monthIndex)}
+              onMouseEnter={() => setLitMonth(monthIndex)}
+              onMouseLeave={() => setLitMonth(null)}
+              onFocus={() => setLitMonth(monthIndex)}
+              onBlur={() => setLitMonth(null)}
+            >
+              {formatShortMonth(month, locale)}
+            </button>
+          );
+        })}
+      </div>
+
+      {details && (
+        <Popover
+          key={details.block.start.getTime()}
+          label={getPosition(details.block)}
+          anchor={details.anchor}
+          onClose={() => setDetails(null)}
+        >
+          <WeekDetails
+            block={details.block}
+            today={today}
+            onOpenMonth={onOpenMonth}
+            onClose={() => {
+              setDetails(null);
+              details.anchor.focus();
+            }}
+          />
+        </Popover>
+      )}
     </div>
   );
 }
