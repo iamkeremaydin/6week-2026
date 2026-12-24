@@ -1,11 +1,22 @@
 {
   "app": {
     "title": "6+1 Week Cycle Calendar",
-    "description": "A premium calendar component for 6 weeks work + 1 week rest cycles",
-    "subtitle": "Visualize your work and rest cycles"
+    "name": "6+1 Calendar",
+    "skipToCalendar": "Skip to the calendar",
+    "useLightTheme": "Use light theme",
+    "useDarkTheme": "Use dark theme"
   },
-  "viewModes": {
-    "timeline": "Timeline",
+  "now": {
+    "work": "This is a work week.",
+    "rest": "This is a rest week.",
+    "untilRest": "{days, plural, =1 {Rest starts tomorrow.} other {Rest starts in # days.}}",
+    "untilWork": "{days, plural, =1 {Work starts tomorrow.} other {Work starts in # days.}}",
+    "position": "{position}, {range}.",
+    "nextRest": "Next rest"
+  },
+  "views": {
+    "label": "View",
+    "timeline": "Year",
     "month": "Month",
     "agenda": "Agenda"
   },
@@ -15,128 +26,89 @@
     "nextYear": "Next year",
     "today": "Today"
   },
-  "calendar": {
-    "workWeek": "Work Week",
-    "restWeek": "Rest Week",
-    "current": "Current",
-    "block": "Block",
-    "cycle": "Cycle",
-    "week": "Week",
-    "weeks": "weeks"
-  },
-  "legend": {
-    "title": "Calendar Legend",
-    "subtitle": "Filter and customize your view",
-    "workWeekLabel": "Work Week",
-    "workWeekDesc": "6 weeks of focused work",
-    "restWeekLabel": "Rest Week",
-    "restWeekDesc": "1 week of rest and recovery",
-    "totalCycles": "Total Cycles",
-    "currentlyInCycle": "Currently in cycle #",
-    "filterByType": "Filter by Type",
-    "filterByCycle": "Filter by Cycle",
-    "allWeeks": "All Weeks",
-    "workWeeks": "Work Weeks",
-    "restWeeks": "Rest Weeks",
+  "filters": {
+    "toggle": "{count, plural, =0 {Filter} other {Filter (#)}}",
+    "type": "Show weeks",
     "all": "All",
-    "selectCycle": "Select cycle...",
-    "cycleNumber": "Cycle {number}",
-    "resetFilters": "Reset Filters"
+    "work": "Work",
+    "rest": "Rest",
+    "cycle": "Cycle",
+    "allCycles": "All cycles",
+    "reset": "Clear filter"
   },
-  "timeline": {
-    "current": "CURRENT",
-    "workAbbrev": "6W",
-    "restAbbrev": "1R",
-    "restWeek": "Rest Week",
-    "start": "Start:",
-    "end": "End:",
-    "clickToEditCycleName": "Click to edit cycle name",
-    "cyclePlaceholder": "Enter cycle name (e.g., Q1 Sprint, Product Launch)",
-    "cycleNamingHint": "Tap cycle name to customize",
-    "cycleNamingHintMobile": "💡 Tap any cycle name to give it a custom name",
+  "cycle": {
+    "name": "Cycle {number}",
+    "option": "Cycle {number}: {name}",
+    "numberAndDates": "Cycle {number}, {range}"
+  },
+  "week": {
+    "work": "Work week",
+    "rest": "Rest week",
+    "number": "Week {week}",
+    "inCycle": "Week {week} of cycle {cycle}",
+    "inNamedCycle": "Week {week} of “{name}”",
+    "restOfCycle": "Rest week of cycle {cycle}",
+    "restOfNamedCycle": "Rest week of “{name}”",
+    "details": "{type, select, rest {Rest week} other {Work week}}, {range}. {position}. {state, select, past {It has passed.} current {This is the current week.} other {}}",
+    "ended": "{days, plural, =1 {Ended yesterday} other {Ended # days ago}}",
+    "past": "Past",
+    "current": "This week",
+    "daysLeft": "{days, plural, =0 {This week, last day} one {This week, # day left} other {This week, # days left}}",
+    "starts": "{days, plural, =1 {Starts tomorrow} other {Starts in # days}}",
+    "close": "Close",
+    "start": "Starts",
+    "end": "Ends",
+    "position": "Position"
+  },
+  "naming": {
+    "rename": "Rename",
+    "label": "Name for cycle {number}",
+    "placeholder": "E.g. Site launch",
+    "hint": "You can name your cycles. Select a name to change it.",
     "gotIt": "Got it",
-    "firstCycleHint": "Start by naming your first cycle above"
+    "unreadable": "The saved cycle names for {year} can’t be read. Names you add for this year will be lost when you close the page.",
+    "unsaved": "Your browser isn’t saving data. Names you add will be lost when you close the page."
+  },
+  "year": {
+    "heading": "Year {year}",
+    "restColumn": "Rest",
+    "showPast": "{count, plural, one {Show # past cycle} other {Show # past cycles}}",
+    "hidePast": "Hide past cycles",
+    "months": "Months",
+    "openMonth": "Open {month}",
+    "nextYearRest": "First rest week of {year}",
+    "nextYearRestDates": "{range}. Open {year}."
+  },
+  "month": {
+    "previous": "Previous month, {month}",
+    "next": "Next month, {month}",
+    "week": "Week",
+    "today": "today"
   },
   "agenda": {
-    "title": "Agenda View",
-    "instruction": "Click on any week to see more details",
-    "weekOfCycle": "Week {week} of Cycle {cycle}",
-    "startDate": "Start Date:",
-    "endDate": "End Date:",
-    "cycle": "Cycle:",
-    "weekInCycle": "Week in Cycle:",
-    "weekFormat": "{current} of 7",
-    "endOfYear": "End of year",
-    "work": "work",
-    "rest": "rest",
-    "current": "Current",
-    "showPastWeeks": "Show Past Weeks",
-    "strikethroughPastWeeks": "Strike Through Past Weeks",
-    "pastWeek": "Past",
-    "past": "past",
-    "pastWeeksAbove": "↑ Past Weeks Above ({count})"
+    "heading": "Weeks of {year}",
+    "showPastWeeks": "Show past weeks",
+    "strikePastWeeks": "Cross out past weeks",
+    "endOfYear": "{year} ends here.",
+    "nextRest": "The first rest week of {year} is {range}.",
+    "openYear": "Open {year}"
   },
-  "months": {
-    "january": "January",
-    "february": "February",
-    "march": "March",
-    "april": "April",
-    "may": "May",
-    "june": "June",
-    "july": "July",
-    "august": "August",
-    "september": "September",
-    "october": "October",
-    "november": "November",
-    "december": "December",
-    "jan": "Jan",
-    "feb": "Feb",
-    "mar": "Mar",
-    "apr": "Apr",
-    "may_short": "May",
-    "jun": "Jun",
-    "jul": "Jul",
-    "aug": "Aug",
-    "sep": "Sep",
-    "oct": "Oct",
-    "nov": "Nov",
-    "dec": "Dec"
+  "empty": {
+    "month": "No weeks in {month} match the filter.",
+    "year": "No weeks in {year} match the filter.",
+    "past": "All weeks that match the filter have passed."
   },
-  "weekdays": {
-    "monday": "Monday",
-    "tuesday": "Tuesday",
-    "wednesday": "Wednesday",
-    "thursday": "Thursday",
-    "friday": "Friday",
-    "saturday": "Saturday",
-    "sunday": "Sunday",
-    "mon": "Mon",
-    "tue": "Tue",
-    "wed": "Wed",
-    "thu": "Thu",
-    "fri": "Fri",
-    "sat": "Sat",
-    "sun": "Sun"
-  },
-  "home": {
-    "methodologyTitle": "The 6+1 Week Cycle Methodology",
-    "methodologyDesc": "A sustainable approach to productivity that alternates 6 weeks of focused work with 1 week of rest and recovery.",
-    "workWeeksTitle": "6 Weeks of Work",
-    "workWeeksDesc": "Focus on your goals with sustained effort over six consecutive weeks. Build momentum and make meaningful progress.",
-    "restWeekTitle": "1 Week of Rest",
-    "restWeekDesc": "Recharge, reflect, and recover. Use this time for creative exploration, learning, or simply taking a break.",
-    "repeatableCycleTitle": "Repeatable Cycle",
-    "repeatableCycleDesc": "This rhythm continues throughout the year, creating a sustainable and predictable work-life balance.",
-    "featuresTitle": "Features",
-    "premiumAnimations": "Premium Animations",
-    "premiumAnimationsDesc": "Smooth transitions and micro-interactions",
-    "threeViewModes": "Three View Modes",
-    "threeViewModesDesc": "Timeline, Month Grid, and Agenda List",
-    "darkMode": "Dark Mode",
-    "darkModeDesc": "Beautiful in light and dark themes",
-    "performanceFirst": "Performance First",
-    "performanceFirstDesc": "Optimized rendering and memoization",
-    "footer": "Built with Next.js, React 19, TypeScript, Tailwind CSS, and Motion"
+  "how": {
+    "title": "How it works",
+    "workTitle": "Work for six weeks",
+    "workText": "Each cycle starts with six work weeks. They are squares in the calendar, and their numbers get bolder as the cycle goes on.",
+    "restTitle": "Rest for one week",
+    "restText": "The seventh week is always a rest week. Circles and the yellow column mark it.",
+    "repeatTitle": "Start again",
+    "repeatText": "Every year starts with cycle 1. You can name your cycles. The names are stored only in this browser.",
+    "legend": "What the shapes mean",
+    "past": "Past",
+    "current": "This week",
+    "future": "Coming up"
   }
 }
-

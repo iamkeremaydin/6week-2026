@@ -1,0 +1,97 @@
+/* Roles and values are explained in DESIGN.md. Dark is the default theme. */
+
+:root {
+  --paper: oklch(0.195 0.035 266);
+  --paper-work: var(--paper);
+  --ink: oklch(0.945 0.012 260);
+  --ink-2: oklch(0.76 0.03 262);
+  --line: oklch(0.55 0.04 264);
+  --past: oklch(0.315 0.045 265);
+  --field: oklch(0.265 0.04 265);
+  --sun: oklch(0.41 0.087 78);
+  --sun-deep: oklch(0.51 0.106 77);
+  --on-sun: oklch(0.95 0.045 90);
+  color-scheme: dark;
+
+  --gutter: 1rem;
+  --rest-col: 17.5vw;
+  --tap: 2.75rem;
+  --ease: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+:root[data-theme="light"] {
+  --paper: oklch(0.985 0.004 255);
+  --ink: oklch(0.25 0.06 264);
+  --ink-2: oklch(0.45 0.045 262);
+  --line: oklch(0.62 0.035 260);
+  --past: oklch(0.895 0.03 262);
+  --field: oklch(0.945 0.01 260);
+  --sun: oklch(0.875 0.165 93);
+  --sun-deep: oklch(0.79 0.155 86);
+  --on-sun: oklch(0.27 0.055 80);
+  color-scheme: light;
+}
+
+/* In a rest week the seventh column becomes the page */
+:root[data-week="rest"] {
+  --paper: oklch(0.32 0.068 77);
+  --paper-work: oklch(0.195 0.035 266);
+  --ink: oklch(0.945 0.03 92);
+  --ink-2: oklch(0.82 0.045 90);
+  --line: oklch(0.63 0.075 78);
+  --past: oklch(0.395 0.06 77);
+  --field: oklch(0.38 0.07 77);
+  --sun: oklch(0.43 0.092 78);
+  --sun-deep: oklch(0.52 0.108 77);
+  --on-sun: oklch(0.95 0.04 92);
+}
+
+:root[data-theme="light"][data-week="rest"] {
+  --paper: oklch(0.915 0.125 96);
+  --paper-work: oklch(0.985 0.004 255);
+  --ink: oklch(0.25 0.06 264);
+  --ink-2: oklch(0.38 0.05 262);
+  --line: oklch(0.55 0.06 90);
+  --past: oklch(0.965 0.055 98);
+  --field: oklch(0.875 0.115 95);
+  --sun: oklch(0.83 0.16 90);
+  --sun-deep: oklch(0.78 0.155 86);
+  --on-sun: oklch(0.27 0.055 80);
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 1.5rem;
+    --label-col: 11rem;
+    --rest-col: 9rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gutter: 2.5rem;
+    --label-col: 14rem;
+    --rest-col: clamp(10rem, 13vw, 15rem);
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-slab: var(--font-hepta), Rockwell, Georgia, serif;
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-sun: var(--sun);
+  --color-on-sun: var(--on-sun);
+}
+
+/* Weight builds over six work weeks, then lifts */
+[data-week-number="1"] { --week-weight: 300; }
+[data-week-number="2"] { --week-weight: 400; }
+[data-week-number="3"] { --week-weight: 500; }
+[data-week-number="4"] { --week-weight: 600; }
+[data-week-number="5"] { --week-weight: 700; }
+[data-week-number="6"] { --week-weight: 800; }
+[data-week-number="7"] { --week-weight: 400; }
