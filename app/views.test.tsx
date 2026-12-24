@@ -1,169 +1,114 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { LazyMotion, domAnimation } from "motion/react";
 import { describe, expect, it, vi } from "vitest";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
-import { click, cycleButton, inCalendar, openApp, plain, rename, setUpApp } from "@/test/app";
+import { click, goals, inCalendar, openApp, plain, press, setUpApp, title, writeGoal } from "@/test/app";
 
 // Thursday of week 3 in cycle 8, the cycle that the end of 2026 cuts short
 setUpApp(new Date(2026, 11, 24, 12));
 
-const heading = () => screen.getByRole("heading", { level: 1 });
-const now = () => plain(document.querySelector(".now"));
-const week = (name: RegExp) => screen.getByRole("button", { name });
-const weeks = () => [...document.querySelectorAll<HTMLButtonElement>("button.week")];
-
 describe("the first message", () => {
   it("divides the displayed year into cycles, in both languages", async () => {
     await openApp();
-    expect(heading()).toHaveTextContent("A whole year, 8 short cycles. Work for 6 weeks, rest for 1.");
+    expect(title()).toBe("Your 2026 plan");
+    expect(screen.getByText("One year, 8 cycles. Give each one a goal.")).toBeInTheDocument();
     click("Türkçe");
-    expect(heading()).toHaveTextContent("Koca bir yıl, 8 kısa döngü. 6 hafta çalışın, 1 hafta dinlenin.");
-  });
-});
-
-describe("the sentence about today", () => {
-  it("counts to the next rest week, even in the following year", async () => {
-    await openApp();
-    expect(now()).toBe("Rest starts in 46 days: February 8–14, 2027. This is a work week. Week 3 of cycle 8.");
-    expect(document.documentElement.dataset.week).toBe("work");
+    expect(title()).toBe("2026 planın");
+    expect(screen.getByText("Bir yıl, 8 döngü. Her birine bir hedef ver.")).toBeInTheDocument();
   });
 
-  it("counts to the next work week during rest", async () => {
-    vi.setSystemTime(new Date(2026, 7, 26, 12));
-    localStorage.setItem("preferred-locale", "tr");
-    await openApp();
-    expect(now()).toBe("Dinlenme haftasındasınız. Çalışmaya 5 gün var. 5. döngünün dinlenme haftası. Sonraki dinlenme: 12–18 Ekim.");
-    expect(document.documentElement.dataset.week).toBe("rest");
-  });
-
-  it("uses the name of the cycle in a full sentence", async () => {
-    localStorage.setItem("cycle-names-2026", '{"8":"Yıl sonu"}');
-    localStorage.setItem("preferred-locale", "tr");
-    await openApp();
-    expect(now()).toMatch(/Çalışma haftasındasınız\. “Yıl sonu” döngüsünün 3\. haftası\.$/);
+  it("follows other cycle lengths", async () => {
+    const ignore = () => {};
+    render(
+      <LanguageProvider>
+        <LazyMotion features={domAnimation} strict>
+          <CalendarView
+            today={new Date()}
+            defaultYear={2026}
+            place={{ cycle: 1 }}
+            onOpen={ignore}
+            onChange={ignore}
+            onGoUp={ignore}
+            workWeeks={4}
+            restWeeks={2}
+          />
+        </LazyMotion>
+      </LanguageProvider>
+    );
+    await screen.findByRole("heading", { name: "Cycle 1", level: 1 });
+    const types = inCalendar().getAllByRole("listitem").map(({ dataset }) => dataset.type);
+    expect(types).toEqual(["work", "work", "work", "work", "rest", "rest"]);
   });
 });
 
 describe("filters", () => {
-  it("apply to all three views", async () => {
-    await openApp();
+  it("apply to month and agenda", async () => {
+    await openApp("?view=month");
     click("Rest");
-    expect(weeks().filter(({ disabled }) => !disabled)).toHaveLength(7);
-
-    click("Month");
     expect(await screen.findByRole("heading", { name: "December 2026" })).toBeInTheDocument();
+    await screen.findByRole("table");
     const rows = screen.getAllByRole("row").slice(1);
     expect(rows.map((row) => row.hasAttribute("data-dimmed"))).toEqual([false, true, true, true, true]);
     click("Next month, January 2027");
     expect(await screen.findByText("No weeks in January 2027 match the filter.")).toBeInTheDocument();
     click("Open February");
     expect(await screen.findByRole("heading", { name: "February 2027" })).toBeInTheDocument();
-    click("Previous year");
+    click("2026");
 
     click("Agenda");
-    expect(await screen.findByText("All weeks that match the filter have passed.")).toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText("Show past weeks"));
+    // All rest weeks of 2026 have passed, so they are shown without being asked for
+    expect(await screen.findByLabelText("Show past weeks")).toBeChecked();
     expect(inCalendar().getAllByRole("listitem")).toHaveLength(7);
+    fireEvent.click(screen.getByLabelText("Show past weeks"));
+    expect(screen.getByText("All weeks that match the filter have passed.")).toBeInTheDocument();
+    fireEvent.click(inCalendar().getAllByRole("button", { name: "Show past weeks" })[0]);
     fireEvent.click(screen.getAllByRole("button", { name: "Clear filter" })[0]);
     expect(inCalendar().getAllByRole("listitem")).toHaveLength(53);
   });
 
-  it("show a single cycle", async () => {
-    await openApp();
+  it("show a single cycle, until the year changes", async () => {
+    await openApp("?view=agenda");
+    await screen.findByLabelText("Show past weeks");
     fireEvent.change(screen.getByLabelText("Cycle"), { target: { value: "2" } });
-    expect(weeks().filter(({ disabled }) => !disabled)).toHaveLength(7);
-    click("Agenda");
-    fireEvent.click(await screen.findByLabelText("Show past weeks"));
-    expect(inCalendar().getAllByRole("heading", { level: 3 }).map(plain)).toEqual(["Cycle 2"]);
+    expect(inCalendar().getAllByRole("heading", { level: 2 }).map(plain)).toEqual(["Cycle 2"]);
+    click("2027");
+    expect(screen.getByLabelText("Cycle")).toHaveValue("");
+    expect(inCalendar().getAllByRole("heading", { level: 2 })).toHaveLength(8);
+  });
+
+  it("offer the cycles by goal and start fresh from the year", async () => {
+    localStorage.setItem("cycle-names-2026", '{"2":"Spring"}');
+    await openApp("?cycle=2");
+    click("Open in agenda");
+    await screen.findByLabelText("Show past weeks");
+    expect(inCalendar().getAllByRole("heading", { level: 2 }).map(plain)).toEqual(["Spring"]);
+    fireEvent.change(screen.getByLabelText("Cycle"), { target: { value: "" } });
+    expect(screen.getByRole("option", { name: "Cycle 2: Spring" })).toBeInTheDocument();
   });
 });
 
-describe("the year view", () => {
-  // jsdom hides popovers and cannot open them
-  const getDialog = () => document.querySelector<HTMLElement>("[role=dialog]");
-
-  it("shows the details of a week and gives the focus back", async () => {
-    await openApp();
-    const current = week(/This is the current week/);
-    fireEvent.click(current);
-    const details = getDialog()!;
-    expect(details).toHaveAttribute("aria-label", "Week 3 of cycle 8");
-    expect(within(details).getByText("This week, 3 days left")).toBeInTheDocument();
-
-    fireEvent.keyDown(details, { key: "Escape" });
-    expect(getDialog()).not.toBeInTheDocument();
-    expect(current).toHaveFocus();
-
-    fireEvent.click(current);
-    fireEvent.pointerDown(document.body);
-    expect(getDialog()).not.toBeInTheDocument();
+describe("the agenda", () => {
+  it("opens the details of a week, with a way to its month", async () => {
+    await openApp("?view=agenda");
+    const row = await screen.findByRole("button", { name: /^Week 3 .*This week$/ });
+    fireEvent.click(row);
+    expect(row).toHaveAttribute("aria-expanded", "true");
+    const details = within(document.getElementById(row.getAttribute("aria-controls")!)!);
+    expect(details.getByText("Monday, December 21, 2026")).toBeInTheDocument();
+    expect(details.getByText("Week 3 of cycle 8")).toBeInTheDocument();
+    expect(details.getByText("This week, 3 days left")).toBeInTheDocument();
+    fireEvent.click(details.getByRole("button", { name: "Open December" }));
+    expect(await screen.findByRole("heading", { name: "December 2026" })).toHaveFocus();
   });
 
-  it("moves between weeks with the arrow keys", async () => {
-    await openApp();
-    const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
-    const focused = () => {
-      const { cycle, weekNumber } = (document.activeElement as HTMLElement).dataset;
-      return `${cycle}/${weekNumber}`;
-    };
-    act(() => week(/This is the current week/).focus());
-    press("ArrowUp");
-    expect(focused()).toBe("7/3");
-    press("End");
-    expect(focused()).toBe("7/7");
-    press("ArrowRight");
-    expect(focused()).toBe("8/1");
-    press("ArrowLeft");
-    press("Home");
-    expect(focused()).toBe("7/1");
-    // One stop per cycle for the Tab key
-    expect(weeks().filter(({ tabIndex }) => tabIndex === 0)).toHaveLength(8);
-  });
-
-  it("opens the weeks of one cycle at a time on a phone", async () => {
-    localStorage.setItem("cycle-names-2026", '{"2":"Spring"}');
-    await openApp();
-    const toggles = [...document.querySelectorAll<HTMLElement>(".cycle-toggle")];
-    const open = () => toggles.flatMap((toggle, index) => toggle.getAttribute("aria-expanded") === "true" ? index + 1 : []);
-    expect(toggles).toHaveLength(8);
-    expect(plain(toggles[1])).toBe("Cycle 2 Feb–Apr“Spring”, February 16 – April 5");
-    expect(plain(toggles[7])).toMatch(/^Cycle 8 Today/);
-
-    // The page does not scroll by itself
-    expect(open()).toEqual([]);
-    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
-
-    fireEvent.click(toggles[7]);
-    expect(open()).toEqual([8]);
-    fireEvent.click(toggles[1]);
-    expect(open()).toEqual([2]);
-    const body = document.getElementById(toggles[1].getAttribute("aria-controls")!)!;
-    expect(within(body).getByRole("group", { name: "Spring" })).toBeInTheDocument();
-    fireEvent.click(toggles[1]);
-    expect(open()).toEqual([]);
-  });
-
-  it("follows other cycle lengths", async () => {
-    render(
-      <LanguageProvider>
-        <LazyMotion features={domAnimation} strict>
-          <CalendarView year={2026} workWeeks={4} restWeeks={2} />
-        </LazyMotion>
-      </LanguageProvider>
-    );
-    const [first] = await screen.findAllByRole("group", { name: "Cycle 1" });
-    const types = [...first.querySelectorAll<HTMLElement>(".week")].map(({ dataset }) => dataset.type);
-    expect(types).toEqual(["work", "work", "work", "work", "rest", "rest"]);
-    expect(document.querySelectorAll(".week-heads > *")).toHaveLength(5);
-    // Without onYearChange there is nothing to go to
-    expect(screen.queryByRole("button", { name: "Next year" })).not.toBeInTheDocument();
-  });
-
-  it("opens a month and moves the focus to its heading", async () => {
-    await openApp();
-    click("Mar, Open March");
-    expect(await screen.findByRole("heading", { name: "March 2026" })).toHaveFocus();
+  it("can cross out past weeks or not", async () => {
+    await openApp("?view=agenda");
+    fireEvent.click(await screen.findByLabelText("Show past weeks"));
+    const struck = () => document.querySelectorAll(".agenda-week[data-struck]");
+    expect(struck()).toHaveLength(51);
+    fireEvent.click(screen.getByLabelText("Cross out past weeks"));
+    expect(struck()).toHaveLength(0);
   });
 });
 
@@ -172,12 +117,12 @@ describe("cycle names", () => {
     localStorage.setItem("cycle-names-2026", '{"1":"Kickoff"}');
     await openApp();
     for (const [value, key] of [["Changed", "Escape"], ["  ", "Enter"]]) {
-      fireEvent.click(await cycleButton(0));
-      const input = screen.getByRole("textbox", { name: "Name for cycle 1" });
-      expect(input).toHaveValue("Kickoff");
-      fireEvent.change(input, { target: { value } });
-      fireEvent.keyDown(input, { key });
-      expect(await cycleButton(0)).toHaveFocus();
+      const goal = screen.getByRole("textbox", { name: "Name for cycle 1" });
+      goal.focus();
+      expect(goal).toHaveValue("Kickoff");
+      fireEvent.change(goal, { target: { value } });
+      press(key);
+      expect(goal).toHaveValue("Kickoff");
     }
     expect(localStorage.getItem("cycle-names-2026")).toBe('{"1":"Kickoff"}');
   });
@@ -187,9 +132,10 @@ describe("cycle names", () => {
     localStorage.setItem("cycle-names-2026", "{broken");
     await openApp();
     expect(screen.getByText(/^The saved cycle names for 2026 can’t be read\./)).toBeInTheDocument();
-    click("Next year");
+    click("2027");
     expect(screen.queryByText(/can’t be read/)).not.toBeInTheDocument();
-    await rename(0, "Fresh start");
+    writeGoal(0, "Fresh start");
+    expect(goals()[0]).toHaveValue("Fresh start");
     expect(localStorage.getItem("cycle-names-2026")).toBe("{broken");
   });
 });
@@ -215,7 +161,7 @@ describe("settings", () => {
     expect(document.title).toBe("6+1 Haftalık Döngü Takvimi");
     expect(localStorage.getItem("preferred-locale")).toBe("tr");
     expect(screen.getByRole("button", { name: "Açık temayı kullan" })).toBeInTheDocument();
-    click("Ay");
+    click("Günleri gör");
     expect(await screen.findByRole("button", { name: "Önceki ay, Kasım 2026" })).toBeInTheDocument();
   });
 });

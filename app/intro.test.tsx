@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { click, openApp, setUpApp } from "@/test/app";
+import { click, goals, openApp, setUpApp, title } from "@/test/app";
 
 const KEY = "hasSeenIntro";
 
@@ -18,9 +18,10 @@ describe("the introduction on a first visit", () => {
   it("plays once and ends in the calendar", async () => {
     const { unmount } = await openApp();
     expect(step()).toBe("1");
-    // Nothing waits for it: the promise and the current week are there from the start
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("A whole year, 8 short cycles.");
-    expect(screen.getByRole("button", { name: /This is the current week/ })).toBeEnabled();
+    // Nothing waits for it: the title, the goals and the cycles are there from the start
+    expect(title()).toBe("Your 2026 plan");
+    expect(goals()).toHaveLength(8);
+    expect(screen.getByRole("button", { name: /Open the weeks of cycle 4$/ })).toBeEnabled();
     expect(localStorage.getItem(KEY)).toBe("true");
 
     await waitFor(() => expect(step()).toBe("2"));
@@ -36,7 +37,7 @@ describe("the introduction on a first visit", () => {
   it.each([
     ["the button", () => click("Skip animation")],
     ["Escape", () => fireEvent.keyDown(document.body, { key: "Escape" })],
-    ["a press on the calendar", () => fireEvent.pointerDown(document.querySelector(".cycle-toggle")!)],
+    ["a press on the calendar", () => fireEvent.pointerDown(document.querySelector(".plate")!)],
   ])("is skipped at once with %s", async (_, skip) => {
     await openApp();
     expect(step()).toBe("1");
@@ -93,17 +94,19 @@ describe("the introduction for a returning visitor", () => {
     expect(step()).toBe("1");
   });
 
-  it("replays from the explanation, in the year view", async () => {
-    vi.stubGlobal("scrollTo", vi.fn());
+  it("does not play in a deeper level", async () => {
+    await openApp("?cycle=4");
+    expect(step()).toBeUndefined();
+    expect(skipButton()).not.toBeInTheDocument();
+  });
+
+  it("replays from the link under the year", async () => {
     localStorage.setItem(KEY, "true");
     await openApp();
-    click("Agenda");
-    await screen.findByLabelText("Show past weeks");
     click("Watch the year divide");
     expect(step()).toBe("1");
     expect(window.scrollTo).toHaveBeenCalled();
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
-    expect(await screen.findByRole("heading", { name: "Year 2026" })).toBeInTheDocument();
     click("Skip animation");
     expect(step()).toBeUndefined();
   });

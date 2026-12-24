@@ -17,9 +17,8 @@ export function LevelNav({ parentTitle, onBack, children }: LevelNavProps) {
 
   return (
     <div className="level-nav">
-      <button type="button" className="quiet-button" onClick={onBack}>
+      <button type="button" className="quiet-button" aria-label={`${t("back")} ${parentTitle}`} onClick={onBack}>
         <ChevronIcon direction="left" />
-        <span className="sr-only">{t("back")} </span>
         {parentTitle}
       </button>
       {children}
