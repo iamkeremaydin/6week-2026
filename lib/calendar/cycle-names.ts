@@ -19,7 +19,7 @@ const unsavedByYear = new Map<number, CycleLabels>();
 
 const listeners = new Set<() => void>();
 
-export function getCycleNamesKey(year: number): string {
+function getCycleNamesKey(year: number): string {
   return `cycle-names-${year}`;
 }
 
