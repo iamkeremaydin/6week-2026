@@ -17,7 +17,7 @@
     "knip:fix": "knip --fix"
   },
   "dependencies": {
-    "date-fns": "^4.1.0",
+    "date-fns": "^4.4.0",
     "motion": "^11.11.17",
     "next": "^16.5.3",
     "next-intl": "^4.17.5",
@@ -29,23 +29,23 @@
   },
   "devDependencies": {
     "@next/bundle-analyzer": "^16.5.3",
-    "@playwright/test": "^1.57.0",
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.1",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^22.10.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vercel/otel": "^2.3.0",
-    "@vitejs/plugin-react": "^4.3.0",
-    "autoprefixer": "^10.4.23",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.7.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "cross-env": "^10.1.0",
-    "eslint": "^9.0.0",
+    "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "jsdom": "^25.0.0",
-    "knip": "^5.79.0",
-    "postcss": "^8.4.0",
-    "typescript": "^5.7.0",
+    "knip": "^5.88.1",
+    "postcss": "^8.5.35",
+    "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   }
 }
