@@ -8,6 +8,7 @@
   --line: oklch(0.57 0.045 270);
   --past: oklch(0.335 0.055 270);
   --field: oklch(0.27 0.042 270);
+  --plate: oklch(0.285 0.055 270);
   --rest: oklch(0.81 0.095 65);
   --on-rest: oklch(0.26 0.05 50);
   --rest-line: oklch(0.81 0.095 65);
@@ -29,6 +30,7 @@
   --line: oklch(0.62 0.045 270);
   --past: oklch(0.885 0.045 270);
   --field: oklch(0.945 0.012 270);
+  --plate: oklch(0.915 0.036 270);
   --rest: oklch(0.82 0.13 64);
   --on-rest: oklch(0.3 0.06 45);
   --rest-line: oklch(0.6 0.13 55);
@@ -46,6 +48,7 @@
   --line: oklch(0.65 0.05 280);
   --past: oklch(0.39 0.045 45);
   --field: oklch(0.36 0.048 45);
+  --plate: oklch(0.36 0.045 45);
   --band: oklch(0.42 0.06 48);
 }
 
@@ -57,6 +60,7 @@
   --line: oklch(0.55 0.07 275);
   --past: oklch(0.975 0.016 72);
   --field: oklch(0.89 0.06 70);
+  --plate: oklch(0.975 0.016 72);
   --rest: oklch(0.8 0.13 62);
   --rest-line: oklch(0.55 0.12 52);
   --band: oklch(0.89 0.07 70);

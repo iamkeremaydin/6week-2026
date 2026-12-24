@@ -6,13 +6,32 @@
     "useLightTheme": "Açık temayı kullan",
     "useDarkTheme": "Koyu temayı kullan"
   },
+  "plan": {
+    "title": "{year} planın",
+    "invitation": "Bir yıl, {count} döngü. Her birine bir hedef ver.",
+    "cycles": "{year} yılının döngüleri",
+    "now": "Bugün buradasın",
+    "closing": "Yılın kapanışı",
+    "open": "{number}. döngünün haftalarını aç",
+    "rhythm": "<work>{workWeeks} hafta iş</work>, <rest>{restWeeks} hafta dinlenme</rest>",
+    "done": "Tamamlandı"
+  },
+  "status": {
+    "today": "Bugün, {date}: {position}.",
+    "nextRest": "Sonraki dinlenme haftası {range}.",
+    "noRestLeft": "{year} yılında dinlenme haftası kalmadı.",
+    "planYear": "{year} yılını planla",
+    "starts": "{days, plural, =1 {{year} yarın başlıyor.} other {{year} yılının başlamasına # gün var.}}",
+    "firstRest": "İlk dinlenme haftası {range}.",
+    "over": "{year} yılı bitti."
+  },
   "headline": {
     "year": "Koca bir yıl, {count} kısa döngü.",
-    "rhythm": "{work} hafta çalışın, {rest} hafta dinlenin."
+    "rhythm": "{work} hafta çalış, {rest} hafta dinlen."
   },
   "now": {
-    "work": "Çalışma haftasındasınız.",
-    "rest": "Dinlenme haftasındasınız.",
+    "work": "Çalışma haftasındasın.",
+    "rest": "Dinlenme haftasındasın.",
     "untilRest": "{days, plural, =1 {Dinlenme yarın başlıyor: {range}.} other {Dinlenmeye # gün var: {range}.}}",
     "untilWork": "{days, plural, =1 {Çalışma yarın başlıyor.} other {Çalışmaya # gün var.}}",
     "position": "{position}.",
@@ -53,7 +72,7 @@
     "inNamedCycle": "“{name}” döngüsünün {week}. haftası",
     "restOfCycle": "{cycle}. döngünün dinlenme haftası",
     "restOfNamedCycle": "“{name}” döngüsünün dinlenme haftası",
-    "details": "{type, select, rest {Dinlenme haftası} other {Çalışma haftası}}, {range}. {position}. {state, select, past {Geçti.} current {İçinde bulunduğunuz hafta.} other {}}",
+    "details": "{type, select, rest {Dinlenme haftası} other {Çalışma haftası}}, {range}. {position}. {state, select, past {Geçti.} current {İçinde bulunduğun hafta.} other {}}",
     "ended": "{days, plural, =1 {Dün bitti} other {# gün önce bitti}}",
     "past": "Geçti",
     "current": "Bu hafta",
@@ -68,10 +87,11 @@
     "rename": "Adını değiştir",
     "label": "{number}. döngünün adı",
     "placeholder": "Örn. Site lansmanı",
-    "hint": "Döngülere ad verebilirsiniz. Değiştirmek için ada dokunun.",
+    "hint": "Döngülere ad verebilirsin. Değiştirmek için ada dokun.",
     "gotIt": "Anladım",
-    "unreadable": "{year} yılının kayıtlı döngü adları okunamıyor. Bu yıl için yazacağınız adlar, sayfayı kapattığınızda silinir.",
-    "unsaved": "Tarayıcınız veri kaydetmiyor. Yazacağınız adlar, sayfayı kapattığınızda silinir."
+    "unreadable": "{year} yılının kayıtlı döngü adları okunamıyor. Bu yıl için yazacağın adlar, sayfayı kapattığında silinir.",
+    "unsaved": "Tarayıcın veri kaydetmiyor. Yazacağın adlar, sayfayı kapattığında silinir.",
+    "goal": "Bir hedef yaz"
   },
   "year": {
     "heading": "{year} yılı",
@@ -105,12 +125,12 @@
   },
   "how": {
     "title": "Nasıl işliyor?",
-    "workTitle": "Altı hafta çalışın",
+    "workTitle": "Altı hafta çalış",
     "workText": "Her döngü altı çalışma haftasıyla başlar. Takvimdeki kareler bu haftalardır. Döngü ilerledikçe rakamlar kalınlaşır.",
-    "restTitle": "Bir hafta dinlenin",
+    "restTitle": "Bir hafta dinlen",
     "restText": "Yedinci hafta her zaman dinlenme haftasıdır. Takvimde onu kayısı rengi daireler gösterir.",
-    "repeatTitle": "Yeniden başlayın",
-    "repeatText": "Her yıl 1. döngüyle başlar. Döngülerinize ad verebilirsiniz. Adlar yalnızca bu tarayıcıda saklanır.",
+    "repeatTitle": "Yeniden başla",
+    "repeatText": "Her yıl 1. döngüyle başlar. Her döngüye bir ad verebilirsin. Adlar yalnızca bu tarayıcıda saklanır.",
     "legend": "Şekillerin anlamı",
     "past": "Geçti",
     "current": "Bu hafta",

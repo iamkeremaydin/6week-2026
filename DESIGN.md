@@ -1,35 +1,44 @@
-# Design: the divided year
+# Design: the year from far to near
 
 The decisions behind the interface. Read this before changing anything visual. If the code and this file disagree, one of them is a bug.
 
 ## The idea
 
-A whole year is overwhelming; eight short cycles are not. The page opens on the year, visibly divided into rows of six work weeks and one rest week. A first-time visitor should understand this within five seconds, without instructions.
+A whole year is overwhelming; eight short cycles are not. The page works like a zoom, from far to near:
 
-Order of importance: the divided year, then today and the next rest week, then naming and filters.
+1. **Year.** One shape, divided into its cycles. "This is your plan for 2027."
+2. **Cycle.** One of these parts, divided into its weeks.
+3. **Days.** Month and agenda, for people who need a date.
 
-## Decision, 24 December 2026
+Each level shows only what belongs to it. A detail that is not needed to understand a level lives one level deeper.
 
-**Palette: indigo and apricot. First screen: the inline year, divided once by a short animation.** Ranked by: division understood in five seconds, readability, work/rest with color blindness, long use, distinctiveness.
+## Decisions, 24 December 2026
+
+**Three levels instead of three equal views.** The earlier first screen showed the whole calendar at once: 53 weeks, 12 months, filters and a view switch. It was correct and felt cramped. The first screen now answers one question: does a newcomer see a year in 8 named, dated parts before anything else?
+
+**Two years.** The calendar offers 2026 and 2027 (`lib/calendar/years.ts`). It opens on the current year, or on the nearest one outside that range. Each year is independent: cycles belong only to their own year, and no text presents a rest week of one year as part of another. Stored names of other years are never touched.
+
+**Palette: indigo and apricot,** ranked by readability, work/rest with color blindness, long use and distinctiveness.
 
 - *Division comes from space, not hue.* Grouping by space makes items count as one unit; color similarity does not ([study](https://journals.sagepub.com/doi/full/10.1177/0956797618822798)). Seven category colors is a [common maximum](https://data.europa.eu/apps/data-visualisation-guide/colour-for-categories); we have eight cycles. So all cycles share one hue.
-- *Blue against warm survives red-green color blindness,* the [most common kind](https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/color-blindness). In our simulation the smallest work/rest distance is 16 (light) and 46 (dark); the yellow had 17 and 21.
-- *Rest color stays in small shapes.* Saturated, bright color [raises arousal](https://pubmed.ncbi.nlm.nih.gov/28612080/) in short lab tests. That large areas tire people over time is our judgment.
+- *Blue against warm survives red-green color blindness,* the [most common kind](https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/color-blindness).
+- *Rest color stays in small shapes on the first screen.* Saturated, bright color [raises arousal](https://pubmed.ncbi.nlm.nih.gov/28612080/) in short lab tests. That large areas tire people over time is our judgment.
 - *No claim that a color creates focus or rest.* The [theory is young](https://pmc.ncbi.nlm.nih.gov/articles/PMC4383146/) and the best-known effect [did not hold up](https://link.springer.com/article/10.3758/s13423-020-01772-1).
-- *Square and circle stay the main signal,* as [WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) asks.
-- *Inline over staged:* the finished page explains itself with no click. The three welcome steps live on as the animation. This is our judgment; it has not been tested with people.
+- *Color is never the only signal,* as [WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) asks. Rest is also last, round and named in words.
 
-Rejected: **yellow** (reads as a warning, brown in the dark theme, and its unbroken column tied the cycles together); **plum and sea** (work and rest merge for red-green color blindness); **pine and apricot** (brown in the dark theme); **navy and sky** (weakest difference, looks like most calendars); **a hue per cycle**; **a staged welcome** (three clicks before the calendar).
+Rejected palettes: **yellow** (reads as a warning, brown in the dark theme); **plum and sea** (work and rest merge for red-green color blindness); **pine and apricot** (brown in the dark theme); **navy and sky** (weakest difference); **a hue per cycle**. Rejected first screens: **all weeks at once** (see above); **a staged welcome** (three clicks before the calendar).
+
+These are design judgments. They have not been tested with people.
 
 ## Principles
 
-1. **Space divides the year.** Six joined weeks and their circle form one unit; the gap between cycles is wider than any gap inside one. All cycles have the same size.
-2. **Work is square, rest is round.** Shape and position carry the meaning. Color only repeats it.
-3. **One solid week.** The current week is the only one in solid ink, and it is also named in words.
-4. **Weight builds, then lifts.** Work weeks are set from weight 300 to 800 as the cycle goes on; the rest week drops back to 400.
+1. **One shape, cut into parts.** Only the outer corners of the whole are round. Inner corners are square and the cuts are thin, so parts read as one year and not as separate cards.
+2. **Work is square, rest is round.** Shape and position carry the meaning; color and words repeat it.
+3. **One place in ink.** Where you are today has the only ink outline or ink fill, and it is also named in words.
+4. **The plan is the largest text.** Goals are set larger than dates, dates larger than controls.
 5. **In a rest week the page changes color.** The apricot spreads over the whole page. Besides the introduction, this is the only theatrical moment.
-6. **Full sentences.** Every label is a complete pattern per language. Never join translated fragments, and never attach a Turkish suffix to a name or a number that can change.
-7. **Nothing is cut off.** Names wrap. There are no ellipses.
+6. **Full sentences.** Every label is a complete pattern per language. Never join translated fragments, and never attach a Turkish suffix to a name or a number that can change. Turkish addresses the reader as "sen".
+7. **Nothing is cut off.** Names wrap. There are no ellipses. On phones scrolling is better than squeezing.
 
 ## Color
 
@@ -43,6 +52,7 @@ OKLCH tokens in `app/styles/tokens.css`, switched by two attributes on `<html>`:
 | `--line` | Outlines of future weeks and controls; past weeks without text | `.62 .045 270` | `.57 .045 270` | `.55 .07 275` | `.65 .05 280` |
 | `--past` | Fill of past work weeks | `.885 .045 270` | `.335 .055 270` | `.975 .016 72` | `.39 .045 45` |
 | `--field` | Control background | `.945 .012 270` | `.27 .042 270` | `.89 .06 70` | `.36 .048 45` |
+| `--plate` | The parts of the year and of a cycle | `.915 .036 270` | `.285 .055 270` | `.975 .016 72` | `.36 .045 45` |
 | `--rest` | Fill of past rest weeks | `.82 .13 64` | `.81 .095 65` | `.8 .13 62` | `.81 .095 65` |
 | `--on-rest` | Text on `--rest` | `.3 .06 45` | `.26 .05 50` | `.3 .06 45` | `.26 .05 50` |
 | `--rest-line` | Outline of rest weeks; rest shapes without text | `.6 .13 55` | `.81 .095 65` | `.55 .12 52` | `.81 .095 65` |
@@ -57,58 +67,55 @@ OKLCH tokens in `app/styles/tokens.css`, switched by two attributes on `<html>`:
 
 | Face | Role |
 | --- | --- |
-| **Hepta Slab** (variable 1–900) | The headline, year, month names, cycle names and all dates |
+| **Hepta Slab** (variable 1–900) | Titles, cycle numbers, goals, and the dates of weeks and days |
 | **Hanken Grotesk** (variable) | Everything else |
 
 Both are self-hosted through `next/font` with the `latin` and `latin-ext` subsets, which cover Turkish. `<html lang>` follows the chosen language, so CSS and screen readers treat i/İ and ı/I correctly. No text is set in capitals.
 
 | Step | Size | Use |
 | --- | --- | --- |
-| Headline | As wide as its column, up to 3.5rem; line height 1.12 | One per page, the `h1`; its second sentence is smaller |
-| Title | `clamp(1.75rem, …, 3rem)` | Month name, section headings |
-| Date | 1.0625–1.5rem | |
+| Title | 2.25–5.25rem, weight 600 | One per page, the `h1` |
+| Cycle number | 2rem on phones, 3–5rem from 40rem, weight 300 | Year and Cycle level |
+| Goal | 1.25–2rem, weight 600; one step smaller above 36 characters | Year level |
+| Lead | 1.0625–1.5rem | The line under the title |
 | Body | 1rem | |
-| Label | .875–.9375rem | Controls, week labels |
-| Smallest | .75rem (12px) | Month abbreviations inside week cells, nothing else |
-
-The headline is sized by its container (`cqi` units) and the width of its wording (`--ems`, one value per language). Each of its two sentences therefore fits on one line at every width. **When its wording changes, measure `--ems` again.**
-
-Week weights: 300, 400, 500, 600, 700, 800, then 400 for rest (`--week-weight`, set from `data-week-number`).
+| Small | .875–.9375rem | Status, notes, controls |
 
 ## Space and shape
 
-- 4px base. Page gutter 1rem on phones, 1.5rem from 48rem, 2.5rem from 64rem.
-- Work weeks: radius 2px. Neighbors in the same state join into one bar. Rest weeks: full circles; in rows (month, agenda) a pill on a full-width band. Controls: radius 8px.
+- 4px base. Page gutter 1rem on phones, 1.5rem from 48rem, then `clamp(2.5rem, 4.5vw, 6rem)` from 64rem. Everything on a page shares its left and right edge.
+- Cuts are 6px on phones and 8px from 40rem. The outer corners are 1.5rem and 2rem.
+- Controls: radius 8px; the switches are pills.
 - No shadows except under popovers. No gradients.
 - Touch targets are at least 44 × 44px on phones and 40px high with a mouse.
 
-## Layout
+## Year level
 
-Every size has the same order: top bar, headline, today and the next rest week, one quiet row of controls, the year.
+Order: title, one inviting line, the key of the bars, the year switch, the year, one line of status.
 
-**From 48rem.** Label, six work weeks and the rest circle share one grid. The rest weeks line up as a seventh column, but nothing joins them. From 80rem the filters stand in the toolbar; below that they open from a button. The whole year fits without scrolling at 768 × 1024 and 1440 × 900; row heights follow the viewport height.
+**From 64rem** the year is 4 × 2 and fills the rest of the window, so that it fits without scrolling at 1440 × 900 and 1920 × 1080. **From 40rem** it is 2 × 4. **On phones** it is one column.
 
-**Phone.** The year is an overview without dates: one row of six squares and a circle per cycle. The page never scrolls by itself. The whole year fits at 360 × 640. Tapping a cycle opens its weeks and its name below the row, one cycle at a time. The view switch is a fixed bar at the bottom.
+**Plate.** Number, goal, date range and bar. Nothing else: no week cells, day numbers, legend or filters. The whole plate opens the cycle; the goal is a field on top of it.
 
-## Components
+**Goal.** A text field that is always open, so there is no edit mode and no dialog. Enter saves and moves to the next cycle; after the last one it leaves the field. Leaving the field saves, Escape cancels, and an empty field changes nothing. The goal is stored as the name of the cycle.
 
-**Headline.** The promise, with the number of cycles of the displayed year and the lengths of work and rest. It is the same on every visit.
+**Bar.** A long square part for work and a short round part for rest, in the proportion of their weeks. It is a hint and hidden from screen readers. The key under the title says once what the two colors mean.
 
-**Today.** Always about today, whichever year is on screen. Work week: days until rest with its dates, then today's place in the cycle. Rest week: today's place, days until work, then the next rest week. Dates name the year when it is not this one.
+**The closing cycle.** The calendar calculation cuts the last cycle off at 31 December, before its rest week. Its bar is as short as its days, and the free place says "Closes the year". It is never shown as an error or as missing something.
 
-**Introduction.** On the first visit the year appears as one block, parts into cycles, and the rest weeks split off: three steps, 2.6 seconds, then the calendar. The page is complete and usable from the start; only shapes and colors move. "Skip", Escape or a press on the calendar ends it at once. It is stored as seen when it starts (`hasSeenIntro`). Anyone with stored names, theme, language or the naming hint is a returning visitor and never sees it unasked. "Nasıl işliyor?" replays it. If the browser cannot store that it was seen, it does not play.
+**Today.** The current cycle has an ink outline, the words "You are here", and a bar filled up to today. While the year is running, finished cycles have a lighter plate and `--ink-2` text. In a year that is over or has not begun, all cycles look the same.
 
-**Year view.** One row per cycle, seven weeks per row. Past = filled, current = solid ink with the word "today" and seven day marks, future = outlined. The last cycle of a year is cut off by the calendar calculation; its free place points to the first rest week of the next year with a dashed circle. A month is named where it changes. Twelve month buttons under the rows open that month and mark its weeks while they are hovered or focused. Each cycle is one stop for the Tab key; the arrow keys, Home and End move between weeks. The number of columns follows the `workWeeks` prop.
+**Status.** One small line, only about the displayed year: today and the next rest week. If no rest week is left in 2026, it says so and offers to plan 2027. Before the year starts it counts the days.
 
-**Week popover.** Opens from any week in the year view. Shows full dates, position in the cycle and a link to the month.
+**Introduction.** On the first visit the year appears as one shape, parts into its cycles, and settles: three steps, 1.65 seconds. The page is complete and usable from the start; only `translate` and opacity change. "Skip", Escape or a press on the year ends it. It is stored as seen when it starts (`hasSeenIntro`). Anyone with stored names, theme, language or the old naming hint never sees it unasked. A link in the status line replays it. If the browser cannot store that it was seen, it does not play.
+
+## Days level
 
 **Month view.** One row per week: a rectangle for work, a pill on an apricot band for rest. The cycle is named once, at its first week in the month. The arrows are labeled with the month they lead to and continue into the next year.
 
 **Agenda.** Weeks as a list, grouped by cycle. Each row is a button that opens the details. Past weeks are hidden until asked for.
 
 **Filters.** Work/rest and single cycle, applied in all views. In the year and month views other weeks step back (no fill, no outline, lighter text, not clickable) and keep their place, because position has meaning there. The agenda lists only matches. If nothing matches, the view says why and offers one way out. The work/rest switch is also the legend.
-
-**Cycle names.** The name is the button. Enter or leaving the field saves, Escape cancels, an empty field changes nothing. Names are shown in full everywhere.
 
 **Notice.** If the saved names of a year cannot be read, a short notice says that new names for that year will not be kept.
 
@@ -117,7 +124,7 @@ Every size has the same order: top bar, headline, today and the next rest week, 
 ## Motion
 
 - Motion explains a change and lasts 150–300ms. There are no entrance animations on load, with two exceptions below.
-- **Introduction:** once, see above. It moves only `transform` and colors, plus the shape of the rest weeks.
+- **Introduction:** once, see the Year level.
 - **Rest week:** when the page opens in a rest week, the apricot spreads over the page once (900ms). It waits for no one and does not run together with the introduction.
 - Changing the view cross-fades the calendar only. The headline and controls do not move.
 - `prefers-reduced-motion: reduce` removes all movement. The introduction is then skipped and the finished year is shown.

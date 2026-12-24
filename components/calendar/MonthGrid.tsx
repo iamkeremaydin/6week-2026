@@ -7,6 +7,7 @@ import { useCycleText } from "@/hooks/useCycleText";
 import { getBlockForDate } from "@/lib/calendar/cycle-logic";
 import type { Block, FilterOptions } from "@/lib/calendar/types";
 import { getLastDay, matchesFilter } from "@/lib/calendar/weeks";
+import { isSupportedYear } from "@/lib/calendar/years";
 import {
   formatDate,
   formatMonthYear,
@@ -66,7 +67,7 @@ export function MonthGrid({
 
   const renderMonthButton = (offset: -1 | 1) => {
     const target = addMonths(month, offset);
-    const isReachable = target.getFullYear() === year || onYearChange !== undefined;
+    const isReachable = target.getFullYear() === year || (onYearChange !== undefined && isSupportedYear(target.getFullYear()));
     return (
       <button
         type="button"

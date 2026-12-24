@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { useToday } from "@/hooks/useToday";
+import { getNearestSupportedYear } from "@/lib/calendar/years";
 
 export default function Home() {
   // null follows the current date, so the calendar moves on by itself at New Year
@@ -13,7 +14,7 @@ export default function Home() {
     return null;
   }
 
-  const currentYear = today.getFullYear();
+  const currentYear = getNearestSupportedYear(today.getFullYear());
 
   return (
     <CalendarView

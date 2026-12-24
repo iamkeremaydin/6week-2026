@@ -6,6 +6,25 @@
     "useLightTheme": "Use light theme",
     "useDarkTheme": "Use dark theme"
   },
+  "plan": {
+    "title": "Your {year} plan",
+    "invitation": "One year, {count} cycles. Give each one a goal.",
+    "cycles": "Cycles of {year}",
+    "now": "You are here",
+    "closing": "Closes the year",
+    "open": "Open the weeks of cycle {number}",
+    "rhythm": "<work>{workWeeks, plural, one {# week} other {# weeks}} of work</work>, <rest>{restWeeks, plural, one {# week} other {# weeks}} of rest</rest>",
+    "done": "Completed"
+  },
+  "status": {
+    "today": "Today, {date}: {position}.",
+    "nextRest": "The next rest week is {range}.",
+    "noRestLeft": "{year} has no rest weeks left.",
+    "planYear": "Plan {year}",
+    "starts": "{days, plural, =1 {{year} starts tomorrow.} other {{year} starts in # days.}}",
+    "firstRest": "The first rest week is {range}.",
+    "over": "{year} is over."
+  },
   "headline": {
     "year": "A whole year, {count, plural, one {# short cycle} other {# short cycles}}.",
     "rhythm": "Work for {work, plural, one {# week} other {# weeks}}, rest for {rest}."
@@ -71,7 +90,8 @@
     "hint": "You can name your cycles. Select a name to change it.",
     "gotIt": "Got it",
     "unreadable": "The saved cycle names for {year} can’t be read. Names you add for this year will be lost when you close the page.",
-    "unsaved": "Your browser isn’t saving data. Names you add will be lost when you close the page."
+    "unsaved": "Your browser isn’t saving data. Names you add will be lost when you close the page.",
+    "goal": "Write a goal"
   },
   "year": {
     "heading": "Year {year}",

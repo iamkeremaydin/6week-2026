@@ -10,10 +10,10 @@ const INTRO_KEY = "hasSeenIntro";
 const KNOWN_KEYS = [INTRO_KEY, "hasSeenCycleNamingHint", "preferred-theme", "preferred-locale"];
 
 /**
- * 1: the year as one block, 2: the cycles part, 3: the rest weeks split off, 4: the calendar settles.
- * The values are milliseconds.
+ * 1: the year as one shape, 2: the cycles part, 3: they settle and their contents appear.
+ * The values are milliseconds; together they stay under two seconds.
  */
-const STEPS = { 1: 700, 2: 700, 3: 700, 4: 500 } as const;
+const STEPS = { 1: 500, 2: 650, 3: 500 } as const;
 export type IntroStep = keyof typeof STEPS;
 
 /** Without storage nobody can tell a first visit from a later one, so it does not count as one. */
@@ -38,7 +38,7 @@ export function useIntro() {
 
   useEffect(() => {
     if (step === null) return;
-    const timer = setTimeout(() => setStep(step === 4 ? null : ((step + 1) as IntroStep)), STEPS[step]);
+    const timer = setTimeout(() => setStep(step === 3 ? null : ((step + 1) as IntroStep)), STEPS[step]);
     return () => clearTimeout(timer);
   }, [step]);
 

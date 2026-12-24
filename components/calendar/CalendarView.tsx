@@ -22,17 +22,16 @@ import { useToday } from "@/hooks/useToday";
 import { buildSixPlusOneBlocks } from "@/lib/calendar/cycle-logic";
 import type { ViewMode } from "@/lib/calendar/types";
 import { getNow } from "@/lib/calendar/weeks";
+import { isSupportedYear } from "@/lib/calendar/years";
 import { CycleNamingProvider } from "@/lib/context/CycleNamingContext";
-import { prefersReducedMotion } from "@/lib/motion";
 import { Filters } from "./Filters";
 import { HowItWorks } from "./HowItWorks";
 import { NamesNotice } from "./NamesNotice";
 import { NowSentence } from "./NowSentence";
-import { SkipIntro } from "./SkipIntro";
 import { ViewSwitch } from "./ViewSwitch";
 import { YearHeadline } from "./YearHeadline";
-import { YearNavigation } from "./YearNavigation";
-import { YearTimeline } from "./YearTimeline";
+import { YearPlan } from "./YearPlan";
+import { YearSwitch } from "./YearSwitch";
 
 const MonthGrid = lazy(() => import("./MonthGrid").then((mod) => ({ default: mod.MonthGrid })));
 const AgendaList = lazy(() => import("./AgendaList").then((mod) => ({ default: mod.AgendaList })));
@@ -62,9 +61,7 @@ export function CalendarView({
   const [view, setView] = useState<ViewMode>("timeline");
   // Month index (0-11) picked by the user; null follows today
   const [selectedMonth, setSelectedMonth] = useState<number | null>(null);
-  const [todayRequests, setTodayRequests] = useState(0);
-  const [monthRequests, setMonthRequests] = useState(0);
-  const viewRef = useRef<HTMLElement>(null);
+  const [replays, setReplays] = useState(0);
   const mainRef = useRef<HTMLElement>(null);
   const intro = useIntro();
   const today = useToday();
@@ -88,7 +85,7 @@ export function CalendarView({
       );
     return {
       now: today ? getNow(today, getBlocks) : undefined,
-      nextYearRest: getBlocks(year + 1).find((block) => block.type === "rest"),
+      nextYearRest: isSupportedYear(year + 1) ? getBlocks(year + 1).find((block) => block.type === "rest") : undefined,
     };
   }, [today, year, cycleStartDate, workWeeks, restWeeks, weekStartsOn]);
 
@@ -109,45 +106,29 @@ export function CalendarView({
       ?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--paper").trim());
   }, [theme, weekType]);
 
-  // Runs after the view has switched to the current year
+  // Runs after the view has switched to the year
   useEffect(() => {
-    if (todayRequests > 0) {
-      // In the year view the whole cycle, because phones show the current week only as a shape
-      viewRef.current
-        ?.querySelector(".cycle[data-current], [aria-current]")
-        ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+    if (replays > 0) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      mainRef.current?.querySelector("h1")?.focus({ preventScroll: true });
     }
-  }, [todayRequests]);
-
-  // The button that opened the month is gone, so the focus moves on to its heading
-  useEffect(() => {
-    if (monthRequests > 0) {
-      viewRef.current?.querySelector("h2")?.focus();
-    }
-  }, [monthRequests]);
+  }, [replays]);
 
   if (!today) {
     return null;
   }
 
-  const showToday = () => {
-    onYearChange?.(today.getFullYear());
-    setSelectedMonth(null);
-    setTodayRequests((count) => count + 1);
-  };
-
-  const openMonth = (monthIndex: number) =>
+  // Until the cycle level exists, a cycle opens as its list of weeks
+  const openCycle = (cycleNumber: number) =>
     startTransition(() => {
-      setView("month");
-      setSelectedMonth(monthIndex);
-      setMonthRequests((count) => count + 1);
+      setFilterOptions({ cycleNumber });
+      setView("agenda");
     });
 
   const replayIntro = () => {
     setView("timeline");
+    setReplays((count) => count + 1);
     intro.replay();
-    window.scrollTo({ top: 0, behavior: "instant" });
-    mainRef.current?.querySelector("h1")?.focus({ preventScroll: true });
   };
 
   const resetFilter = () => setFilterOptions({ blockType: "all" });
@@ -169,47 +150,58 @@ export function CalendarView({
             <SystemControls />
           </header>
           <main ref={mainRef}>
-            <YearHeadline cycleCount={totalCycles} workWeeks={workWeeks} restWeeks={restWeeks} />
-            {now && <NowSentence now={now} />}
-            <div className="toolbar">
-              {onYearChange && <YearNavigation year={year} onYearChange={onYearChange} onShowToday={showToday} />}
-              <ViewSwitch view={view} onViewChange={(next) => startTransition(() => setView(next))} />
-              <Filters
-                cycleNumbers={Array.from({ length: totalCycles }, (_, index) => index + 1)}
-                filterOptions={filterOptions}
-                onFilterChange={setFilterOptions}
+            {view === "timeline" ? (
+              <YearPlan
+                year={year}
+                today={today}
+                blocks={blocks}
+                workWeeks={workWeeks}
+                restWeeks={restWeeks}
+                introStep={intro.step}
+                onSkipIntro={intro.skip}
+                onReplayIntro={replayIntro}
+                onYearChange={onYearChange}
+                onOpenCycle={openCycle}
               />
-            </div>
-            <NamesNotice year={year} />
-            <section
-              id="calendar"
-              ref={viewRef}
-              tabIndex={-1}
-              className="calendar"
-              data-intro={intro.step ?? undefined}
-              onPointerDown={intro.step === null ? undefined : intro.skip}
-            >
-              {intro.step !== null && <SkipIntro onSkip={intro.skip} />}
-              <Suspense fallback={<div className="calendar-loading" />}>
-                <ViewTransition default="calendar-change">
-                  {view === "timeline" && <YearTimeline key={year} {...viewProps} onOpenMonth={openMonth} />}
-                  {view === "month" && (
-                    <MonthGrid
-                      {...viewProps}
-                      monthIndex={selectedMonth ?? today.getMonth()}
-                      onMonthChange={(monthIndex, ofYear) => {
-                        setSelectedMonth(monthIndex);
-                        if (ofYear !== year) onYearChange?.(ofYear);
-                      }}
-                    />
-                  )}
-                  {view === "agenda" && <AgendaList {...viewProps} matches={filteredBlocks} />}
-                </ViewTransition>
-              </Suspense>
-            </section>
+            ) : (
+              <>
+                <YearHeadline cycleCount={totalCycles} workWeeks={workWeeks} restWeeks={restWeeks} />
+                {now && <NowSentence now={now} />}
+                <div className="toolbar">
+                  {onYearChange && <YearSwitch year={year} onYearChange={onYearChange} />}
+                  <ViewSwitch view={view} onViewChange={(next) => startTransition(() => setView(next))} />
+                  <Filters
+                    cycleNumbers={Array.from({ length: totalCycles }, (_, index) => index + 1)}
+                    filterOptions={filterOptions}
+                    onFilterChange={setFilterOptions}
+                  />
+                </div>
+                <NamesNotice year={year} />
+                <section id="calendar" tabIndex={-1} className="calendar">
+                  <Suspense fallback={<div className="calendar-loading" />}>
+                    <ViewTransition default="calendar-change">
+                      {view === "month" ? (
+                        <MonthGrid
+                          {...viewProps}
+                          monthIndex={selectedMonth ?? today.getMonth()}
+                          onMonthChange={(monthIndex, ofYear) => {
+                            setSelectedMonth(monthIndex);
+                            if (ofYear !== year) onYearChange?.(ofYear);
+                          }}
+                        />
+                      ) : (
+                        <AgendaList {...viewProps} matches={filteredBlocks} />
+                      )}
+                    </ViewTransition>
+                  </Suspense>
+                </section>
+              </>
+            )}
           </main>
         </div>
-        <HowItWorks onReplay={replayIntro} />
+        {view !== "timeline" && (
+          <HowItWorks onReplay={replayIntro} />
+        )}
       </CycleNamingProvider>
     </MotionConfig>
   );
