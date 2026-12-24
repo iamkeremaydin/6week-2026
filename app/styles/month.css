@@ -1,0 +1,223 @@
+@layer components {
+  .month-view {
+    padding-block: 0.5rem 1.5rem;
+  }
+
+  .month-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: var(--gutter);
+    padding-block-end: 0.5rem;
+  }
+
+  .month-head h2 {
+    margin-inline-end: auto;
+    font-family: var(--font-slab);
+    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 3rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .month-head .button {
+    min-inline-size: var(--tap);
+    padding-inline: 0.6rem;
+  }
+
+  .month-head .long {
+    display: none;
+  }
+
+  .month-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: center;
+    padding: 0.35rem var(--gutter);
+  }
+
+  .month-days {
+    padding-block: 0.25rem 0;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  .month-days > :first-child {
+    display: none;
+  }
+
+  .month-row[data-type="rest"] {
+    background: var(--sun);
+    color: var(--on-sun);
+    padding-block: 0.6rem;
+    margin-block: 0.35rem;
+  }
+
+  .month-week {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.6rem;
+    padding-block-end: 0.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .month-week strong {
+    font-family: var(--font-slab);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .month-row:not([data-type="rest"]) .month-week > span {
+    color: var(--ink-2);
+  }
+
+  .day {
+    --edge: var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 3.1rem;
+    border-block: 1.5px solid transparent;
+    line-height: 1.1;
+  }
+
+  .day b {
+    font-family: var(--font-slab);
+    font-size: 1.1875rem;
+    font-weight: var(--week-weight, 400);
+    letter-spacing: 0;
+  }
+
+  .day small {
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .day[data-outside] {
+    color: var(--ink-2);
+  }
+
+  .day[data-in-week] {
+    border-color: var(--edge);
+  }
+
+  .day[data-first] {
+    border-inline-start: 1.5px solid var(--edge);
+    border-start-start-radius: var(--corner, 2px);
+    border-end-start-radius: var(--corner, 2px);
+  }
+
+  .day[data-last] {
+    border-inline-end: 1.5px solid var(--edge);
+    border-start-end-radius: var(--corner, 2px);
+    border-end-end-radius: var(--corner, 2px);
+  }
+
+  .day[data-in-week][data-past] {
+    border-color: var(--past);
+    background: var(--past);
+  }
+
+  .month-row[data-type="rest"] .day {
+    --edge: var(--on-sun);
+    --corner: 99px;
+    color: var(--on-sun);
+  }
+
+  .month-row[data-type="rest"] .day[data-in-week][data-past] {
+    border-color: var(--sun-deep);
+    background: var(--sun-deep);
+  }
+
+  .day[aria-current] {
+    border-color: var(--ink) !important;
+    background: var(--ink);
+    color: var(--paper) !important;
+  }
+
+  .month-row[data-type="rest"] .day[aria-current] {
+    border-radius: 99px;
+  }
+
+  /* Weeks outside the filter keep their place but lose their shape */
+  .month-row[data-dimmed] {
+    background: none;
+    color: var(--ink-2);
+  }
+
+  .month-row[data-dimmed] .day:not([aria-current]) {
+    border-color: transparent !important;
+    background: none !important;
+    color: var(--ink-2);
+  }
+
+  .month-row[data-dimmed] .day:not([aria-current]) b {
+    font-size: 1rem;
+    font-weight: 300;
+  }
+
+  @media (min-width: 48rem) {
+    .month-view {
+      --row: clamp(4rem, calc((100dvh - 31.5rem) / 5), 7rem);
+      padding-block: 0.75rem 2rem;
+    }
+
+    .month-head {
+      padding-inline-start: calc(var(--gutter) + var(--label-col));
+    }
+
+    .month-head .button {
+      padding-inline: 0.75rem;
+    }
+
+    .month-head .long {
+      display: inline;
+    }
+
+    .month-row {
+      grid-template-columns: var(--label-col) repeat(7, minmax(0, 1fr));
+    }
+
+    .month-row[data-type="rest"] {
+      margin-block: 0.25rem;
+      padding-block: 0.5rem;
+    }
+
+    .month-days {
+      font-size: 0.9375rem;
+    }
+
+    .month-days > :first-child {
+      display: block;
+    }
+
+    .month-week {
+      grid-column: 1;
+      display: grid;
+      padding: 0 1rem 0 0;
+      font-size: 1rem;
+    }
+
+    .month-week strong {
+      font-size: 1.125rem;
+      line-height: 1.25;
+    }
+
+    .day {
+      min-block-size: var(--row);
+    }
+
+    .day b {
+      font-size: clamp(1.5rem, 2.2vw, 2.25rem);
+    }
+
+    .day small {
+      font-size: 0.875rem;
+    }
+  }
+}
