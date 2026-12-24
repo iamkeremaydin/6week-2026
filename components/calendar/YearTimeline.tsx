@@ -2,11 +2,17 @@
 
 import { m } from "motion/react";
 import { isSameWeek, getMonth, getYear } from "date-fns";
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useSyncExternalStore } from "react";
 import { useTranslations, useLocale } from 'next-intl';
 import { formatFullDate, formatDate, type Locale } from "@/lib/i18n/dateFormats";
 import { useCycleNaming } from "@/lib/context/CycleNamingContext";
+import { readStorage, writeStorage } from "@/lib/storage";
 import type { Block } from "@/lib/calendar/types";
+
+const NAMING_HINT_KEY = 'hasSeenCycleNamingHint';
+
+/** The hint only changes through this component, so there is nothing to subscribe to. */
+const subscribeToNothing = () => () => {};
 
 interface YearTimelineProps {
   blocks: Block[];
@@ -20,31 +26,25 @@ interface CycleData {
 
 /**
  * Vertical timeline view with month indicators and editable cycle names.
- * User-defined cycle names are stored globally and propagate to all components.
+ * User-defined cycle names are stored per year and propagate to all components.
  */
 export function YearTimeline({ blocks, currentBlock }: YearTimelineProps) {
   const [editingCycle, setEditingCycle] = useState<number | null>(null);
   const [editValue, setEditValue] = useState<string>("");
   const [hoveredMonth, setHoveredMonth] = useState<number | null>(null);
-  const [showNamingHint, setShowNamingHint] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isHintDismissed, setIsHintDismissed] = useState(false);
+  const hasSeenHint = useSyncExternalStore(
+    subscribeToNothing,
+    () => Boolean(readStorage(NAMING_HINT_KEY)),
+    () => true
+  );
+  const showNamingHint = !hasSeenHint && !isHintDismissed;
   const cycleRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const { getCycleName, setCycleName } = useCycleNaming();
   const t = useTranslations('timeline');
   const tCalendar = useTranslations('calendar');
   const tMonths = useTranslations('months');
   const locale = useLocale() as Locale;
-
-  // Check if user has seen hint (all screen sizes)
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setIsMobile(window.innerWidth < 640);
-      const hasSeenHint = localStorage.getItem('hasSeenCycleNamingHint');
-      if (!hasSeenHint) {
-        setShowNamingHint(true);
-      }
-    }
-  }, []);
 
   // Month names from translations (no emojis)
   const MONTHS = useMemo(() => [
@@ -156,10 +156,8 @@ export function YearTimeline({ blocks, currentBlock }: YearTimelineProps) {
   };
 
   const handleDismissHint = () => {
-    setShowNamingHint(false);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('hasSeenCycleNamingHint', 'true');
-    }
+    setIsHintDismissed(true);
+    writeStorage(NAMING_HINT_KEY, 'true');
   };
 
   return (
