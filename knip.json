@@ -7,7 +7,7 @@
     "app/**/loading.tsx",
     "app/**/error.tsx",
     "app/**/not-found.tsx",
-    "vitest.config.ts"
+    "vitest.config.mts"
   ],
   "project": [
     "**/*.{ts,tsx}"
