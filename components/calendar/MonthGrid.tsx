@@ -322,7 +322,7 @@ export function MonthGrid({ year, getBlockForDate }: MonthGridProps) {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.2, delay: cycleNumber * 0.05 }}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-xs"
                 >
                   <div className="w-2 h-2 rounded-full bg-work-500 dark:bg-work-400" />
                   <span className="text-sm sm:text-base font-medium text-gray-900 dark:text-white">

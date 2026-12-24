@@ -63,7 +63,7 @@ export function CalendarView({
   ] as const;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900 p-4 sm:p-2 md:p-6 overflow-x-hidden">
+    <div className="min-h-screen bg-linear-to-br/srgb from-gray-50 to-gray-100 dark:from-gray-950 dark:to-gray-900 p-4 sm:p-2 md:p-6 overflow-x-hidden">
       <div className="max-w-7xl mx-auto space-y-3 sm:space-y-4">
         {/* System Controls - Language & Dark Mode */}
         <SystemControls isDarkMode={isDarkMode} onToggleDarkMode={onToggleDarkMode} />
@@ -74,7 +74,7 @@ export function CalendarView({
           animate={{ opacity: 1, y: 0 }}
           className="text-center px-4 sm:px-2 pt-2 sm:pt-0"
         >
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-2 bg-clip-text text-transparent bg-gradient-to-r from-work-600 to-rest-600">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-2 bg-clip-text text-transparent bg-linear-to-r/srgb from-work-600 to-rest-600">
             {tApp('title')}
           </h1>
           <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-sm md:text-base leading-relaxed sm:leading-normal">

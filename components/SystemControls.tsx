@@ -26,7 +26,7 @@ export function SystemControls({ isDarkMode, onToggleDarkMode }: SystemControlsP
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
-      className="flex items-center justify-center gap-3 sm:gap-4 mb-4 sm:mb-3"
+      className="flex items-center justify-center gap-3 sm:gap-4 mb-4"
     >
       {/* Language Switcher */}
       <m.button

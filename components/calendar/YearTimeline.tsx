@@ -166,7 +166,7 @@ export function YearTimeline({ blocks, currentBlock }: YearTimelineProps) {
     <div className="w-full h-full overflow-y-auto overflow-x-hidden">
       <div className="flex gap-2 sm:gap-6 md:gap-8 min-h-[800px] relative px-1 sm:px-4 max-w-full">
         {/* Left side - Months (no emojis, cleaner design) */}
-        <div className="flex-shrink-0 w-16 sm:w-24 border-r border-gray-200 dark:border-gray-700">
+        <div className="shrink-0 w-16 sm:w-24 border-r border-gray-200 dark:border-gray-700">
           <div className="sticky top-0 space-y-2 pr-3">
             {MONTHS.map((month, index) => {
               const hasCycle = monthToCycleMap.has(index);
@@ -211,9 +211,9 @@ export function YearTimeline({ blocks, currentBlock }: YearTimelineProps) {
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
-                className="mb-2 bg-work-50 dark:bg-work-950/30 border border-work-200 dark:border-work-800 rounded-lg p-4 flex items-start gap-3"
+                className="bg-work-50 dark:bg-work-950/30 border border-work-200 dark:border-work-800 rounded-lg p-4 flex items-start gap-3"
               >
-                <div className="flex-shrink-0 text-2xl">💡</div>
+                <div className="shrink-0 text-2xl">💡</div>
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-900 dark:text-white mb-1">
                     {t('cycleNamingHintMobile')}
@@ -259,9 +259,9 @@ export function YearTimeline({ blocks, currentBlock }: YearTimelineProps) {
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: cycleIndex * 0.1 + 0.2, type: "spring" }}
-                    className="absolute -left-[27px] top-4"
+                    className="absolute left-[-27px] top-4"
                   >
-                    <div className="w-2.5 h-2.5 rounded-full bg-work-500 dark:bg-work-400 border-2 border-white dark:border-gray-900 shadow" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-work-500 dark:bg-work-400 border-2 border-white dark:border-gray-900 shadow-sm" />
                   </m.div>
 
                   {/* Cycle Card - cleaner, less dense */}
@@ -275,7 +275,7 @@ export function YearTimeline({ blocks, currentBlock }: YearTimelineProps) {
                         ? "border-work-500 dark:border-work-400 shadow-md" 
                         : isHovered
                         ? "border-work-400 dark:border-work-500 shadow-lg bg-work-50/50 dark:bg-work-950/20"
-                        : "border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md"}
+                        : "border-gray-200 dark:border-gray-800 shadow-xs hover:shadow-md"}
                       ${cycleIndex === 0 && showNamingHint ? "ring-2 ring-work-400 dark:ring-work-500 ring-offset-2" : ""}
                       p-4 sm:p-4 md:p-5 transition-all duration-200
                     `}
@@ -315,7 +315,7 @@ export function YearTimeline({ blocks, currentBlock }: YearTimelineProps) {
                               onKeyDown={(e) => handleKeyDown(e, cycle.cycleNumber)}
                               placeholder={t('cyclePlaceholder')}
                               autoFocus
-                              className="w-full text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-800 border-2 border-work-500 dark:border-work-400 rounded-lg px-3 py-2 sm:px-2 sm:py-1.5 focus:outline-none focus:ring-2 focus:ring-work-400 dark:focus:ring-work-500 focus:border-transparent"
+                              className="w-full text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-800 border-2 border-work-500 dark:border-work-400 rounded-lg px-3 py-2 sm:px-2 sm:py-1.5 focus:outline-hidden focus:ring-2 focus:ring-work-400 dark:focus:ring-work-500 focus:border-transparent"
                             />
                           ) : (
                             <button
@@ -330,7 +330,7 @@ export function YearTimeline({ blocks, currentBlock }: YearTimelineProps) {
                                 {/* Subtle edit indicator - only shown for default (unedited) cycle names */}
                                 {!cycleName && (
                                   <svg
-                                    className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gray-400 dark:text-gray-500 opacity-60 flex-shrink-0 ml-0.5"
+                                    className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gray-400 dark:text-gray-500 opacity-60 shrink-0 ml-0.5"
                                     fill="none"
                                     stroke="currentColor"
                                     viewBox="0 0 24 24"
