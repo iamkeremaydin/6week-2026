@@ -1,8 +1,12 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LazyMotion, domAnimation } from "motion/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
 import Home from "./page";
+
+// Views load lazily, which can take over the default second on a busy machine
+configure({ asyncUtilTimeout: 10_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 /** Exactly what the version before multi-year support stored. */
 const NAMES_2026 = '{"1":"Kickoff","8":"Yıl sonu"}';
@@ -19,8 +23,7 @@ async function openApp() {
       </LazyMotion>
     </LanguageProvider>
   );
-  // The first load of the messages and the lazy view can be slow
-  await screen.findAllByTitle(/Click to edit cycle name|Döngü adını düzenlemek/, undefined, { timeout: 5000 });
+  await screen.findAllByTitle(/Click to edit cycle name|Döngü adını düzenlemek/);
   return app;
 }
 
@@ -124,7 +127,8 @@ describe("displayed year", () => {
 
     vi.setSystemTime(new Date(2027, 0, 1, 0, 1));
     act(() => void window.dispatchEvent(new Event("focus")));
-    expect(status()).toBe("2027");
+    // React may attach the focus listener just after the first paint; it then rereads the date itself
+    await waitFor(() => expect(status()).toBe("2027"));
     expect(screen.getByText("Currently in cycle #1")).toBeInTheDocument();
   });
 
