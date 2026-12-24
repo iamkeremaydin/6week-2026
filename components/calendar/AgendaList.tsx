@@ -4,6 +4,7 @@ import { m, useInView, AnimatePresence } from "motion/react";
 import { useRef, useState, useMemo, useCallback } from "react";
 import { useTranslations, useLocale } from 'next-intl';
 import { formatFullDateWithWeekday, formatDateRange, type Locale } from "@/lib/i18n/dateFormats";
+import { useToday } from "@/hooks/useToday";
 import { useCycleNaming } from "@/lib/context/CycleNamingContext";
 import type { Block } from "@/lib/calendar/types";
 
@@ -244,14 +245,16 @@ function AgendaItem({
  */
 export function AgendaList({ blocks, currentBlock }: AgendaListProps) {
   const t = useTranslations('agenda');
-  const [showPastWeeks, setShowPastWeeks] = useState(false);
+  const today = useToday();
+  // null until the user picks: hidden by default, but shown when the whole year has passed,
+  // because the list would otherwise be empty
+  const [showPastChoice, setShowPastChoice] = useState<boolean | null>(null);
+  const isYearPast = today !== null && blocks.length > 0 && blocks[blocks.length - 1].end <= today;
+  const showPastWeeks = showPastChoice ?? isYearPast;
   const [strikethroughPastWeeks, setStrikethroughPastWeeks] = useState(true);
 
   // Filter and sort blocks: current week first, then future weeks, then past weeks
   const displayedBlocks = useMemo(() => {
-    const today = new Date();
-    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    
     const isBlockCurrent = (block: Block) => {
       return !!(
         currentBlock &&
@@ -261,8 +264,7 @@ export function AgendaList({ blocks, currentBlock }: AgendaListProps) {
     };
 
     const isBlockPast = (block: Block) => {
-      const blockEndStart = new Date(block.end.getFullYear(), block.end.getMonth(), block.end.getDate());
-      return blockEndStart <= todayStart && !isBlockCurrent(block);
+      return today !== null && block.end <= today && !isBlockCurrent(block);
     };
 
     // Filter based on showPastWeeks
@@ -284,7 +286,7 @@ export function AgendaList({ blocks, currentBlock }: AgendaListProps) {
       
       return aCat - bCat;
     });
-  }, [blocks, currentBlock, showPastWeeks]);
+  }, [blocks, currentBlock, showPastWeeks, today]);
   
   // Helper functions for rendering
   const isBlockCurrent = useCallback((block: Block) => {
@@ -296,11 +298,8 @@ export function AgendaList({ blocks, currentBlock }: AgendaListProps) {
   }, [currentBlock]);
 
   const isBlockPast = useCallback((block: Block) => {
-    const today = new Date();
-    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    const blockEndStart = new Date(block.end.getFullYear(), block.end.getMonth(), block.end.getDate());
-    return blockEndStart <= todayStart && !isBlockCurrent(block);
-  }, [currentBlock, isBlockCurrent]);
+    return today !== null && block.end <= today && !isBlockCurrent(block);
+  }, [today, isBlockCurrent]);
   
   return (
     <div className="w-full max-w-4xl mx-auto space-y-3 sm:space-y-4 px-2 sm:px-0">
@@ -322,7 +321,7 @@ export function AgendaList({ blocks, currentBlock }: AgendaListProps) {
             id="showPastWeeks"
             type="checkbox"
             checked={showPastWeeks}
-            onChange={(e) => setShowPastWeeks(e.target.checked)}
+            onChange={(e) => setShowPastChoice(e.target.checked)}
             className="w-4 h-4 cursor-pointer"
           />
           <label htmlFor="showPastWeeks" className="text-sm font-medium text-gray-900 dark:text-white cursor-pointer flex-1">
@@ -367,7 +366,7 @@ export function AgendaList({ blocks, currentBlock }: AgendaListProps) {
             !isBlockPast(nextBlock);
 
           return (
-            <div key={`${block.cycleNumber}-${block.weekInCycle}`}>
+            <div key={block.start.getTime()} aria-current={isCurrent ? "true" : undefined}>
               <AgendaItem
                 block={block}
                 index={index}

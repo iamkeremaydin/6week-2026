@@ -9,12 +9,12 @@ import {
   startOfWeek,
   endOfWeek,
   isSameMonth,
-  isToday,
-  addMonths,
-  subMonths,
+  isSameDay,
+  isSameYear,
 } from "date-fns";
 import { useState, useMemo } from "react";
 import { useTranslations, useLocale } from 'next-intl';
+import { useToday } from "@/hooks/useToday";
 import { formatMonthYear, type Locale } from "@/lib/i18n/dateFormats";
 import { useCycleNaming } from "@/lib/context/CycleNamingContext";
 import type { Block } from "@/lib/calendar/types";
@@ -30,7 +30,11 @@ interface MonthGridProps {
  * Navigation is locked to the configured year to prevent viewing incomplete cycle data.
  */
 export function MonthGrid({ year, getBlockForDate }: MonthGridProps) {
-  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const today = useToday();
+  // Month index (0-11) picked by the user; null follows today
+  const [selectedMonth, setSelectedMonth] = useState<number | null>(null);
+  const monthIndex = selectedMonth ?? today?.getMonth() ?? 0;
+  const currentMonth = useMemo(() => new Date(year, monthIndex, 1), [year, monthIndex]);
   const tWeekdays = useTranslations('weekdays');
   const tCalendar = useTranslations('calendar');
   const locale = useLocale() as Locale;
@@ -75,28 +79,11 @@ export function MonthGrid({ year, getBlockForDate }: MonthGridProps) {
   }, [currentMonth, getBlockForDate]);
 
   // Navigation is locked to the target year to prevent viewing cycles outside the configured period
-  const isFirstMonth = currentMonth.getMonth() === 0 && currentMonth.getFullYear() === year;
-  const isLastMonth = currentMonth.getMonth() === 11 && currentMonth.getFullYear() === year;
+  const isFirstMonth = monthIndex === 0;
+  const isLastMonth = monthIndex === 11;
 
-  const handlePrevMonth = () => {
-    setCurrentMonth((prev) => {
-      const newMonth = subMonths(prev, 1);
-      if (newMonth.getFullYear() < year || (newMonth.getFullYear() === year && newMonth.getMonth() < 0)) {
-        return prev;
-      }
-      return newMonth;
-    });
-  };
-
-  const handleNextMonth = () => {
-    setCurrentMonth((prev) => {
-      const newMonth = addMonths(prev, 1);
-      if (newMonth.getFullYear() > year || (newMonth.getFullYear() === year && newMonth.getMonth() > 11)) {
-        return prev;
-      }
-      return newMonth;
-    });
-  };
+  const handlePrevMonth = () => setSelectedMonth(Math.max(0, monthIndex - 1));
+  const handleNextMonth = () => setSelectedMonth(Math.min(11, monthIndex + 1));
 
   return (
     <div className="w-full max-w-4xl mx-auto px-2 sm:px-0">
@@ -193,13 +180,15 @@ export function MonthGrid({ year, getBlockForDate }: MonthGridProps) {
             // Always get block for the day, regardless of which month it's in
             const block = getBlockForDate(day);
             const isCurrentMonth = isSameMonth(day, currentMonth);
-            const isTodayDate = isToday(day);
+            // Days of the neighbouring years only fill the grid, so today is not marked there
+            const isTodayDate = today !== null && isSameDay(day, today) && isSameYear(day, currentMonth);
             const cycleName = block?.cycleNumber ? getCycleName(block.cycleNumber) : undefined;
             const displayCycleName = cycleName || (block?.cycleNumber ? `${tCalendar('cycle')} ${block.cycleNumber}` : undefined);
 
             return (
               <m.div
                 key={day.toISOString()}
+                aria-current={isTodayDate ? "date" : undefined}
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{

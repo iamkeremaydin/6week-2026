@@ -85,6 +85,14 @@ export function useCycleLogic({
 
   const totalCycles = useMemo(() => getTotalCycles(blocks), [blocks]);
 
+  // Years can differ in cycle count, so drop a cycle filter that the displayed year cannot match
+  if (
+    filterOptions.cycleNumber &&
+    !blocks.some((block) => block.cycleNumber === filterOptions.cycleNumber)
+  ) {
+    setFilterOptions({ ...filterOptions, cycleNumber: undefined });
+  }
+
   // Undefined unless the displayed year contains today, because blocks are clipped to that year
   const currentBlock = useMemo(
     () => (today ? getBlockForDate(today, blocks) : undefined),
