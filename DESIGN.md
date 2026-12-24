@@ -109,6 +109,22 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 **Introduction.** On the first visit the year appears as one shape, parts into its cycles, and settles: three steps, 1.65 seconds. The page is complete and usable from the start; only `translate` and opacity change. "Skip", Escape or a press on the year ends it. It is stored as seen when it starts (`hasSeenIntro`). Anyone with stored names, theme, language or the old naming hint never sees it unasked. A link in the status line replays it. If the browser cannot store that it was seen, it does not play.
 
+## Cycle level
+
+The parts of the year become parts of a cycle. Order: way back and neighbors, number with goal and dates, the weeks, links to month and agenda.
+
+**Weeks.** From 64rem the weeks stand side by side, like the bar of the year level grown large: up to six square parts, then a round one. A closing cycle keeps the width of its weeks and leaves the rest free. Below 64rem each week is a row. A week opens its month.
+
+**Rest week.** Round on all corners, `--band`, last, and named in words.
+
+**Today.** As on the year level: ink outline, "This week, 3 days left", and quieter finished weeks while the cycle is running.
+
+**Goal.** The same field as on the year level. Enter saves and leaves it.
+
+**Getting back.** The address holds the place (`lib/calendar/place.ts`, `hooks/usePlace.ts`): `?year=2027&cycle=3`, `&view=month&month=5`. Going deeper adds an entry to the browser history. Another cycle, month or year on the same level replaces it, so the back button always leads up. The year returns to the same scroll position with the focus on the cycle that was open last. A year equal to the default stays out of the address, so the calendar moves on by itself at New Year.
+
+**Transition.** The opened part grows into its weeks (350ms) and shrinks back into its place. The browser's own back button changes the level at once, because browsers may animate that themselves.
+
 ## Days level
 
 **Month view.** One row per week: a rectangle for work, a pill on an apricot band for rest. The cycle is named once, at its first week in the month. The arrows are labeled with the month they lead to and continue into the next year.

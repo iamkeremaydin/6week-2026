@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, ViewTransition, type CSSProperties } from "react";
 import { differenceInCalendarDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
@@ -25,6 +25,8 @@ interface YearPlanProps {
   onReplayIntro: () => void;
   onYearChange?: (year: number) => void;
   onOpenCycle: (cycleNumber: number) => void;
+  /** The cycle the visitor comes back from, and where the page was scrolled to when they opened it. */
+  returnFrom?: { cycle: number; scrollTop: number };
 }
 
 /**
@@ -68,12 +70,25 @@ export function YearPlan({
   onReplayIntro,
   onYearChange,
   onOpenCycle,
+  returnFrom,
 }: YearPlanProps) {
   const t = useTranslations("plan");
   const tCycle = useTranslations("cycle");
   const tHow = useTranslations("how");
   const locale = useLocale();
   const cycles = groupByCycle(blocks);
+  const listRef = useRef<HTMLOListElement>(null);
+  const returnRef = useRef(returnFrom);
+
+  // Coming back leads to the same place: the same scroll position, with the focus on the cycle that was open
+  useLayoutEffect(() => {
+    if (!returnRef.current) return;
+    const { cycle, scrollTop } = returnRef.current;
+    const button = listRef.current?.children[cycle - 1]?.querySelector<HTMLElement>(".plate-open");
+    window.scrollTo({ top: scrollTop, behavior: "instant" });
+    button?.focus({ preventScroll: true });
+    button?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, []);
   // Finished cycles step back only while the year is running. In a year that is over, nothing is left to stand out.
   const isRunning = blocks.some((block) => getWeekState(block, today) === "current");
 
@@ -106,31 +121,33 @@ export function YearPlan({
         onPointerDown={introStep === null ? undefined : onSkipIntro}
       >
         {introStep !== null && <SkipIntro onSkip={onSkipIntro} />}
-        <ol className="plates">
+        <ol ref={listRef} className="plates">
           {cycles.map((cycle, index) => {
             const { cycleNumber, weeks } = cycle;
             const isCurrent = weeks.some((week) => getWeekState(week, today) === "current");
             const isDone = isRunning && weeks.every((week) => getWeekState(week, today) === "past");
             const isClosing = !weeks.some(({ type }) => type === "rest");
             return (
-              <li key={`${year}-${cycleNumber}`} className="plate" data-state={isCurrent ? "current" : isDone ? "past" : undefined}>
-                <h2>
-                  <span aria-hidden="true">{cycleNumber}</span>
-                  <span className="sr-only">{tCycle("name", { number: cycleNumber })}{isDone && `. ${t("done")}`}</span>
-                  {isCurrent && <small>{t("now")}</small>}
-                </h2>
-                <GoalField cycleNumber={cycleNumber} isLast={index === cycles.length - 1} />
-                <button type="button" className="plate-open" onClick={() => onOpenCycle(cycleNumber)}>
-                  <span className="plate-dates">
-                    {formatDateRange(weeks[0].start, getLastDay(weeks[weeks.length - 1]), locale)}
-                  </span>
-                  <ChevronIcon direction="right" />
-                  <span className="sr-only">
-                    {isClosing && `. ${t("closing")}`}. {t("open", { number: cycleNumber })}
-                  </span>
-                  <Rhythm cycle={cycle} today={today} workWeeks={workWeeks} />
-                </button>
-              </li>
+              <ViewTransition key={`${year}-${cycleNumber}`} name={`cycle-${cycleNumber}`} share="cycle-zoom" default="none">
+                <li className="plate" data-state={isCurrent ? "current" : isDone ? "past" : undefined}>
+                  <h2>
+                    <span aria-hidden="true">{cycleNumber}</span>
+                    <span className="sr-only">{tCycle("name", { number: cycleNumber })}{isDone && `. ${t("done")}`}</span>
+                    {isCurrent && <small>{t("now")}</small>}
+                  </h2>
+                  <GoalField cycleNumber={cycleNumber} isLast={index === cycles.length - 1} />
+                  <button type="button" className="plate-open" onClick={() => onOpenCycle(cycleNumber)}>
+                    <span className="plate-dates">
+                      {formatDateRange(weeks[0].start, getLastDay(weeks[weeks.length - 1]), locale)}
+                    </span>
+                    <ChevronIcon direction="right" />
+                    <span className="sr-only">
+                      {isClosing && `. ${t("closing")}`}. {t("open", { number: cycleNumber })}
+                    </span>
+                    <Rhythm cycle={cycle} today={today} workWeeks={workWeeks} />
+                  </button>
+                </li>
+              </ViewTransition>
             );
           })}
         </ol>

@@ -16,6 +16,15 @@
     "rhythm": "<work>{workWeeks, plural, one {# week} other {# weeks}} of work</work>, <rest>{restWeeks, plural, one {# week} other {# weeks}} of rest</rest>",
     "done": "Completed"
   },
+  "cycleLevel": {
+    "back": "Back:",
+    "steps": "Other cycles",
+    "previous": "Previous:",
+    "next": "Next:",
+    "weeks": "Weeks of cycle {number}",
+    "month": "Open in month view",
+    "agenda": "Open in agenda"
+  },
   "status": {
     "today": "Today, {date}: {position}.",
     "nextRest": "The next rest week is {range}.",

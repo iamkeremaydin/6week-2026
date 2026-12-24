@@ -16,6 +16,15 @@
     "rhythm": "<work>{workWeeks} hafta iş</work>, <rest>{restWeeks} hafta dinlenme</rest>",
     "done": "Tamamlandı"
   },
+  "cycleLevel": {
+    "back": "Geri:",
+    "steps": "Döngüler arasında geçiş",
+    "previous": "Önceki:",
+    "next": "Sonraki:",
+    "weeks": "{number}. döngünün haftaları",
+    "month": "Ay görünümünde aç",
+    "agenda": "Ajandada aç"
+  },
   "status": {
     "today": "Bugün, {date}: {position}.",
     "nextRest": "Sonraki dinlenme haftası {range}.",
