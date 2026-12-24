@@ -311,7 +311,7 @@
   }
 
   .rhythm:has(> small) > .rhythm-work {
-    flex: 0 0 calc(var(--work) / (var(--work) + var(--rest-weeks)) * var(--length) * 100%);
+    flex: 0 1 calc(var(--work) / (var(--work) + var(--rest-weeks)) * var(--length) * 100%);
   }
 
   .rhythm > small {

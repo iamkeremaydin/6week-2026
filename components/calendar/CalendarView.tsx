@@ -144,7 +144,15 @@ export function CalendarView({
     <MotionConfig reducedMotion="user">
       <CycleNamingProvider year={year}>
         {weekType === "rest" && !intro.isNew && <div className="rest-spread" aria-hidden="true" />}
-        <a href="#calendar" className="skip-link">
+        <a
+          href="#calendar"
+          className="skip-link"
+          onClick={(event) => {
+            // An address with a fragment would take the focus again on every way back
+            event.preventDefault();
+            document.getElementById("calendar")?.focus();
+          }}
+        >
           {t("skipToCalendar")}
         </a>
         <div className="stage" data-view={level}>

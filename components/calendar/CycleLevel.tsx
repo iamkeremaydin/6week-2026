@@ -48,11 +48,13 @@ export function CycleLevel({
   const isClosing = !weeks.some(({ type }) => type === "rest");
   const current = weeks.find((week) => getWeekState(week, today) === "current");
 
-  // On arrival the heading takes the focus. After that only when the button that was pressed is gone.
+  // The heading takes the focus when the button that was pressed is gone, at the first and the last cycle
+  const shownCycle = useRef(cycleNumber);
   useEffect(() => {
-    if (!document.activeElement || document.activeElement === document.body) {
+    if (shownCycle.current !== cycleNumber && document.activeElement === document.body) {
       headingRef.current?.focus({ preventScroll: true });
     }
+    shownCycle.current = cycleNumber;
   }, [cycleNumber]);
 
   const getNote = (week: Block) =>
