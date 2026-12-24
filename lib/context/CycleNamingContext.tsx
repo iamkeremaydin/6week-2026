@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
+import { getCycleNames, saveCycleName, subscribeToCycleNames } from '@/lib/calendar/cycle-names';
 import type { CycleLabels } from '@/lib/calendar/types';
 
 interface CycleNamingContextType {
@@ -11,61 +12,37 @@ interface CycleNamingContextType {
 
 const CycleNamingContext = createContext<CycleNamingContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'cycle-names-2026';
+const NO_NAMES: CycleLabels = {};
 
 /**
- * Global cycle naming provider with localStorage persistence.
- * Manages user-defined cycle names that propagate across all components.
+ * Provides the user-defined cycle names of one calendar year.
+ * Names are read from localStorage and written only when the user edits one.
  */
-export function CycleNamingProvider({ children }: { children: React.ReactNode }) {
-  const [cycleNames, setCycleNames] = useState<CycleLabels>({});
-  const [isInitialized, setIsInitialized] = useState(false);
-
-  // Load cycle names from localStorage on mount
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          setCycleNames(parsed);
-        }
-      } catch (error) {
-        console.error('Failed to load cycle names from localStorage:', error);
-      } finally {
-        setIsInitialized(true);
-      }
-    }
-  }, []);
-
-  // Save cycle names to localStorage whenever they change
-  useEffect(() => {
-    if (isInitialized && typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(cycleNames));
-      } catch (error) {
-        console.error('Failed to save cycle names to localStorage:', error);
-      }
-    }
-  }, [cycleNames, isInitialized]);
+export function CycleNamingProvider({ year, children }: { year: number; children: React.ReactNode }) {
+  const cycleNames = useSyncExternalStore(
+    subscribeToCycleNames,
+    () => getCycleNames(year),
+    () => NO_NAMES
+  );
 
   const getCycleName = useCallback((cycleNumber: number): string | undefined => {
-    return cycleNames[cycleNumber];
+    const name: unknown = cycleNames[cycleNumber];
+    return typeof name === 'string' ? name : undefined;
   }, [cycleNames]);
 
   const setCycleName = useCallback((cycleNumber: number, name: string) => {
-    setCycleNames(prev => ({
-      ...prev,
-      [cycleNumber]: name.trim()
-    }));
-  }, []);
+    saveCycleName(year, cycleNumber, name);
+  }, [year]);
 
-  const getAllCycleNames = useCallback((): CycleLabels => {
-    return cycleNames;
-  }, [cycleNames]);
+  const getAllCycleNames = useCallback((): CycleLabels => cycleNames, [cycleNames]);
+
+  const value = useMemo(
+    () => ({ getCycleName, setCycleName, getAllCycleNames }),
+    [getCycleName, setCycleName, getAllCycleNames]
+  );
 
   return (
-    <CycleNamingContext.Provider value={{ getCycleName, setCycleName, getAllCycleNames }}>
+    <CycleNamingContext.Provider value={value}>
       {children}
     </CycleNamingContext.Provider>
   );
@@ -73,7 +50,7 @@ export function CycleNamingProvider({ children }: { children: React.ReactNode })
 
 /**
  * Hook to access cycle naming context.
- * Provides functions to get and set user-defined cycle names.
+ * Provides functions to get and set the cycle names of the displayed year.
  */
 export function useCycleNaming() {
   const context = useContext(CycleNamingContext);
@@ -82,4 +59,3 @@ export function useCycleNaming() {
   }
   return context;
 }
-

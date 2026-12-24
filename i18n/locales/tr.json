@@ -9,6 +9,12 @@
     "month": "Ay",
     "agenda": "Ajanda"
   },
+  "yearNavigation": {
+    "label": "Yıl",
+    "previousYear": "Önceki yıl",
+    "nextYear": "Sonraki yıl",
+    "today": "Bugün"
+  },
   "calendar": {
     "workWeek": "Çalışma Haftası",
     "restWeek": "Dinlenme Haftası",

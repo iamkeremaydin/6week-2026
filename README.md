@@ -1,10 +1,10 @@
 # 6+1 Week Cycle Calendar
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.1-black)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.2-blue)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8)](https://tailwindcss.com/)
-[![Motion](https://img.shields.io/badge/Motion-11-purple)](https://motion.dev/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5-black)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.3-blue)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.3-38bdf8)](https://tailwindcss.com/)
+[![Motion](https://img.shields.io/badge/Motion-15-purple)](https://motion.dev/)
 
 Calendar component for 6-week work + 1-week rest cycles with Turkish/English i18n support.
 

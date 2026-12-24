@@ -4,6 +4,8 @@ Get up and running with the 6+1 Week Cycle Calendar in under 5 minutes.
 
 ## Installation
 
+Requires Node.js 26.
+
 ```bash
 # Clone the repository
 git clone https://github.com/iamkeremaydin/6week-2026.git
@@ -82,7 +84,7 @@ npm run test:ui       # Open test UI
 npm run test:coverage # Run with coverage
 
 # E2E tests
-npm run test:e2e      # Run Playwright tests
+npm run test:e2e      # Run Playwright tests (none in e2e/ yet)
 npm run test:e2e:ui   # Run with Playwright UI
 
 # Code quality
@@ -212,22 +214,9 @@ npm run analyze
 
 Opens an interactive visualization of your bundle composition.
 
-### Structured Logging
-
-Use Pino for production-grade logging:
-
-```tsx
-import { createLogger } from '@/lib/logger';
-
-const log = createLogger('MyComponent');
-
-log.info('Component mounted');
-log.error({ error }, 'Failed to load data');
-```
-
 ### React Compiler
 
-The React 19 Compiler is enabled by default - it automatically optimizes your components. No manual `useMemo`/`useCallback` needed!
+The React Compiler is not enabled in the build (see `next.config.ts`), so `useMemo`/`useCallback` still matter. `npm run lint` checks components against the compiler's rules.
 
 ### OpenTelemetry
 
@@ -237,7 +226,6 @@ Distributed tracing is enabled via `instrumentation.ts` for production observabi
 
 - 📖 Read [USAGE.md](./USAGE.md) for detailed examples
 - 🛠️ See [CONTRIBUTING.md](./CONTRIBUTING.md) to contribute
-- 📋 Check [PROJECT_SUMMARY.md](./PROJECT_SUMMARY.md) for architecture
 
 ## Need Help?
 

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { LazyMotion, domAnimation } from "motion/react";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
-import { CycleNamingProvider } from "@/lib/context/CycleNamingContext";
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -10,9 +9,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Root layout with language and cycle naming providers.
+ * Root layout with the language provider.
  * Detects browser language and displays content in Turkish or English without URL routing.
- * Manages global cycle names with localStorage persistence.
  */
 export default function RootLayout({
   children,
@@ -23,12 +21,10 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased" suppressHydrationWarning>
         <LanguageProvider>
-          <CycleNamingProvider>
-            {/* LazyMotion reduces bundle size by ~50% while maintaining full animation capabilities */}
-            <LazyMotion features={domAnimation} strict>
-              {children}
-            </LazyMotion>
-          </CycleNamingProvider>
+          {/* LazyMotion reduces bundle size by ~50% while maintaining full animation capabilities */}
+          <LazyMotion features={domAnimation} strict>
+            {children}
+          </LazyMotion>
         </LanguageProvider>
       </body>
     </html>

@@ -48,7 +48,7 @@ export function Legend({
       {/* Block type indicators */}
       <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-6 h-6 rounded bg-work-400 dark:bg-work-600 shadow-sm" />
+          <div className="w-6 h-6 rounded-sm bg-work-400 dark:bg-work-600 shadow-xs" />
           <div>
             <p className="font-medium text-sm sm:text-base">{t('workWeekLabel')}</p>
             <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
@@ -57,7 +57,7 @@ export function Legend({
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <div className="w-6 h-6 rounded bg-rest-400 dark:bg-rest-600 shadow-sm" />
+          <div className="w-6 h-6 rounded-sm bg-rest-400 dark:bg-rest-600 shadow-xs" />
           <div>
             <p className="font-medium text-sm sm:text-base">{t('restWeekLabel')}</p>
             <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">

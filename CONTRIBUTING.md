@@ -316,23 +316,6 @@ const handler = () => onClick();
 
 **ESLint will warn** if you write code that prevents compiler optimization.
 
-### Logging Best Practices
-
-Use structured logging instead of console.log:
-
-```tsx
-import { createLogger } from '@/lib/logger';
-
-const log = createLogger('MyComponent');
-
-// ✅ Good
-log.info({ userId, action }, 'User action completed');
-log.error({ error, context }, 'Operation failed');
-
-// ❌ Avoid
-console.log('User action completed');
-```
-
 ### Constants Usage
 
 Always use constants instead of magic numbers:

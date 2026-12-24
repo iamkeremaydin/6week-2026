@@ -52,6 +52,7 @@ The main component that includes all three view modes and controls.
 ```typescript
 interface CalendarViewProps {
   year?: number;           // Default: current year
+  onYearChange?: (year: number) => void; // Shows the year controls
   cycleStartDate?: Date;   // Default: January 1st of year
   workWeeks?: number;      // Default: 6
   restWeeks?: number;      // Default: 1
@@ -83,6 +84,7 @@ Horizontal timeline showing all weeks in sequence.
 import { YearTimeline } from "@/components/calendar/YearTimeline";
 
 <YearTimeline 
+  year={2026}
   blocks={blocks}
   currentBlock={currentBlock}
 />
@@ -386,20 +388,15 @@ export async function generateCalendarData(year: number) {
 
 #### Colors
 
-Customize work/rest colors in `tailwind.config.ts`:
+Customize work/rest colors in the `@theme` block of `app/globals.css`:
 
-```typescript
-colors: {
-  work: {
-    50: "#your-color",
-    // ... through
-    900: "#your-color",
-  },
-  rest: {
-    50: "#your-color",
-    // ... through
-    900: "#your-color",
-  },
+```css
+@theme {
+  --color-work-50: #your-color;
+  /* ... through --color-work-950 */
+
+  --color-rest-50: #your-color;
+  /* ... through --color-rest-950 */
 }
 ```
 
@@ -467,7 +464,7 @@ Click on any cycle marker to add custom text labels:
 
 ```tsx
 // Feature is built into YearTimeline component
-<YearTimeline blocks={blocks} currentBlock={currentBlock} />
+<YearTimeline year={year} blocks={blocks} currentBlock={currentBlock} />
 ```
 
 **How to use:**
@@ -619,37 +616,6 @@ END:VCALENDAR`;
 ---
 
 ## Performance & Optimization
-
-### Structured Logging with Pino
-
-Use the logger for production-grade observability:
-
-```tsx
-import { createLogger } from '@/lib/logger';
-
-const log = createLogger('CalendarView');
-
-function MyComponent() {
-  useEffect(() => {
-    log.info('Component mounted');
-    
-    try {
-      // Your logic
-      log.debug({ data }, 'Processing calendar data');
-    } catch (error) {
-      log.error({ error }, 'Failed to process data');
-    }
-  }, []);
-}
-```
-
-Log levels: `trace`, `debug`, `info`, `warn`, `error`, `fatal`
-
-Set log level via environment variable:
-
-```bash
-LOG_LEVEL=debug npm run dev
-```
 
 ### React Compiler Optimization
 

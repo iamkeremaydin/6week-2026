@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useToday } from "@/hooks/useToday";
 import {
   buildSixPlusOneBlocks,
   getBlocksByType,
@@ -53,6 +54,7 @@ export function useCycleLogic({
   restWeeks = 1,
   weekStartsOn = 1,
 }: UseCycleLogicProps): UseCycleLogicReturn {
+  const today = useToday();
   const [filterOptions, setFilterOptions] = useState<FilterOptions>({
     blockType: "all",
   });
@@ -83,10 +85,19 @@ export function useCycleLogic({
 
   const totalCycles = useMemo(() => getTotalCycles(blocks), [blocks]);
 
-  const currentBlock = useMemo(() => {
-    const today = new Date();
-    return getBlockForDate(today, blocks);
-  }, [blocks]);
+  // Years can differ in cycle count, so drop a cycle filter that the displayed year cannot match
+  if (
+    filterOptions.cycleNumber &&
+    !blocks.some((block) => block.cycleNumber === filterOptions.cycleNumber)
+  ) {
+    setFilterOptions({ ...filterOptions, cycleNumber: undefined });
+  }
+
+  // Undefined unless the displayed year contains today, because blocks are clipped to that year
+  const currentBlock = useMemo(
+    () => (today ? getBlockForDate(today, blocks) : undefined),
+    [today, blocks]
+  );
 
   const getBlockForDateFn = (date: Date): Block | undefined => {
     return getBlockForDate(date, blocks);

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode, useMemo } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
+import { readStorage, writeStorage } from '@/lib/storage';
 
 type Locale = 'en' | 'tr';
 
@@ -31,7 +32,7 @@ function getInitialLocale(): Locale {
   }
 
   // Check localStorage first (user preference)
-  const stored = localStorage.getItem('preferred-locale') as Locale | null;
+  const stored = readStorage('preferred-locale') as Locale | null;
   if (stored && (stored === 'en' || stored === 'tr')) {
     return stored;
   }
@@ -41,7 +42,7 @@ function getInitialLocale(): Locale {
   const detectedLocale = browserLang.startsWith('tr') ? 'tr' : 'en';
   
   // Save detected language to localStorage for consistency
-  localStorage.setItem('preferred-locale', detectedLocale);
+  writeStorage('preferred-locale', detectedLocale);
   
   return detectedLocale;
 }
@@ -84,7 +85,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLocale = (newLocale: Locale) => {
     setLocaleState(newLocale);
-    localStorage.setItem('preferred-locale', newLocale);
+    writeStorage('preferred-locale', newLocale);
   };
 
   if (isLoading || !messages) {
