@@ -142,7 +142,7 @@ describe("the year view", () => {
 
   it("opens a month and moves the focus to its heading", async () => {
     await openApp();
-    click("Open March");
+    click("Mar, Open March");
     expect(await screen.findByRole("heading", { name: "March 2026" })).toHaveFocus();
   });
 });

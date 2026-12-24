@@ -167,7 +167,7 @@ export function YearTimeline({
         onFocus={() => setTabStops((stops) => ({ ...stops, [block.cycleNumber]: block.weekInCycle }))}
         onClick={(event) => setDetails(details?.block === block ? null : { block, anchor: event.currentTarget })}
       >
-        <WeekDate date={block.start} showMonth={isNewMonth || block.type === "rest"} />
+        <WeekDate date={block.start} showMonth={isNewMonth || block.type === "rest"} />{" "}
         <span className="sr-only">
           {tWeek("details", {
             type: block.type,
@@ -268,14 +268,15 @@ export function YearTimeline({
             <button
               key={monthIndex}
               type="button"
-              aria-label={t("openMonth", { month: formatDate(month, "LLLL", locale) })}
               onClick={() => onOpenMonth(monthIndex)}
               onMouseEnter={() => setLitMonth(monthIndex)}
               onMouseLeave={() => setLitMonth(null)}
               onFocus={() => setLitMonth(monthIndex)}
               onBlur={() => setLitMonth(null)}
             >
+              {/* The visible text is part of the name, so that voice control finds the button by it */}
               {formatShortMonth(month, locale)}
+              <span className="sr-only">, {t("openMonth", { month: formatDate(month, "LLLL", locale) })}</span>
             </button>
           );
         })}

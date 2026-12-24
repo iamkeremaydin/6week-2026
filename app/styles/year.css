@@ -37,6 +37,8 @@
 
   .week-heads > :last-child {
     color: var(--on-sun);
+    hyphens: auto;
+    overflow-wrap: anywhere;
     font-weight: 600;
   }
 
