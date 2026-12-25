@@ -102,8 +102,9 @@
     gap: 0.75rem;
   }
 
+  /* As tall as the window: when the scrollbar first came with the long agenda, WebKit crashed */
   .calendar-loading {
-    min-block-size: 60dvh;
+    min-block-size: 100dvh;
   }
 
   /* When the page opens in a rest week: the work-colored page slides away and the color of rest spreads */
