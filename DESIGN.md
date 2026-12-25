@@ -97,7 +97,7 @@ The question behind every view is how much time goes to which goal. So a goal ne
 
 ## Year level
 
-Order: title, one inviting line, the key of the bars, the year switch, the year, one line of status.
+Order: title, one inviting line, the key of the bars, the year switch, the year, one line of status. In a running year that already has a goal, the status takes the place of the invitation: someone who comes back first needs to know where they are and what comes next. This is decided on arrival, so nothing moves while the first goal is being written.
 
 **From 64rem** the year is 4 × 2 and fills the rest of the window, so that it fits without scrolling at 1440 × 900 and 1920 × 1080. **From 40rem** it is 2 × 4. **On phones** it is one column.
 
@@ -109,9 +109,9 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 **The closing cycle.** The calendar calculation cuts the last cycle off at 31 December, before its rest week. Its bar is as short as its days, and the free place says "Closes the year". It is never shown as an error or as missing something.
 
-**Today.** The current cycle has an ink outline, the words "You are here", and a bar filled up to today. While the year is running, finished cycles have a lighter plate and `--ink-2` text. In a year that is over or has not begun, all cycles look the same.
+**Today.** The current cycle has an ink outline, the words "You are here", and a bar filled up to today. While the year is running, finished cycles have a lighter plate and `--ink-2` text; on phones they also lose their bar, so that the current cycle comes sooner. In a year that is over or has not begun, all cycles look the same.
 
-**Status.** One small line, only about the displayed year: today and the next rest week. If no rest week is left in 2026, it says so and offers to plan 2027. Before the year starts it counts the days.
+**Status.** One small line, only about the displayed year: today and the next rest week. The words about today open the current cycle. If no rest week is left in 2026, it says so and offers to plan 2027. Before the year starts it counts the days.
 
 **Introduction.** On the first visit the year appears as one shape, parts into its cycles, and settles: three steps, 1.65 seconds. The page is complete and usable from the start; only `translate` and opacity change. "Skip", Escape or a press on the year ends it. It is stored as seen when it starts (`hasSeenIntro`). Anyone with stored names, theme, language or the old naming hint never sees it unasked. A link in the status line replays it. If the browser cannot store that it was seen, it does not play.
 

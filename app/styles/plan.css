@@ -64,6 +64,18 @@
     text-wrap: balance;
   }
 
+  /* Takes the place of the invitation in a running year with goals */
+  .plan-lead > .plan-status {
+    font-size: clamp(1rem, 0.925rem + 0.3vw, 1.25rem);
+    overflow-wrap: anywhere;
+    text-wrap: wrap;
+  }
+
+  .plan-status > .text-button {
+    text-align: start;
+    text-decoration-thickness: 1px;
+  }
+
   /* The two colors of the bars, once, next to the words they stand for */
   .plan-key {
     font-size: 1rem;
@@ -353,6 +365,13 @@
   .rhythm[data-resting] .rhythm-rest {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
+  }
+
+  /* On phones finished cycles give their room to the current one. Their bar has nothing left to say. */
+  @media (max-width: 39.99rem) {
+    .plate[data-state="past"] .rhythm {
+      display: none;
+    }
   }
 
   @media (hover: hover) {

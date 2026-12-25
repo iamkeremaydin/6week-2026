@@ -28,7 +28,7 @@
     "agenda": "Ajandada aç"
   },
   "status": {
-    "today": "Bugün, {date}: {position}.",
+    "today": "Bugün, {date}: <open>{position}.</open>",
     "nextRest": "Sonraki dinlenme haftası {range}.",
     "noRestLeft": "{year} yılında dinlenme haftası kalmadı.",
     "planYear": "{year} yılını planla",

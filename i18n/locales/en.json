@@ -28,7 +28,7 @@
     "agenda": "Open in agenda"
   },
   "status": {
-    "today": "Today, {date}: {position}.",
+    "today": "Today, {date}: <open>{position}.</open>",
     "nextRest": "The next rest week is {range}.",
     "noRestLeft": "{year} has no rest weeks left.",
     "planYear": "Plan {year}",

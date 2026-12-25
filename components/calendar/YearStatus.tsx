@@ -13,10 +13,11 @@ interface YearStatusProps {
   today: Date;
   blocks: Block[];
   onPlanYear?: (year: number) => void;
+  onOpenCycle: (cycleNumber: number) => void;
 }
 
-/** Today and the next rest week in one line. It never mentions a rest week of another year. */
-export function YearStatus({ year, today, blocks, onPlanYear }: YearStatusProps) {
+/** Today, as the way to the current cycle, and the next rest week. It never mentions a rest week of another year. */
+export function YearStatus({ year, today, blocks, onPlanYear, onOpenCycle }: YearStatusProps) {
   const t = useTranslations("status");
   const locale = useLocale();
   const { getPosition } = useCycleText();
@@ -33,8 +34,16 @@ export function YearStatus({ year, today, blocks, onPlanYear }: YearStatusProps)
   }
 
   return (
-    <p>
-      {t("today", { date: formatDate(today, locale === "tr" ? "d MMMM" : "MMMM d", locale), position: getPosition(current) })}{" "}
+    <p className="plan-status">
+      {t.rich("today", {
+        date: formatDate(today, locale === "tr" ? "d MMMM" : "MMMM d", locale),
+        position: getPosition(current),
+        open: (text) => (
+          <button type="button" className="text-button" onClick={() => onOpenCycle(current.cycleNumber)}>
+            {text}
+          </button>
+        ),
+      })}{" "}
       {range ? t("nextRest", { range }) : t("noRestLeft", { year })}
       {!range && onPlanYear && isSupportedYear(year + 1) && (
         <>

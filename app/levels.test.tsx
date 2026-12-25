@@ -8,7 +8,7 @@ setUpApp(new Date(2027, 5, 10, 12));
 const openCycle = (number: number) => click(new RegExp(`Open the weeks of cycle ${number}$`));
 const cycles = () => inCalendar().getAllByRole("listitem");
 const weeks = () => cycles().map((week) => plain(week.querySelector(".sr-only"))?.split(".")[0]);
-const status = () => plain(document.querySelector(".plan-foot p"));
+const status = () => plain(document.querySelector(".plan-status, .plan-foot p"));
 
 describe("the year level", () => {
   it("shows the eight cycles of 2027 with their dates", async () => {
@@ -90,6 +90,31 @@ describe("the line about today", () => {
     localStorage.setItem("preferred-locale", "tr");
     await openApp();
     expect(status()).toMatch(/“Yarı maraton” döngüsünün 3\. haftası\./);
+  });
+
+  it("invites a newcomer, and leads with today for someone who comes back to a running plan", async () => {
+    const lead = () => plain(document.querySelector(".plan-lead > p"));
+    const { unmount } = await openApp();
+    expect(lead()).toBe("One year, 8 cycles. Give each one a goal.");
+    // Nothing moves while the first goal is being written
+    writeGoal(3, "Half marathon");
+    expect(lead()).toBe("One year, 8 cycles. Give each one a goal.");
+    unmount();
+
+    await openApp();
+    expect(lead()).toBe("Today, June 10: Week 3 of “Half marathon”. The next rest week is July 5–11.");
+    expect(document.querySelectorAll(".plan-status")).toHaveLength(1);
+    // In the other year there is no today to lead with
+    click("2026");
+    expect(lead()).toBe("One year, 8 cycles. Give each one a goal.");
+    click("2027");
+    expect(lead()).toMatch(/^Today, June 10/);
+  });
+
+  it("opens the current cycle", async () => {
+    await openApp();
+    click("Week 3 of cycle 4.");
+    expect(await screen.findByRole("heading", { name: "Cycle 4", level: 1 })).toHaveFocus();
   });
 
   it("leads from the end of 2026 to the plan of 2027", async () => {

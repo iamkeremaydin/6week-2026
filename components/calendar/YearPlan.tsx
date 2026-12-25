@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, ViewTransition, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, ViewTransition, type CSSProperties } from "react";
 import { differenceInCalendarDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
@@ -8,6 +8,7 @@ import type { IntroStep } from "@/hooks/useIntro";
 import type { Block } from "@/lib/calendar/types";
 import { useCycleText } from "@/hooks/useCycleText";
 import { countDays, getCycleRange, getWeekState, groupByCycle, type Cycle } from "@/lib/calendar/weeks";
+import { useCycleNaming } from "@/lib/context/CycleNamingContext";
 import { formatDateRange } from "@/lib/i18n/dateFormats";
 import { GoalField } from "./GoalField";
 import { NamesNotice } from "./NamesNotice";
@@ -88,6 +89,7 @@ export function YearPlan({
   const tHow = useTranslations("how");
   const locale = useLocale();
   const { getLength } = useCycleText();
+  const { getCycleName } = useCycleNaming();
   const cycles = groupByCycle(blocks);
   const listRef = useRef<HTMLOListElement>(null);
   const daysRef = useRef<HTMLButtonElement>(null);
@@ -107,12 +109,20 @@ export function YearPlan({
   // Finished cycles step back only while the year is running. In a year that is over, nothing is left to stand out.
   const isRunning = blocks.some((block) => getWeekState(block, today) === "current");
 
+  // Someone who comes back to a running plan first needs today and what comes next, not the invitation to begin.
+  // Decided on arrival, so that nothing moves while the first goal is being written.
+  const hasGoals = cycles.some(({ cycleNumber }) => getCycleName(cycleNumber));
+  const [arrival, setArrival] = useState({ year, hasGoals });
+  if (arrival.year !== year) setArrival({ year, hasGoals });
+  const leadsWithStatus = isRunning && arrival.hasGoals;
+  const status = <YearStatus year={year} today={today} blocks={blocks} onPlanYear={onPlanYear} onOpenCycle={onOpenCycle} />;
+
   return (
     <div className="plan" style={{ "--work": workWeeks, "--rest-weeks": restWeeks } as CSSProperties}>
       <div className="plan-head">
         <h1 tabIndex={-1}>{t("title", { year })}</h1>
         <div className="plan-lead">
-          <p>{t("invitation", { count: cycles.length })}</p>
+          {leadsWithStatus ? status : <p>{t("invitation", { count: cycles.length })}</p>}
           {/* Says once what the two colors of the bars mean */}
           <p className="plan-key">
             {t.rich("rhythm", {
@@ -170,7 +180,7 @@ export function YearPlan({
       </section>
 
       <footer className="plan-foot">
-        <YearStatus year={year} today={today} blocks={blocks} onPlanYear={onPlanYear} />
+        {!leadsWithStatus && status}
         <div className="plan-links">
           <button ref={daysRef} type="button" className="text-button" onClick={onOpenDays}>
             {t("days")}
