@@ -17,6 +17,9 @@ export type Locale = keyof typeof locales;
 /** Dash that keeps both days of a range on one line. */
 const DASH = '\u2060–\u2060';
 
+/** Keeps a day and its month on one line. */
+const NBSP = '\u00a0';
+
 /**
  * Format a date according to the specified locale and pattern
  */
@@ -26,11 +29,6 @@ export function formatDate(
   locale: Locale = 'en'
 ): string {
   return dateFnsFormat(date, formatStr, { locale: locales[locale] });
-}
-
-/** Short month name: "Dec", "Ara" */
-export function formatShortMonth(date: Date, locale: Locale): string {
-  return formatDate(date, 'MMM', locale);
 }
 
 /** Short weekday names, starting on Monday */
@@ -50,6 +48,7 @@ interface DateRangeOptions {
  * Format a date range within one year, naming the month once if both days share it
  * English: "February 8–14, 2027", "November 30 – December 6"
  * Turkish: "8–14 Şubat 2027", "30 Kasım – 6 Aralık"
+ * A range that needs two lines breaks only after its dash
  *
  * @param lastDay - Last day of the range, inclusive
  */
@@ -66,14 +65,14 @@ export function formatDateRange(
 
   if (locale === 'tr') {
     const range = isSameMonth
-      ? `${days} ${month(lastDay)}`
-      : `${firstDay.getDate()} ${month(firstDay)} – ${lastDay.getDate()} ${month(lastDay)}`;
+      ? `${days}${NBSP}${month(lastDay)}`
+      : `${firstDay.getDate()}${NBSP}${month(firstDay)}${NBSP}– ${lastDay.getDate()}${NBSP}${month(lastDay)}`;
     return withYear ? `${range} ${lastDay.getFullYear()}` : range;
   }
 
   const range = isSameMonth
-    ? `${month(firstDay)} ${days}`
-    : `${month(firstDay)} ${firstDay.getDate()} – ${month(lastDay)} ${lastDay.getDate()}`;
+    ? `${month(firstDay)}${NBSP}${days}`
+    : `${month(firstDay)}${NBSP}${firstDay.getDate()}${NBSP}– ${month(lastDay)}${NBSP}${lastDay.getDate()}`;
   return withYear ? `${range}, ${lastDay.getFullYear()}` : range;
 }
 

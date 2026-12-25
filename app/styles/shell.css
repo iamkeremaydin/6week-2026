@@ -63,16 +63,25 @@
     }
   }
 
+  /* Below the year, the end of the page holds the explanation, the language and the theme */
+  .page-foot {
+    position: relative;
+    min-block-size: 4.25rem;
+    border-block-start: 1.5px solid var(--line);
+  }
+
+  .page-foot > .system-controls {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-end: calc(var(--gutter) - 0.65rem);
+  }
+
   .shape {
     flex: none;
     inline-size: 0.7rem;
     block-size: 0.7rem;
     border-radius: 1px;
     background: currentColor;
-  }
-
-  .shape-rest {
-    border-radius: 50%;
   }
 
   .select {
@@ -87,10 +96,6 @@
     font-weight: 500;
   }
 
-  .filters-inline {
-    display: none;
-  }
-
   .filters-toggle[data-active] {
     border-color: var(--ink);
     background: var(--ink);
@@ -102,8 +107,9 @@
     gap: 0.75rem;
   }
 
+  /* As tall as the window: when the scrollbar first came with the long agenda, WebKit crashed */
   .calendar-loading {
-    min-block-size: 60dvh;
+    min-block-size: 100dvh;
   }
 
   /* When the page opens in a rest week: the work-colored page slides away and the color of rest spreads */
@@ -128,23 +134,6 @@
   @media (min-width: 48rem) {
     .topbar {
       min-block-size: 3.75rem;
-    }
-  }
-
-  /* From here all controls fit on one row, in both languages and with long cycle names */
-  @media (min-width: 64rem) {
-    .filters-inline {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .filters-inline .select {
-      max-inline-size: 12rem;
-    }
-
-    .filters-toggle {
-      display: none;
     }
   }
 }

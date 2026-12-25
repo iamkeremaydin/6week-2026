@@ -23,12 +23,11 @@
     "previous": "Previous:",
     "next": "Next:",
     "weeks": "Weeks of cycle {number}",
-    "months": "Months of cycle {number}",
-    "month": "Open in month view",
+    "facts": "{range}, {length}",
     "agenda": "Open in agenda"
   },
   "status": {
-    "today": "Today, {date}: {position}.",
+    "today": "Today, {date}: <open>{position}.</open>",
     "nextRest": "The next rest week is {range}.",
     "noRestLeft": "{year} has no rest weeks left.",
     "planYear": "Plan {year}",
@@ -57,7 +56,8 @@
   "cycle": {
     "name": "Cycle {number}",
     "option": "Cycle {number}: {name}",
-    "span": "Cycle {number}, {range}"
+    "span": "Cycle {number}, {range}",
+    "spanWithRest": "{span}. Rest\u00a0week:\u00a0{rest}"
   },
   "week": {
     "rest": "Rest week",
@@ -69,7 +69,10 @@
     "ended": "{days, plural, =1 {Ended yesterday} other {Ended # days ago}}",
     "past": "Past",
     "current": "This week",
+    "currentNumber": "Week {week}, this week",
     "daysLeft": "{days, plural, =0 {This week, last day} one {This week, # day left} other {This week, # days left}}",
+    "numberLeft": "{days, plural, =0 {Week {week}: this\u00a0week, last\u00a0day} one {Week {week}: this\u00a0week, #\u00a0day\u00a0left} other {Week {week}: this\u00a0week, #\u00a0days\u00a0left}}",
+    "restLeft": "{days, plural, =0 {Rest week: this\u00a0week, last\u00a0day} one {Rest week: this\u00a0week, #\u00a0day\u00a0left} other {Rest week: this\u00a0week, #\u00a0days\u00a0left}}",
     "starts": "{days, plural, =1 {Starts tomorrow} other {Starts in # days}}",
     "start": "Starts",
     "end": "Ends",
@@ -83,15 +86,17 @@
   },
   "naming": {
     "label": "Name for cycle {number}",
+    "edit": "Edit the goal of cycle {number}: {name}",
     "unreadable": "The saved cycle names for {year} can’t be read. Names you add for this year will be lost when you close the page.",
     "unsaved": "Your browser isn’t saving data. Names you add will be lost when you close the page.",
-    "goal": "Write a goal"
+    "goal": "Write a goal",
+    "noGoal": "No goal"
   },
   "month": {
     "previous": "Previous month, {month}",
     "next": "Next month, {month}",
     "week": "Week",
-    "shares": "How {month} is shared",
+    "share": "{split} in\u00a0{month}",
     "today": "today",
     "goToToday": "Today",
     "open": "Open {month}"

@@ -4,18 +4,17 @@ import { addDays, eachWeekOfInterval, endOfMonth, isSameDay, isSameMonth, startO
 import { useLocale, useTranslations } from "next-intl";
 import { useCycleText } from "@/hooks/useCycleText";
 import { getBlockForDate } from "@/lib/calendar/cycle-logic";
+import { useCycleNaming } from "@/lib/context/CycleNamingContext";
 import type { Block, FilterOptions } from "@/lib/calendar/types";
-import { getCycleRange, getLastDay, getSharesOfMonth, getWeekState, groupByCycle, matchesFilter } from "@/lib/calendar/weeks";
+import { getCycleRange, getLastDay, getSharesOfMonth, getWeekState, groupByCycle, isCycleOver, matchesFilter } from "@/lib/calendar/weeks";
 import {
   formatDate,
   formatDateRange,
   formatMonthYear,
-  formatShortMonth,
   getShortWeekdayNames,
 } from "@/lib/i18n/dateFormats";
 import { EmptyState } from "./EmptyState";
 import { GoalField } from "./GoalField";
-import { Shares } from "./Shares";
 
 interface MonthGridProps {
   year: number;
@@ -29,7 +28,7 @@ interface MonthGridProps {
 }
 
 /**
- * One month: how it is shared between the goals, then one band per goal with a row for each week.
+ * One month: one band per goal, which says how many days of the month it gets, with a row for each week.
  * Work is a rectangle, rest a pill inside the band of its goal.
  */
 export function MonthGrid({
@@ -46,7 +45,8 @@ export function MonthGrid({
   const tCycle = useTranslations("cycle");
   const tEmpty = useTranslations("empty");
   const locale = useLocale();
-  const { getCycleTitle, getCycleOption, getPosition, getSplit } = useCycleText();
+  const { getCycleOption, getPosition, getSplit } = useCycleText();
+  const { getCycleName } = useCycleNaming();
 
   const month = new Date(year, monthIndex, 1);
   const weeks = eachWeekOfInterval({ start: startOfMonth(month), end: endOfMonth(month) }, { weekStartsOn: 1 }).flatMap(
@@ -60,6 +60,8 @@ export function MonthGrid({
   const goals = groupByCycle(blocks)
     .map((cycle) => ({ cycle, rows: weeks.filter(({ block }) => block.cycleNumber === cycle.cycleNumber) }))
     .filter(({ rows }) => rows.length > 0);
+
+  const shares = getSharesOfMonth(blocks, month);
 
   const isMatch = (block: Block) => matchesFilter(block, filterOptions);
   const hasMatch = weeks.some(({ block }) => isMatch(block));
@@ -77,15 +79,13 @@ export function MonthGrid({
       data-dimmed={!isMatch(block) || undefined}
     >
       <span role="rowheader" className="month-label">
-        <span aria-hidden="true">
-          {block.type === "rest" ? tWeek("rest") : tWeek("number", { week: block.weekInCycle })}
-        </span>
+        {/* Only rest is named. What the other weeks are, the band says. */}
+        {block.type === "rest" && <span aria-hidden="true">{tWeek("rest")}</span>}
         <span className="sr-only">{getPosition(block)}</span>
       </span>
-      {days.map((day, dayIndex) => {
+      {days.map((day) => {
         const isInWeek = day >= block.start && day < block.end;
         const isToday = isSameDay(day, today);
-        const showMonth = !isSameMonth(day, month) && (dayIndex === 0 || day.getDate() === 1);
         return (
           <span
             key={day.getTime()}
@@ -96,9 +96,9 @@ export function MonthGrid({
             data-past={day < today || undefined}
             data-outside={!isSameMonth(day, month) || undefined}
           >
-            <b>{day.getDate()}</b>
+            {/* Days of the months around this one keep their place, but are not counted here */}
+            {isSameMonth(day, month) && <b>{day.getDate()}</b>}
             {isToday && <small>{t("today")}</small>}
-            {!isToday && showMonth && <small>{formatShortMonth(day, locale)}</small>}
           </span>
         );
       })}
@@ -107,17 +107,6 @@ export function MonthGrid({
 
   return (
     <div>
-      <Shares
-        of="month"
-        label={t("shares", { month: formatMonthYear(month, locale) })}
-        shares={getSharesOfMonth(blocks, month).map(({ cycleNumber, ...days }) => ({
-          ...days,
-          key: cycleNumber,
-          title: getCycleTitle(cycleNumber),
-          text: getSplit(days),
-        }))}
-      />
-
       {!hasMatch && (
         <EmptyState
           message={tEmpty("month", { month: formatMonthYear(month, locale) })}
@@ -154,6 +143,13 @@ export function MonthGrid({
           const dimmed = rows.filter(({ block }) => !isMatch(block)).length;
           // The work decides, so that a band in its rest week already steps back behind the pill
           const work = rows.filter(({ block }) => block.type === "work");
+          // A band that goes on names the rest week that this month does not show
+          const rest = cycle.weeks.find(({ type }) => type === "rest");
+          const restLater = rest && rest.start > rows[rows.length - 1].block.start ? rest : undefined;
+          const range = formatDateRange(...getCycleRange(cycle), locale);
+          // A goal without a name goes by its number
+          const span = getCycleName(cycleNumber) ? range : tCycle("span", { number: cycleNumber, range });
+          const share = shares.find((days) => days.cycleNumber === cycleNumber);
           const isPast = (work.length > 0 ? work : rows).every(({ block }) => getWeekState(block, today) === "past");
           return (
             <div
@@ -169,8 +165,19 @@ export function MonthGrid({
             >
               <div role="row">
                 <div role="rowheader" aria-colspan={8} className="month-goal-head">
-                  <GoalField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isLast />
-                  <p>{tCycle("span", { number: cycleNumber, range: formatDateRange(...getCycleRange(cycle), locale) })}</p>
+                  <GoalField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isLast isOver={isCycleOver(cycle, today)} />
+                  <p>
+                    {share && (
+                      // Names the month, because the same goal has other days outside it
+                      <strong>{t("share", { split: getSplit(share), month: formatDate(month, "LLLL", locale) })}</strong>
+                    )}
+                    <span className="month-stop">. </span>
+                    <span>
+                      {restLater
+                        ? tCycle("spanWithRest", { span, rest: formatDateRange(restLater.start, getLastDay(restLater), locale) })
+                        : span}
+                    </span>
+                  </p>
                 </div>
               </div>
               {rows.map(renderWeek)}

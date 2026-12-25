@@ -64,6 +64,36 @@
     text-wrap: balance;
   }
 
+  /* Takes the place of the invitation in a running year with goals */
+  .plan-lead > .plan-status {
+    font-size: clamp(1rem, 0.925rem + 0.3vw, 1.25rem);
+    overflow-wrap: anywhere;
+    text-wrap: wrap;
+  }
+
+  /* The next rest week has a line of its own */
+  .status-next::before {
+    content: "\a";
+    white-space: pre;
+  }
+
+  /* The link stands in its line without pushing the lines apart, but keeps the height of a control */
+  .plan-status > .text-button {
+    position: relative;
+    min-block-size: 0;
+    text-align: start;
+    text-decoration-thickness: 1px;
+  }
+
+  .plan-status > .text-button::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    block-size: max(100%, var(--tap));
+    translate: 0 -50%;
+  }
+
   /* The two colors of the bars, once, next to the words they stand for */
   .plan-key {
     font-size: 1rem;
@@ -137,7 +167,7 @@
     position: relative;
     display: grid;
     grid-template-columns: 2.25rem minmax(0, 1fr);
-    padding: 1rem 1rem 1.125rem;
+    padding: 1.25rem 1rem;
     background: var(--plate);
   }
 
@@ -213,14 +243,31 @@
     font-size: 1.1875rem;
   }
 
-  .goal::after {
-    content: attr(data-text) " ";
+  /* An empty goal is a line to write on, at least 3:1 */
+  .goal[data-text]::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0.5rem;
+    inset-block-end: 0.25rem;
+    border-block-end: 1px solid color-mix(in oklab, var(--ink-2) 75%, transparent);
+    pointer-events: none;
+  }
+
+  /* While writing, the ring around the field takes over */
+  .goal[data-text]:focus-within::before {
+    content: none;
+  }
+
+  /* The spaces at the end stand for the pencil, so that opening the field moves nothing */
+  .goal[data-text]::after {
+    content: attr(data-text) "\a0\a0\a0\a0\a0";
     visibility: hidden;
     white-space: pre-wrap;
   }
 
-  .goal::after,
-  .goal textarea {
+  .goal[data-text]::after,
+  .goal > * {
     grid-area: 1 / 1;
     min-inline-size: 0;
     min-block-size: 2.75rem;
@@ -238,15 +285,10 @@
     resize: none;
   }
 
-  /* An empty goal is a line to write on */
   .goal textarea::placeholder {
     color: var(--ink-2);
     font-weight: 400;
     opacity: 1;
-    text-decoration: underline;
-    text-decoration-color: color-mix(in oklab, var(--line) 60%, transparent);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.35em;
   }
 
   .goal textarea:focus {
@@ -254,8 +296,26 @@
     color: var(--ink);
   }
 
-  .goal textarea:focus::placeholder {
-    text-decoration: none;
+  /* A named goal is one button: the name and a pencil after its last word, never alone on a line */
+  .goal > button {
+    --pencil: max(1rem, 0.7em);
+    justify-self: start;
+    min-inline-size: var(--tap);
+    border-radius: inherit;
+    text-align: start;
+  }
+
+  .goal-end {
+    white-space: nowrap;
+  }
+
+  .goal-end svg {
+    display: inline-block;
+    inline-size: var(--pencil);
+    block-size: var(--pencil);
+    margin-inline-start: 0.4em;
+    color: var(--ink-2);
+    vertical-align: -0.08em;
   }
 
   /* The rest of the plate opens the cycle */
@@ -269,7 +329,7 @@
     text-align: start;
   }
 
-  /* The chevron stands in the corner, so that dates and length have the whole line */
+  /* The chevron stands in the corner, so that the dates have the whole line */
   .plate > .goal {
     margin-inline-end: 1.25rem;
   }
@@ -294,12 +354,6 @@
   .plate-dates {
     font-size: 1rem;
     font-weight: 600;
-    line-height: 1.35;
-  }
-
-  .plate-length {
-    color: var(--ink-2);
-    font-size: 1rem;
     line-height: 1.35;
   }
 
@@ -344,6 +398,11 @@
       var(--bar-work);
   }
 
+  /* Behind today the bar is full, in the quieter ink of a finished cycle */
+  .plate[data-state="past"] .rhythm > i {
+    background: color-mix(in oklab, var(--ink-2) 75%, var(--plate));
+  }
+
   .rhythm-rest {
     flex: var(--rest-weeks) 1 0;
     border-radius: 999px;
@@ -355,12 +414,25 @@
     outline-offset: 2px;
   }
 
+  /* On phones finished cycles give their room to the current one. Their bar has nothing left to say. */
+  @media (max-width: 39.99rem) {
+    .plate[data-state="past"] .rhythm {
+      display: none;
+    }
+
+    /* Without the bar, the part below the goal that opens the cycle still is 44px high */
+    .plate[data-state="past"] {
+      padding-block-end: 1.4375rem;
+    }
+  }
+
   @media (hover: hover) {
     .plate:has(.plate-open:hover) {
       background: color-mix(in oklab, var(--plate), var(--ink) 7%);
     }
 
-    .goal:hover textarea:not(:focus) {
+    .goal:hover textarea:not(:focus),
+    .goal > button:hover {
       background: color-mix(in oklab, var(--paper) 55%, transparent);
     }
   }
@@ -383,9 +455,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.25rem 2rem;
-    padding-block-start: 1rem;
+    padding-block-start: 1.25rem;
     color: var(--ink-2);
-    font-size: 0.9375rem;
     overflow-wrap: anywhere;
   }
 
@@ -478,9 +549,8 @@
       grid-column: 1;
     }
 
-    .plate-dates,
-    .plate-length {
-      font-size: clamp(1rem, 0.72rem + 0.4vw, 1.25rem);
+    .plate-dates {
+      font-size: clamp(1.0625rem, 0.72rem + 0.5vw, 1.375rem);
     }
   }
 

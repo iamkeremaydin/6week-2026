@@ -26,7 +26,7 @@ Build and type check:
 $o = fnm exec --using=26 npm.cmd run -s build; if ($LASTEXITCODE) { $o | Select-Object -Last 40 } else { 'build ok' }
 ```
 
-There is no `e2e/` folder yet, so `test:e2e` has nothing to run.
+There are no browser tests in the repository. Check the interface as `.claude/rules/ui-checks.md` says.
 
 ## Read only when the task needs it
 

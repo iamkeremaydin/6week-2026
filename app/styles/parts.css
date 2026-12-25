@@ -5,93 +5,6 @@
     --bar-rest: color-mix(in oklab, var(--rest), var(--rest-line) 40%);
   }
 
-  /* How a month or a cycle is shared: words in columns as wide as their days, and one exact bar */
-  .shares {
-    display: grid;
-    gap: 0.5rem;
-    padding-block-end: 1.25rem;
-  }
-
-  .shares > ul {
-    display: grid;
-    grid-template-columns: var(--columns);
-    gap: var(--cut);
-    font-size: 1rem;
-    line-height: 1.35;
-  }
-
-  .shares li {
-    overflow-wrap: break-word;
-  }
-
-  .shares strong {
-    font-family: var(--font-slab);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-  }
-
-  .shares[data-of="cycle"] li {
-    display: grid;
-    align-content: start;
-  }
-
-  .shares[data-of="cycle"] .shares-colon {
-    display: none;
-  }
-
-  /* On phones the days stand below the name, so that both stay above their part of the bar */
-  @media (max-width: 39.99rem) {
-    .shares li {
-      display: grid;
-      align-content: start;
-    }
-
-    .shares .shares-colon {
-      display: none;
-    }
-  }
-
-  .shares-bar,
-  .shares-bar > span {
-    display: flex;
-    flex-basis: 0;
-    min-inline-size: 0;
-  }
-
-  .shares-bar {
-    gap: var(--cut);
-  }
-
-  .shares-bar > span {
-    gap: 0.125rem;
-  }
-
-  .shares-bar i {
-    flex-basis: 0;
-    block-size: 0.625rem;
-    border-radius: 1px;
-    background: var(--bar-work);
-  }
-
-  .shares[data-of="cycle"] .shares-bar i {
-    background: var(--line);
-  }
-
-  .shares-bar i[data-type="rest"] {
-    border-radius: 999px;
-    background: var(--bar-rest);
-  }
-
-  @media (min-width: 48rem) {
-    .shares {
-      padding-block-end: 1.5rem;
-    }
-
-    .shares > ul {
-      font-size: 1.125rem;
-    }
-  }
-
   /* A panel next to its button. Without anchor positioning it stands in the middle of the window. */
   .popover {
     position: fixed;
@@ -143,15 +56,33 @@
 
   /* How it works */
   .how {
-    display: grid;
-    gap: 1.75rem;
-    padding: 2rem var(--gutter) 3rem;
-    border-block-start: 1.5px solid var(--line);
+    padding: 0.75rem var(--gutter);
+  }
+
+  .how[open] {
+    padding-block-end: 3rem;
+  }
+
+  .how > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    inline-size: fit-content;
+    min-block-size: var(--tap);
+    cursor: pointer;
+  }
+
+  .how > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .how[open] > summary > svg {
+    rotate: 180deg;
   }
 
   .how h2 {
     font-family: var(--font-slab);
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.03em;
@@ -160,6 +91,7 @@
   .how ol {
     display: grid;
     gap: 1.5rem;
+    padding-block: 1rem 1.75rem;
   }
 
   .how h3 {
@@ -233,7 +165,7 @@
   @media (min-width: 48rem) {
     .popover {
       position-anchor: --popover-anchor;
-      position-area: block-end;
+      position-area: block-end span-inline-start;
       position-try-fallbacks: flip-block;
       inset: auto;
       margin: 0.5rem;

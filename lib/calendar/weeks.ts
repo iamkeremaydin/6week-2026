@@ -6,7 +6,6 @@
 import {
   addMonths,
   differenceInCalendarDays,
-  eachMonthOfInterval,
   max,
   min,
   startOfMonth,
@@ -39,6 +38,11 @@ export function hasFilter({ blockType = "all", cycleNumber }: FilterOptions): bo
   return blockType !== "all" || cycleNumber !== undefined;
 }
 
+/** Whether all weeks of a cycle have passed. */
+export function isCycleOver({ weeks }: Cycle, today: Date): boolean {
+  return weeks.every((week) => getWeekState(week, today) === "past");
+}
+
 export function groupByCycle(blocks: Block[]): Cycle[] {
   const cycles = new Map<number, Block[]>();
   blocks.forEach((block) => {
@@ -57,11 +61,6 @@ export interface GoalShare extends Days {
   cycleNumber: number;
 }
 
-export interface MonthShare extends Days {
-  /** The first day of the month. */
-  month: Date;
-}
-
 /** Counts the days of these weeks that lie in one month, or all of them. */
 export function countDays(weeks: Block[], month?: Date): Days {
   const days = { work: 0, rest: 0 };
@@ -78,12 +77,6 @@ export function getSharesOfMonth(blocks: Block[], month: Date): GoalShare[] {
   return groupByCycle(blocks)
     .map(({ cycleNumber, weeks }) => ({ cycleNumber, ...countDays(weeks, month) }))
     .filter(({ work, rest }) => work + rest > 0);
-}
-
-/** How the days of a cycle are divided between the months it covers. */
-export function getMonthsOfCycle({ weeks }: Cycle): MonthShare[] {
-  const interval = { start: weeks[0].start, end: getLastDay(weeks[weeks.length - 1]) };
-  return eachMonthOfInterval(interval).map((month) => ({ month, ...countDays(weeks, month) }));
 }
 
 /** From the first to the last day of a cycle. */
