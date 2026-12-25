@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { LazyMotion, domAnimation } from "motion/react";
 import { describe, expect, it, vi } from "vitest";
 import { CalendarView } from "@/components/calendar/CalendarView";
@@ -200,7 +200,7 @@ describe("cycle names", () => {
     localStorage.setItem("cycle-names-2026", '{"1":"Kickoff"}');
     await openApp();
     for (const [value, key] of [["Changed", "Escape"], ["  ", "Enter"]]) {
-      const goal = screen.getByRole("textbox", { name: "Name for cycle 1" });
+      const goal = screen.getByRole("textbox", { name: "Edit the goal of cycle 1: Kickoff" });
       goal.focus();
       expect(goal).toHaveValue("Kickoff");
       fireEvent.change(goal, { target: { value } });
@@ -208,6 +208,24 @@ describe("cycle names", () => {
       expect(goal).toHaveValue("Kickoff");
     }
     expect(localStorage.getItem("cycle-names-2026")).toBe('{"1":"Kickoff"}');
+  });
+
+  it.each(["", "?cycle=8", "?view=month", "?view=agenda"])("say that they can be edited, in both languages: %s", async (query) => {
+    localStorage.setItem("cycle-names-2026", '{"8":"Kickoff"}');
+    await openApp(query);
+    expect(await screen.findByRole("textbox", { name: "Edit the goal of cycle 8: Kickoff" })).toHaveValue("Kickoff");
+    click("Türkçe");
+    expect(screen.getByRole("textbox", { name: "8. döngünün hedefini düzenle: Kickoff" })).toHaveValue("Kickoff");
+  });
+
+  it("change their label when they are saved, not while typing", async () => {
+    await openApp();
+    const goal = screen.getByRole("textbox", { name: "Name for cycle 1" });
+    act(() => goal.focus());
+    fireEvent.change(goal, { target: { value: "Kickoff" } });
+    expect(goal).toHaveAccessibleName("Name for cycle 1");
+    press("Enter");
+    expect(goal).toHaveAccessibleName("Edit the goal of cycle 1: Kickoff");
   });
 
   it("come with a notice when the stored value cannot be read", async () => {

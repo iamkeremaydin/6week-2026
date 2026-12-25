@@ -237,6 +237,23 @@
     font-size: 1.1875rem;
   }
 
+  /* Named or empty, a goal stands on a line to write on. It shows that the name can be changed, also without a pointer.
+     One line under the whole field and not under each word, because that is what links look like. At least 3:1. */
+  .goal::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0.5rem;
+    inset-block-end: 0.25rem;
+    border-block-end: 1px solid color-mix(in oklab, var(--ink-2) 75%, transparent);
+    pointer-events: none;
+  }
+
+  /* While writing, the ring around the field takes over */
+  .goal:focus-within::before {
+    content: none;
+  }
+
   .goal::after {
     content: attr(data-text) " ";
     visibility: hidden;
@@ -262,24 +279,15 @@
     resize: none;
   }
 
-  /* An empty goal is a line to write on */
   .goal textarea::placeholder {
     color: var(--ink-2);
     font-weight: 400;
     opacity: 1;
-    text-decoration: underline;
-    text-decoration-color: color-mix(in oklab, var(--line) 60%, transparent);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.35em;
   }
 
   .goal textarea:focus {
     background: var(--paper);
     color: var(--ink);
-  }
-
-  .goal textarea:focus::placeholder {
-    text-decoration: none;
   }
 
   /* The rest of the plate opens the cycle */
@@ -388,6 +396,11 @@
   @media (max-width: 39.99rem) {
     .plate[data-state="past"] .rhythm {
       display: none;
+    }
+
+    /* Without the bar, the part below the goal that opens the cycle still is 44px high */
+    .plate[data-state="past"] {
+      padding-block-end: 1.4375rem;
     }
   }
 

@@ -85,6 +85,7 @@
   },
   "naming": {
     "label": "Name for cycle {number}",
+    "edit": "Edit the goal of cycle {number}: {name}",
     "unreadable": "The saved cycle names for {year} can’t be read. Names you add for this year will be lost when you close the page.",
     "unsaved": "Your browser isn’t saving data. Names you add will be lost when you close the page.",
     "goal": "Write a goal",

@@ -85,6 +85,7 @@
   },
   "naming": {
     "label": "{number}. döngünün adı",
+    "edit": "{number}. döngünün hedefini düzenle: {name}",
     "unreadable": "{year} yılının kayıtlı döngü adları okunamıyor. Bu yıl için yazacağın adlar, sayfayı kapattığında silinir.",
     "unsaved": "Tarayıcın veri kaydetmiyor. Yazacağın adlar, sayfayı kapattığında silinir.",
     "goal": "Bir hedef yaz",
