@@ -84,10 +84,6 @@
     background: currentColor;
   }
 
-  .shape-rest {
-    border-radius: 50%;
-  }
-
   .select {
     min-block-size: var(--tap);
     max-inline-size: 100%;
