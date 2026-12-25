@@ -15,17 +15,9 @@
   .shares > ul {
     display: grid;
     grid-template-columns: var(--columns);
-    align-items: end;
     gap: var(--cut);
     font-size: 1rem;
     line-height: 1.35;
-  }
-
-  @media (max-width: 39.99rem) {
-    .shares[data-of="month"] > ul {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.125rem;
-    }
   }
 
   .shares li {
@@ -40,10 +32,23 @@
 
   .shares[data-of="cycle"] li {
     display: grid;
+    align-content: start;
   }
 
   .shares[data-of="cycle"] .shares-colon {
     display: none;
+  }
+
+  /* On phones the days stand below the name, so that both stay above their part of the bar */
+  @media (max-width: 39.99rem) {
+    .shares li {
+      display: grid;
+      align-content: start;
+    }
+
+    .shares .shares-colon {
+      display: none;
+    }
   }
 
   .shares-bar,
@@ -66,6 +71,10 @@
     block-size: 0.625rem;
     border-radius: 1px;
     background: var(--bar-work);
+  }
+
+  .shares[data-of="cycle"] .shares-bar i {
+    background: var(--line);
   }
 
   .shares-bar i[data-type="rest"] {

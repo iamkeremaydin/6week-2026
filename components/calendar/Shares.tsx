@@ -10,7 +10,7 @@ export interface Share extends Days {
 /**
  * How a period is shared, in words and as one bar. The words start above their part of the bar;
  * a part that is too small for them pushes them aside, but the bar itself keeps its proportions.
- * The shares of a month are sentences, with a line each on phones. Those of a cycle are short, so the days stand below.
+ * The goals of a month show work and rest. The months of a cycle only show their size, because its weeks follow below.
  */
 export function Shares({ label, shares, of }: { label: string; shares: Share[]; of: "month" | "cycle" }) {
   const columns = shares.map(({ work, rest }) => `minmax(min-content, ${work + rest}fr)`).join(" ");
@@ -29,8 +29,14 @@ export function Shares({ label, shares, of }: { label: string; shares: Share[]; 
       <div className="shares-bar" aria-hidden="true">
         {shares.map(({ key, work, rest }) => (
           <span key={key} style={{ flexGrow: work + rest }}>
-            {work > 0 && <i data-type="work" style={{ flexGrow: work }} />}
-            {rest > 0 && <i data-type="rest" style={{ flexGrow: rest }} />}
+            {of === "cycle" ? (
+              <i style={{ flexGrow: 1 }} />
+            ) : (
+              <>
+                {work > 0 && <i data-type="work" style={{ flexGrow: work }} />}
+                {rest > 0 && <i data-type="rest" style={{ flexGrow: rest }} />}
+              </>
+            )}
           </span>
         ))}
       </div>

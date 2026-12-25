@@ -92,7 +92,7 @@ Both are self-hosted through `next/font` with the `latin` and `latin-ext` subset
 The question behind every view is how much time goes to which goal. So a goal never stands alone: its dates and its length in calendar days are next to it, and a month says how it is shared.
 
 - Counts are calendar days, split into work and rest. They come from `lib/calendar/weeks.ts` and always add up: the goals to the whole month, the months to the whole cycle.
-- The bar of shares (`Shares.tsx`) uses the two colors and shapes of the bars on the year level. Its words start above their part. The words carry the numbers; the bar is hidden from screen readers.
+- The bar of shares (`Shares.tsx`) shows goals in a month with the two colors and shapes of the bars on the year level. Months in a cycle are one neutral color, because the weeks below already show work and rest. The words start above their part. The words carry the numbers; the bar is hidden from screen readers.
 - The name of a goal is the same field in every view (`GoalField.tsx`). A cycle without a goal shows its number and "Write a goal" in the place of the name.
 
 ## Year level

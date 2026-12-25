@@ -208,6 +208,11 @@
     letter-spacing: -0.015em;
   }
 
+  /* Long names get smaller letters, so that long words stay whole on phones */
+  .goal[data-long] {
+    font-size: 1.1875rem;
+  }
+
   .goal::after {
     content: attr(data-text) " ";
     visibility: hidden;
