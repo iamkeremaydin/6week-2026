@@ -49,6 +49,11 @@
     .shares .shares-colon {
       display: none;
     }
+
+    /* Where the words push each other aside, they still read as two */
+    .shares li:not(:last-child) {
+      padding-inline-end: 0.375rem;
+    }
   }
 
   .shares-bar,
@@ -71,10 +76,6 @@
     block-size: 0.625rem;
     border-radius: 1px;
     background: var(--bar-work);
-  }
-
-  .shares[data-of="cycle"] .shares-bar i {
-    background: var(--line);
   }
 
   .shares-bar i[data-type="rest"] {

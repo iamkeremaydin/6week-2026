@@ -79,6 +79,7 @@
   },
   "days": {
     "length": "{days}\u00a0gün",
+    "withRest": "{days}\u00a0gün, {rest}\u00a0günü\u00a0dinlenme",
     "split": "{kind, select, work {{work}\u00a0gün\u00a0iş} rest {{rest}\u00a0gün\u00a0dinlenme} other {{work}\u00a0gün\u00a0iş, {rest}\u00a0gün\u00a0dinlenme}}"
   },
   "naming": {

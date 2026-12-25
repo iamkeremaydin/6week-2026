@@ -92,7 +92,7 @@ Both are self-hosted through `next/font` with the `latin` and `latin-ext` subset
 The question behind every view is how much time goes to which goal. So a goal never stands alone: its dates and its length in calendar days are next to it, and a month says how it is shared.
 
 - Counts are calendar days, split into work and rest. They come from `lib/calendar/weeks.ts` and always add up: the goals to the whole month, the months to the whole cycle.
-- The bar of shares (`Shares.tsx`) shows goals in a month with the two colors and shapes of the bars on the year level. Months in a cycle are one neutral color, because the weeks below already show work and rest. The words start above their part. The words carry the numbers; the bar is hidden from screen readers.
+- The bar of shares (`Shares.tsx`) shows the goals of a month and the months of a cycle with the two colors and shapes of the bars on the year level. The words start above their part. The words carry the numbers; the bar is hidden from screen readers.
 - The name of a goal is the same field in every view (`GoalField.tsx`). A cycle without a goal shows its number and "Write a goal" in the place of the name.
 
 ## Year level
@@ -119,7 +119,7 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 The parts of the year become parts of a cycle. Order: way back and neighbors, number with goal, dates and length, the months it covers, the weeks, links to month and agenda.
 
-**Months.** One bar for the whole cycle, divided into its months, each with its name and days. It stands above the weeks and runs in the same direction.
+**Months.** One bar for the whole cycle, divided into its months, each with its name and days. The months that hold the rest week say so in words: "Ekim: 17 gün, 7 günü dinlenme". It stands above the weeks and runs in the same direction.
 
 **Weeks.** From 64rem the weeks stand side by side, like the bar of the year level grown large: up to six square parts, then a round one. A closing cycle keeps the width of its weeks and leaves the rest free. The dates of all weeks break at the same place. Below 64rem each week is a row. A week opens its month.
 

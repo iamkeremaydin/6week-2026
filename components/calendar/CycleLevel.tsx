@@ -50,7 +50,7 @@ export function CycleLevel({
   const tWeek = useTranslations("week");
   const tMonth = useTranslations("month");
   const locale = useLocale();
-  const { getLength, getSplit } = useCycleText();
+  const { getLength, getLengthWithRest, getSplit } = useCycleText();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const { cycleNumber, weeks } = cycle;
@@ -113,7 +113,7 @@ export function CycleLevel({
           ...days,
           key: month.getMonth(),
           title: formatDate(month, "LLLL", locale),
-          text: getLength(days),
+          text: getLengthWithRest(days),
         }))}
       />
 

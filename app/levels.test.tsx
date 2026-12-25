@@ -266,10 +266,10 @@ describe("the cycle level", () => {
     const facts = () => plain(document.querySelector(".cycle-facts"));
     const months = () => within(screen.getByRole("list", { name: /^Months of|ayları$/ })).getAllByRole("listitem").map(plain);
     expect(facts()).toBe("February 15 – April 4, 2027 49 days: 42 days of work, 7 days of rest");
-    expect(months()).toEqual(["February: 14 days", "March: 31 days", "April: 4 days"]);
+    expect(months()).toEqual(["February: 14 days", "March: 31 days, 3 of them rest", "April: 4 days of rest"]);
     click("Türkçe");
     expect(facts()).toBe("15 Şubat – 4 Nisan 2027 49 gün: 42 gün iş, 7 gün dinlenme");
-    expect(months()).toEqual(["Şubat: 14 gün", "Mart: 31 gün", "Nisan: 4 gün"]);
+    expect(months()).toEqual(["Şubat: 14 gün", "Mart: 31 gün, 3 günü dinlenme", "Nisan: 4 gün dinlenme"]);
   });
 
   it("shows the last cycle as the end of the year, without a rest week", async () => {

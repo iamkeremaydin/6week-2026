@@ -79,6 +79,7 @@
   },
   "days": {
     "length": "{days, plural, one {#\u00a0day} other {#\u00a0days}}",
+    "withRest": "{days}\u00a0days, {rest}\u00a0of\u00a0them\u00a0rest",
     "split": "{kind, select, work {{work, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0work} rest {{rest, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0rest} other {{work, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0work, {rest, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0rest}}"
   },
   "naming": {

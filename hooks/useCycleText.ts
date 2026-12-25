@@ -37,6 +37,10 @@ export function useCycleText() {
     /** "49 days" */
     getLength: ({ work, rest }: Days): string => tDays("length", { days: work + rest }),
 
+    /** "31 days, 3 of them rest", "31 days" without rest, "4 days of rest" without work */
+    getLengthWithRest: ({ work, rest }: Days): string =>
+      tDays(rest === 0 ? "length" : work === 0 ? "split" : "withRest", { days: work + rest, kind: "rest", work, rest }),
+
     /** "7 days of work, 7 days of rest", or only one of them */
     getSplit: ({ work, rest }: Days): string =>
       tDays("split", { kind: rest === 0 ? "work" : work === 0 ? "rest" : "both", work, rest }),
