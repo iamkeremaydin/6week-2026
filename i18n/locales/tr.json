@@ -23,8 +23,7 @@
     "previous": "Önceki:",
     "next": "Sonraki:",
     "weeks": "{number}. döngünün haftaları",
-    "months": "{number}. döngünün ayları",
-    "month": "Ay görünümünde aç",
+    "facts": "{range}, {length}",
     "agenda": "Ajandada aç"
   },
   "status": {
@@ -72,6 +71,8 @@
     "current": "Bu hafta",
     "currentNumber": "Bu hafta, {week}. hafta",
     "daysLeft": "{days, plural, =0 {Bu hafta, son gün} other {Bu hafta, # gün kaldı}}",
+    "numberLeft": "{days, plural, =0 {{week}. hafta, son\u00a0gün} other {{week}. hafta, #\u00a0gün\u00a0kaldı}}",
+    "restLeft": "{days, plural, =0 {Dinlenme haftası, son\u00a0gün} other {Dinlenme haftası, #\u00a0gün\u00a0kaldı}}",
     "starts": "{days, plural, =1 {Yarın başlıyor} other {# gün sonra başlıyor}}",
     "start": "Başlangıç",
     "end": "Bitiş",
@@ -81,7 +82,6 @@
   },
   "days": {
     "length": "{days}\u00a0gün",
-    "withRest": "{days}\u00a0gün, {rest}\u00a0günü\u00a0dinlenme",
     "split": "{kind, select, work {{work}\u00a0gün\u00a0iş} rest {{rest}\u00a0gün\u00a0dinlenme} other {{work}\u00a0gün\u00a0iş, {rest}\u00a0gün\u00a0dinlenme}}"
   },
   "naming": {
@@ -96,7 +96,6 @@
     "previous": "Önceki ay, {month}",
     "next": "Sonraki ay, {month}",
     "week": "Hafta",
-    "shares": "Ayın paylaşımı: {month}",
     "share": "{month}\u00a0ayında {split}",
     "today": "bugün",
     "goToToday": "Bugün",

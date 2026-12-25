@@ -94,8 +94,7 @@ Both are self-hosted through `next/font` with the `latin` and `latin-ext` subset
 
 The question behind every view is how much time goes to which goal. So a goal never stands alone: its dates and its length in calendar days are next to it, and a month says how it is shared.
 
-- Counts are calendar days, split into work and rest. They come from `lib/calendar/weeks.ts` and always add up: the goals to the whole month, the months to the whole cycle.
-- The bar of shares (`Shares.tsx`) shows the months of a cycle with the two colors and shapes of the bars on the year level. The words start above their part. The words carry the numbers; the bar is hidden from screen readers.
+- Counts are calendar days, split into work and rest. They come from `lib/calendar/weeks.ts`; the goals of a month always add up to the whole month.
 - The name of a goal is edited the same way in every view (`GoalField.tsx`). A cycle without a goal shows its number and "Write a goal" in the place of the name. Once it is over it says "No goal", so that only cycles that can still be planned ask for one; the field stays open.
 - An empty goal is an open field on a thin line, a line to write on (`--ink-2` at 75%, at least 3:1). A named goal is one button: the name with a small pencil after its last word, visible without hovering. A line under names was tried first, but it can also be read as a divider. The button is called "Edit the goal of cycle 3: …" and is only as wide as the name, at least 44px high, so that the free part of a plate opens the cycle.
 
@@ -121,17 +120,15 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 ## Cycle level
 
-The product name, the language and the theme lead only the year. On the levels below they would stand between the visitor and the content, so language and theme wait at the end of the page.
+The product name, the language and the theme lead only the year. On the levels below they would stand between the visitor and the content, so language and theme wait at the end of the page, below the first screen.
 
-The parts of the year become parts of a cycle. Order: way back and neighbors (named "Cycle 4", also on phones, because a bare number does not say what it leads to), number with goal, dates and length, the months it covers, the weeks, links to month and agenda.
+The parts of the year become parts of a cycle. Order: way back, arrows to the neighbors, number with goal, dates and length, the weeks, a link to the agenda. How many days of a month the goal gets is said in that month.
 
-**Months.** One bar for the whole cycle, divided into its months, each with its name and days. The months that hold the rest week say so in words: "Ekim: 17 gün, 7 günü dinlenme". It stands above the weeks and runs in the same direction.
-
-**Weeks.** From 64rem the weeks stand side by side, like the bar of the year level grown large: up to six square parts, then a round one. A closing cycle keeps the width of its weeks and leaves the rest free. The dates of all weeks break at the same place. Below 64rem each week is a row. A week opens its month.
+**Weeks.** From 64rem the weeks stand side by side, like the bar of the year level grown large: up to six square parts, then a round one. A closing cycle keeps the width of its weeks and leaves the rest free. The dates of all weeks break at the same place. Below 64rem each week is a row. A week opens its month. Every week keeps its number: without it, a week had to be counted. From 64rem the weeks fill the rest of the window.
 
 **Rest week.** Round on all corners, `--band`, last, and named in words.
 
-**Today.** As on the year level: ink outline, "This week, 3 days left", and quieter finished weeks while the cycle is running.
+**Today.** As on the year level: ink outline, "Week 3, 4 days left", and quieter finished weeks while the cycle is running.
 
 **Goal.** The same as on the year level. Enter saves and returns to the button.
 

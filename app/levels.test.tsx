@@ -7,7 +7,7 @@ setUpApp(new Date(2027, 5, 10, 12));
 
 const openCycle = (number: number) => click(new RegExp(`Open the weeks of cycle ${number}$`));
 const cycles = () => inCalendar().getAllByRole("listitem");
-const weeks = () => cycles().map((week) => plain(week.querySelector(".sr-only"))?.split(".")[0]);
+const weeks = () => cycles().map((week) => plain([...week.querySelectorAll(".sr-only")].at(-1)!)?.split(".")[0]);
 const status = () => plain(document.querySelector(".plan-status, .plan-foot p"));
 
 describe("the year level", () => {
@@ -281,24 +281,21 @@ describe("the cycle level", () => {
     await openApp();
     openCycle(4);
     expect(screen.getByRole("heading", { level: 1, name: "Cycle 4" })).toHaveFocus();
-    expect(screen.getByText("May 24 – July 11, 2027")).toBeInTheDocument();
+    expect(screen.getByText("May 24 – July 11, 49 days")).toBeInTheDocument();
     expect(weeks()).toEqual([
       "May 24–30", "May 31 – June 6", "June 7–13", "June 14–20", "June 21–27", "June 28 – July 4", "July 5–11",
     ]);
     expect(cycles().map(({ dataset }) => dataset.type)).toEqual([...Array(6).fill("work"), "rest"]);
     expect(within(cycles()[6]).getByText("Rest week")).toBeInTheDocument();
-    expect(within(cycles()[2]).getByText("This week, 3 days left")).toBeInTheDocument();
+    expect(within(cycles()[2]).getByText("Week 3, 3 days left")).toBeInTheDocument();
   });
 
-  it("says how long it is and which months it covers, in both languages", async () => {
+  it("says how long it is, in both languages", async () => {
     await openApp("?cycle=2");
     const facts = () => plain(document.querySelector(".cycle-facts"));
-    const months = () => within(screen.getByRole("list", { name: /^Months of|ayları$/ })).getAllByRole("listitem").map(plain);
-    expect(facts()).toBe("February 15 – April 4, 2027 49 days: 42 days of work, 7 days of rest");
-    expect(months()).toEqual(["February: 14 days", "March: 31 days, 3 of them rest", "April: 4 days of rest"]);
+    expect(facts()).toBe("February 15 – April 4, 49 days");
     click("Türkçe");
-    expect(facts()).toBe("15 Şubat – 4 Nisan 2027 49 gün: 42 gün iş, 7 gün dinlenme");
-    expect(months()).toEqual(["Şubat: 14 gün", "Mart: 31 gün, 3 günü dinlenme", "Nisan: 4 gün dinlenme"]);
+    expect(facts()).toBe("15 Şubat – 4 Nisan, 49 gün");
   });
 
   it("shows the last cycle as the end of the year, without a rest week", async () => {
@@ -310,7 +307,7 @@ describe("the cycle level", () => {
 
   it("leads to the neighbors, and stops at both ends of the year", async () => {
     await openApp("?cycle=7");
-    expect(screen.getAllByRole("button", { name: /^(Previous|Next)/ }).map(plain)).toEqual(["Cycle 6", "Cycle 8"]);
+    expect(screen.getAllByRole("button", { name: /^(Previous|Next)/ }).map((step) => step.getAttribute("aria-label"))).toEqual(["Previous: Cycle 6", "Next: Cycle 8"]);
     click("Next: Cycle 8");
     expect(title()).toBe("8Cycle 8");
     expect(screen.queryByRole("button", { name: /^Next/ })).not.toBeInTheDocument();

@@ -455,9 +455,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.25rem 2rem;
-    padding-block-start: 1rem;
+    padding-block-start: 1.25rem;
     color: var(--ink-2);
-    font-size: 0.9375rem;
     overflow-wrap: anywhere;
   }
 

@@ -31,11 +31,6 @@ export function formatDate(
   return dateFnsFormat(date, formatStr, { locale: locales[locale] });
 }
 
-/** Short month name: "Dec", "Ara" */
-export function formatShortMonth(date: Date, locale: Locale): string {
-  return formatDate(date, 'MMM', locale);
-}
-
 /** Short weekday names, starting on Monday */
 export function getShortWeekdayNames(locale: Locale): string[] {
   // 2024-01-01 was a Monday

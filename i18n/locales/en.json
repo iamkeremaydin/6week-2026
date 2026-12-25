@@ -23,8 +23,7 @@
     "previous": "Previous:",
     "next": "Next:",
     "weeks": "Weeks of cycle {number}",
-    "months": "Months of cycle {number}",
-    "month": "Open in month view",
+    "facts": "{range}, {length}",
     "agenda": "Open in agenda"
   },
   "status": {
@@ -72,6 +71,8 @@
     "current": "This week",
     "currentNumber": "Week {week}, this week",
     "daysLeft": "{days, plural, =0 {This week, last day} one {This week, # day left} other {This week, # days left}}",
+    "numberLeft": "{days, plural, =0 {Week {week}, last\u00a0day} one {Week {week}, #\u00a0day\u00a0left} other {Week {week}, #\u00a0days\u00a0left}}",
+    "restLeft": "{days, plural, =0 {Rest week, last\u00a0day} one {Rest week, #\u00a0day\u00a0left} other {Rest week, #\u00a0days\u00a0left}}",
     "starts": "{days, plural, =1 {Starts tomorrow} other {Starts in # days}}",
     "start": "Starts",
     "end": "Ends",
@@ -81,7 +82,6 @@
   },
   "days": {
     "length": "{days, plural, one {#\u00a0day} other {#\u00a0days}}",
-    "withRest": "{days}\u00a0days, {rest}\u00a0of\u00a0them\u00a0rest",
     "split": "{kind, select, work {{work, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0work} rest {{rest, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0rest} other {{work, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0work, {rest, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0rest}}"
   },
   "naming": {
@@ -96,7 +96,6 @@
     "previous": "Previous month, {month}",
     "next": "Next month, {month}",
     "week": "Week",
-    "shares": "How {month} is shared",
     "share": "{split} in\u00a0{month}",
     "today": "today",
     "goToToday": "Today",
