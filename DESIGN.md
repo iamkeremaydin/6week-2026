@@ -128,7 +128,7 @@ The parts of the year become parts of a cycle. Order: way back, name of the cycl
 
 **Rest week.** Round on all corners, `--band`, last, and named in words.
 
-**Today.** As on the year level: ink outline, "Week 3, 4 days left", and quieter finished weeks while the cycle is running.
+**Today.** As on the year level: ink outline, "Week 3: this week, 4 days left", and quieter finished weeks while the cycle is running.
 
 **Goal.** The same as on the year level. Enter saves and returns to the button.
 

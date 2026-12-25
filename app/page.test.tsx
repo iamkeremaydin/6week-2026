@@ -106,7 +106,7 @@ describe("displayed year", () => {
     await screen.findByRole("heading", { name: "Your 2026 plan" });
     click("2027");
     click(/Open the weeks of cycle 1$/);
-    expect(plain(document.querySelector("#calendar [aria-current]"))).toMatch(/^Week 1, 2 days left/);
+    expect(plain(document.querySelector("#calendar [aria-current]"))).toMatch(/^Week 1: this week, 2 days left/);
   });
 
   it("keeps the month in the displayed year and returns to today", async () => {

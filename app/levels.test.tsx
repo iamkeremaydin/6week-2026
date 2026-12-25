@@ -284,7 +284,7 @@ describe("the cycle level", () => {
     ]);
     expect(cycles().map(({ dataset }) => dataset.type)).toEqual([...Array(6).fill("work"), "rest"]);
     expect(within(cycles()[6]).getByText("Rest week")).toBeInTheDocument();
-    expect(within(cycles()[2]).getByText("Week 3, 3 days left")).toBeInTheDocument();
+    expect(within(cycles()[2]).getByText("Week 3: this week, 3 days left")).toBeInTheDocument();
   });
 
   it("says how long it is, in both languages", async () => {
