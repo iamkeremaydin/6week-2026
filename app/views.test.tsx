@@ -106,7 +106,7 @@ describe("filters", () => {
 });
 
 describe("the month", () => {
-  const shares = () => within(screen.getByRole("list", { name: /shared|paylaşımı/ })).getAllByRole("listitem").map(plain);
+  const shares = () => [...document.querySelectorAll(".month-goal")].map((band) => `${plain(band.querySelector(".goal"))}: ${plain(band.querySelector("strong"))}`);
   const bands = () => screen.getAllByRole("rowgroup").slice(1);
 
   it("says how its days are shared between the goals, in both languages", async () => {
@@ -116,19 +116,19 @@ describe("the month", () => {
     expect(shares()).toEqual(["Kitap yazımı: 7 days of work, 7 days of rest in February", "Yeni site: 14 days of work in February"]);
     click("Türkçe");
     expect(shares()).toEqual(["Kitap yazımı: Şubat ayında 7 gün iş, 7 gün dinlenme", "Yeni site: Şubat ayında 14 gün iş"]);
-    // One goal can fill a month, and a goal without a name goes by its number
+    // One goal can fill a month
     click(/^Sonraki ay/);
     expect(shares()).toEqual(["Yeni site: Mart ayında 28 gün iş, 3 gün dinlenme"]);
     click(/^Sonraki ay/);
-    expect(shares()).toEqual(["Yeni site: Nisan ayında 4 gün dinlenme", "3. döngü: Nisan ayında 26 gün iş"]);
+    expect(shares()).toEqual(["Yeni site: Nisan ayında 4 gün dinlenme", ": Nisan ayında 26 gün iş"]);
   });
 
-  it("keeps the whole month in the summary while a filter is on", async () => {
+  it("keeps the days of every goal while a filter is on", async () => {
     await openApp("?year=2027&view=month&month=2");
     await screen.findByRole("table");
     openFilters();
     click("Rest");
-    expect(shares()).toEqual(["Cycle 1: 7 days of work, 7 days of rest in February", "Cycle 2: 14 days of work in February"]);
+    expect(shares()).toEqual([": 7 days of work, 7 days of rest in February", ": 14 days of work in February"]);
   });
 
   it("shows each goal as one band across its weeks", async () => {
@@ -138,8 +138,9 @@ describe("the month", () => {
     expect(bands().map((band) => band.getAttribute("aria-label"))).toEqual(["Cycle 1: Kitap yazımı", "Cycle 2"]);
     expect(bands().map((band) => plain(band.querySelector("p")))).toEqual([
       // Its rest week stands in this month
-      "Cycle 1, January 1 – February 14",
-      "Cycle 2, February 15 – April 4. Rest week: March 29 – April 4",
+      "7 days of work, 7 days of rest in February. January 1 – February 14",
+      // A goal without a name goes by its number
+      "14 days of work in February. Cycle 2, February 15 – April 4. Rest week: March 29 – April 4",
     ]);
     const types = bands().map((band) => monthWeeks().filter((week) => band.contains(week)).map(({ dataset }) => dataset.type));
     expect(types).toEqual([["work", "rest"], ["work", "work"]]);

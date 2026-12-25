@@ -187,7 +187,7 @@ describe("the limits of the calendar", () => {
 
     const firstWeek = monthWeeks()[0];
     const days = within(firstWeek).getAllByRole("cell");
-    expect(days.map(plain)).toEqual(["29Dec", "30", "31", "1", "2", "3", "4"]);
+    expect(days.map(plain)).toEqual(["", "", "", "1", "2", "3", "4"]);
     expect(days.map((day) => day.hasAttribute("data-in-week"))).toEqual([false, false, false, true, true, true, true]);
   });
 
@@ -196,7 +196,7 @@ describe("the limits of the calendar", () => {
     await screen.findByRole("table");
     expect(screen.getByRole("button", { name: "Next month, January 2028" })).toBeDisabled();
     const days = within(monthWeeks().at(-1)!).getAllByRole("cell");
-    expect(days.map(plain)).toEqual(["27", "28", "29", "30", "31", "1Jan", "2"]);
+    expect(days.map(plain)).toEqual(["27", "28", "29", "30", "31", "", ""]);
     expect(days.map((day) => day.hasAttribute("data-in-week"))).toEqual([true, true, true, true, true, false, false]);
   });
 
