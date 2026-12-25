@@ -132,8 +132,9 @@ describe("the month", () => {
     await screen.findByRole("table");
     expect(bands().map((band) => band.getAttribute("aria-label"))).toEqual(["Cycle 1: Kitap yazımı", "Cycle 2"]);
     expect(bands().map((band) => plain(band.querySelector("p")))).toEqual([
+      // Its rest week stands in this month
       "Cycle 1, January 1 – February 14",
-      "Cycle 2, February 15 – April 4",
+      "Cycle 2, February 15 – April 4. Rest week: March 29 – April 4",
     ]);
     const types = bands().map((band) => monthWeeks().filter((week) => band.contains(week)).map(({ dataset }) => dataset.type));
     expect(types).toEqual([["work", "rest"], ["work", "work"]]);

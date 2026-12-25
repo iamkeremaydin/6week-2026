@@ -57,7 +57,8 @@
   "cycle": {
     "name": "{number}. döngü",
     "option": "{number}. döngü: {name}",
-    "span": "{number}. döngü, {range}"
+    "span": "{number}. döngü, {range}",
+    "spanWithRest": "{span}. Dinlenme\u00a0haftası:\u00a0{rest}"
   },
   "week": {
     "rest": "Dinlenme haftası",

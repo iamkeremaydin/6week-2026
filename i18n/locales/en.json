@@ -57,7 +57,8 @@
   "cycle": {
     "name": "Cycle {number}",
     "option": "Cycle {number}: {name}",
-    "span": "Cycle {number}, {range}"
+    "span": "Cycle {number}, {range}",
+    "spanWithRest": "{span}. Rest\u00a0week:\u00a0{rest}"
   },
   "week": {
     "rest": "Rest week",

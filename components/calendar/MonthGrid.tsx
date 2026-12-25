@@ -155,6 +155,10 @@ export function MonthGrid({
           const dimmed = rows.filter(({ block }) => !isMatch(block)).length;
           // The work decides, so that a band in its rest week already steps back behind the pill
           const work = rows.filter(({ block }) => block.type === "work");
+          // A band that goes on names the rest week that this month does not show
+          const rest = cycle.weeks.find(({ type }) => type === "rest");
+          const restLater = rest && rest.start > rows[rows.length - 1].block.start ? rest : undefined;
+          const span = tCycle("span", { number: cycleNumber, range: formatDateRange(...getCycleRange(cycle), locale) });
           const isPast = (work.length > 0 ? work : rows).every(({ block }) => getWeekState(block, today) === "past");
           return (
             <div
@@ -171,7 +175,11 @@ export function MonthGrid({
               <div role="row">
                 <div role="rowheader" aria-colspan={8} className="month-goal-head">
                   <GoalField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isLast isOver={isCycleOver(cycle, today)} />
-                  <p>{tCycle("span", { number: cycleNumber, range: formatDateRange(...getCycleRange(cycle), locale) })}</p>
+                  <p>
+                    {restLater
+                      ? tCycle("spanWithRest", { span, rest: formatDateRange(restLater.start, getLastDay(restLater), locale) })
+                      : span}
+                  </p>
                 </div>
               </div>
               {rows.map(renderWeek)}
