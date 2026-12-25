@@ -28,8 +28,8 @@ interface CycleLevelProps {
 
 /** "15–21 Şub" into days and month, "29 Mar – 4 Nis" after its dash. */
 function splitRange(range: string): string[] {
-  const [from, to] = range.split(" – ");
-  return to ? [`${from} –`, to] : range.split(" ");
+  const [from, to] = range.split("– ");
+  return to ? [`${from}–`, to] : range.split("\u00a0");
 }
 
 /** The second level: one cycle as one shape, divided into its weeks. */
