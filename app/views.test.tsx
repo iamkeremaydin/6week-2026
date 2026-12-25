@@ -42,6 +42,20 @@ describe("the first message", () => {
   });
 });
 
+describe("the explanation", () => {
+  it("stays below the days, closed until someone asks for it", async () => {
+    await openApp("?view=month");
+    const details = (await screen.findByRole("heading", { name: "How it works", level: 2 })).closest("details")!;
+    expect(details).not.toHaveAttribute("open");
+    fireEvent.click(details.querySelector("summary")!);
+    expect(details).toHaveAttribute("open");
+    // Another month does not close it
+    click("Previous month, November 2026");
+    expect(details).toHaveAttribute("open");
+    expect(within(details).getByRole("heading", { name: "What the shapes mean" })).toBeInTheDocument();
+  });
+});
+
 describe("filters", () => {
   it("apply to month and agenda", async () => {
     await openApp("?view=month");

@@ -135,7 +135,7 @@ The parts of the year become parts of a cycle. Order: way back and neighbors, nu
 
 ## Days level
 
-For people who need a date. Reached from a cycle (then filtered to that cycle), or from one quiet link under the year. Month and agenda are two forms of the same level, so the switch between them keeps the place. Filters, the explanation and the legend exist only here.
+For people who need a date. Reached from a cycle (then filtered to that cycle), or from one quiet link under the year. Month and agenda are two forms of the same level, so the switch between them keeps the place. Filters, the explanation and the legend exist only here. The explanation and the legend are closed until asked for, because they are read once and not on every visit.
 
 **Month.** First the answer, then the days. A summary above the grid says how the month is shared between the goals, in words and as one bar in exact proportion: "Kitap yazımı: 7 gün iş, 7 gün dinlenme". It counts the calendar days of this month only, always adds up to the whole month, and ignores the filter. Below it each goal is one band across its weeks, with its name, number and dates at the top. Work fills the band; the rest week is an apricot pill inside it, because it belongs to the goal. A band that goes on in another month has square corners on that side. The name in the band is the same field as on the year level. Days of the months around this one lie on a lighter band. Days of another year that complete a week have no band, and belong to no cycle. The arrows are labeled with the month they lead to and stop at January 2026 and December 2027.
 
