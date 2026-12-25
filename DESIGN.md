@@ -1,6 +1,6 @@
 # Design: the year from far to near
 
-The decisions behind the interface. Read this before changing anything visual. If the code and this file disagree, one of them is a bug.
+The decisions behind the interface. How to run and build the app is in [README.md](./README.md). Read this before changing anything visual. If the code and this file disagree, one of them is a bug.
 
 ## The idea
 
@@ -72,12 +72,12 @@ Both are self-hosted through `next/font` with the `latin` and `latin-ext` subset
 
 | Step | Size | Use |
 | --- | --- | --- |
-| Title | 2.25–5.25rem, weight 600 | One per page, the `h1` |
-| Goal | 1.375–2.25rem, weight 600; one step smaller above 36 characters | Every level; the largest text in its cycle |
-| Cycle number | 1.25–1.75rem, weight 400 on the year level; light, with the word ("Cycle 5"), above the goal of the cycle level | Year and Cycle level |
-| Lead | 1.0625–1.5rem | The line under the title |
-| Body | 1rem | |
-| Small | .875–.9375rem | Status, notes, controls |
+| Title | 2.25–5.25rem, weight 600; 1.25–3.75rem above month and agenda | Year and Days level, the `h1` |
+| Goal | 1.1875–2.25rem, weight 600, up to 3.5rem on the cycle level; one step smaller above 36 characters | Every level; the largest text in its cycle |
+| Cycle number | 1.25–1.75rem, weight 400 on the year level; light, with the word ("Cycle 5"), as the `h1` above the goal of the cycle level | Year and Cycle level |
+| Lead | 1–1.5rem | The lines under the title |
+| Body | 1rem | Also controls and labels of weeks |
+| Small | .875–.9375rem | Notes and marks such as "You are here" |
 
 ## Space and shape
 
@@ -100,7 +100,7 @@ The question behind every view is how much time goes to which goal. So a goal ne
 
 ## Year level
 
-Order: title, one inviting line, the key of the bars, the year switch, the year, one line of status. In a running year that already has a goal, the status takes the place of the invitation: someone who comes back first needs to know where they are and what comes next. This is decided on arrival, so nothing moves while the first goal is being written.
+Order: title, one inviting line, the key of the bars, the year switch, the year, the status, and two quiet links to the days and the introduction. In a running year that already has a goal, the status takes the place of the invitation: someone who comes back first needs to know where they are and what comes next. This is decided on arrival, so nothing moves while the first goal is being written.
 
 **From 64rem** the year is 4 × 2 and fills the rest of the window, so that it fits without scrolling at 1440 × 900 and 1920 × 1080. **From 40rem** it is 2 × 4. **On phones** it is one column.
 
@@ -116,7 +116,7 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 **Status.** Two short lines, only about the displayed year: today and the next rest week. The words about today open the current cycle. They name its number and not its goal, because the goal stands in the plate that says "You are here". If no rest week is left in 2026, it says so and offers to plan 2027. Before the year starts it counts the days.
 
-**Introduction.** On the first visit the year appears as one shape, parts into its cycles, and settles: three steps, 1.65 seconds. The page is complete and usable from the start; only `translate` and opacity change. "Skip", Escape or a press on the year ends it. It is stored as seen when it starts (`hasSeenIntro`). Anyone with stored names, theme, language or the old naming hint never sees it unasked. A link in the status line replays it. If the browser cannot store that it was seen, it does not play.
+**Introduction.** On the first visit the year appears as one shape, parts into its cycles, and settles: three steps, 1.65 seconds. The page is complete and usable from the start; only `translate` and opacity change. "Skip", Escape or a press on the year ends it. It is stored as seen when it starts (`hasSeenIntro`). Anyone with stored names, theme, language or the old naming hint never sees it unasked. A link under the year replays it. If the browser cannot store that it was seen, it does not play.
 
 ## Cycle level
 
@@ -176,7 +176,7 @@ CSS nesting is not used, because it is newer than the baseline.
 
 ## Code
 
-- `app/styles/tokens.css` holds the tokens and maps them into Tailwind's `@theme`; `base.css` the element defaults; `plan.css`, `cycle.css` and `days.css` hold one level each, `month.css` and `agenda.css` its two forms. Calendar parts use named classes, because state, theme and container queries meet there. Tailwind utilities are for one-off layout.
+- `app/styles/tokens.css` holds the tokens and gives the two fonts to Tailwind; `base.css` the element defaults; `shell.css` the frame of the page; `plan.css`, `cycle.css` and `days.css` hold one level each, `month.css` and `agenda.css` the two forms of the last; `parts.css` holds popovers and the explanation. Calendar parts use named classes, because state, theme and container queries meet there. Tailwind utilities are for one-off layout.
 - Saved data keeps its keys and formats: `cycle-names-<year>`, `preferred-locale`, `hasSeenCycleNamingHint`, `preferred-theme` (`light` or `dark`, stored only after someone picks one). The introduction uses the key `hasSeenIntro`. The place of the visitor is only in the address, not in storage.
 - The calendar sets `data-week` on `<html>` and gives the browser bar on phones (`theme-color`) the color of the paper.
 - An inline script in the document head sets the theme and language before the first paint.
