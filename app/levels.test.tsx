@@ -68,6 +68,26 @@ describe("the year level", () => {
   });
 });
 
+describe("a cycle that is over", () => {
+  it("asks for no goal in any view, but still takes one", async () => {
+    const asks = () => goals().map(({ placeholder }) => placeholder);
+    const { unmount } = await openApp();
+    expect(asks()).toEqual([...Array(3).fill("No goal"), ...Array(5).fill("Write a goal")]);
+    writeGoal(1, "Spring");
+    expect(goals()[1]).toHaveValue("Spring");
+    unmount();
+
+    // May ends in the running cycle
+    const month = await openApp("?view=month&month=5");
+    await screen.findByRole("table");
+    expect(asks()).toEqual(["No goal", "Write a goal"]);
+    month.unmount();
+
+    await openApp("?cycle=3");
+    expect(asks()).toEqual(["No goal"]);
+  });
+});
+
 describe("the line about today", () => {
   it.each([
     [new Date(2027, 5, 10, 12), "en", "Today, June 10: Week 3 of cycle 4. The next rest week is July 5–11."],

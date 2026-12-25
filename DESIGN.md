@@ -93,7 +93,7 @@ The question behind every view is how much time goes to which goal. So a goal ne
 
 - Counts are calendar days, split into work and rest. They come from `lib/calendar/weeks.ts` and always add up: the goals to the whole month, the months to the whole cycle.
 - The bar of shares (`Shares.tsx`) shows the goals of a month and the months of a cycle with the two colors and shapes of the bars on the year level. The words start above their part. The words carry the numbers; the bar is hidden from screen readers.
-- The name of a goal is the same field in every view (`GoalField.tsx`). A cycle without a goal shows its number and "Write a goal" in the place of the name.
+- The name of a goal is the same field in every view (`GoalField.tsx`). A cycle without a goal shows its number and "Write a goal" in the place of the name. Once it is over it says "No goal", so that only cycles that can still be planned ask for one; the field stays open.
 
 ## Year level
 
@@ -109,7 +109,7 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 **The closing cycle.** The calendar calculation cuts the last cycle off at 31 December, before its rest week. Its bar is as short as its days, and the free place says "Closes the year". It is never shown as an error or as missing something.
 
-**Today.** The current cycle has an ink outline, the words "You are here", and a bar filled up to today. While the year is running, finished cycles have a lighter plate and `--ink-2` text; on phones they also lose their bar, so that the current cycle comes sooner. In a year that is over or has not begun, all cycles look the same.
+**Today.** The current cycle has an ink outline, the words "You are here", and a bar filled up to today. While the year is running, finished cycles have a lighter plate and `--ink-2` text; their bar is full in a quiet ink, and on phones it is left out, so that the current cycle comes sooner. In a year that is over or has not begun, all cycles look the same.
 
 **Status.** One small line, only about the displayed year: today and the next rest week. The words about today open the current cycle. If no rest week is left in 2026, it says so and offers to plan 2027. Before the year starts it counts the days.
 

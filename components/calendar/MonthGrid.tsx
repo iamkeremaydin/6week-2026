@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCycleText } from "@/hooks/useCycleText";
 import { getBlockForDate } from "@/lib/calendar/cycle-logic";
 import type { Block, FilterOptions } from "@/lib/calendar/types";
-import { getCycleRange, getLastDay, getSharesOfMonth, getWeekState, groupByCycle, matchesFilter } from "@/lib/calendar/weeks";
+import { getCycleRange, getLastDay, getSharesOfMonth, getWeekState, groupByCycle, isCycleOver, matchesFilter } from "@/lib/calendar/weeks";
 import {
   formatDate,
   formatDateRange,
@@ -169,7 +169,7 @@ export function MonthGrid({
             >
               <div role="row">
                 <div role="rowheader" aria-colspan={8} className="month-goal-head">
-                  <GoalField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isLast />
+                  <GoalField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isLast isOver={isCycleOver(cycle, today)} />
                   <p>{tCycle("span", { number: cycleNumber, range: formatDateRange(...getCycleRange(cycle), locale) })}</p>
                 </div>
               </div>

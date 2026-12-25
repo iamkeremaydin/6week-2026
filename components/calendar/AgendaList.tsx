@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
 import { useCycleText } from "@/hooks/useCycleText";
 import type { Block } from "@/lib/calendar/types";
-import { countDays, getCycleRange, getLastDay, getWeekState, groupByCycle, type Cycle } from "@/lib/calendar/weeks";
+import { countDays, getCycleRange, getLastDay, getWeekState, groupByCycle, isCycleOver, type Cycle } from "@/lib/calendar/weeks";
 import { isSupportedYear } from "@/lib/calendar/years";
 import { formatDate, formatDateRange, formatFullDateWithWeekday } from "@/lib/i18n/dateFormats";
 import { EmptyState } from "./EmptyState";
@@ -108,7 +108,7 @@ function AgendaWeek({ block, today, isStruck, onOpenMonth }: AgendaWeekProps) {
 }
 
 /** The goal of a cycle with its dates and length. They describe the whole cycle, also when some of its weeks are hidden. */
-function AgendaGoal({ cycle }: { cycle: Cycle }) {
+function AgendaGoal({ cycle, today }: { cycle: Cycle; today: Date }) {
   const tCycle = useTranslations("cycle");
   const locale = useLocale();
   const { getLength, getSplit } = useCycleText();
@@ -118,7 +118,7 @@ function AgendaGoal({ cycle }: { cycle: Cycle }) {
   return (
     <div className="agenda-goal">
       <h2>{tCycle("name", { number: cycleNumber })}</h2>
-      <GoalField cycleNumber={cycleNumber} isLast />
+      <GoalField cycleNumber={cycleNumber} isLast isOver={isCycleOver(cycle, today)} />
       <p>{formatDateRange(...getCycleRange(cycle), locale)}</p>
       <p>
         <strong>{getLength(days)}</strong>: {getSplit(days)}
@@ -182,7 +182,7 @@ export function AgendaList({
 
       {groupByCycle(visible).map(({ cycleNumber, weeks }) => (
         <section key={`${year}-${cycleNumber}`} className="agenda-cycle" aria-label={getCycleOption(cycleNumber)}>
-          <AgendaGoal cycle={cycles.find((cycle) => cycle.cycleNumber === cycleNumber)!} />
+          <AgendaGoal cycle={cycles.find((cycle) => cycle.cycleNumber === cycleNumber)!} today={today} />
           <ul>
             {weeks.map((block) => (
               <AgendaWeek

@@ -39,6 +39,11 @@ export function hasFilter({ blockType = "all", cycleNumber }: FilterOptions): bo
   return blockType !== "all" || cycleNumber !== undefined;
 }
 
+/** Whether all weeks of a cycle have passed. */
+export function isCycleOver({ weeks }: Cycle, today: Date): boolean {
+  return weeks.every((week) => getWeekState(week, today) === "past");
+}
+
 export function groupByCycle(blocks: Block[]): Cycle[] {
   const cycles = new Map<number, Block[]>();
   blocks.forEach((block) => {

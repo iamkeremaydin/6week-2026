@@ -7,7 +7,7 @@ import { ChevronIcon } from "@/components/icons";
 import type { IntroStep } from "@/hooks/useIntro";
 import type { Block } from "@/lib/calendar/types";
 import { useCycleText } from "@/hooks/useCycleText";
-import { countDays, getCycleRange, getWeekState, groupByCycle, type Cycle } from "@/lib/calendar/weeks";
+import { countDays, getCycleRange, getWeekState, groupByCycle, isCycleOver, type Cycle } from "@/lib/calendar/weeks";
 import { useCycleNaming } from "@/lib/context/CycleNamingContext";
 import { formatDateRange } from "@/lib/i18n/dateFormats";
 import { GoalField } from "./GoalField";
@@ -150,7 +150,8 @@ export function YearPlan({
           {cycles.map((cycle, index) => {
             const { cycleNumber, weeks } = cycle;
             const isCurrent = weeks.some((week) => getWeekState(week, today) === "current");
-            const isDone = isRunning && weeks.every((week) => getWeekState(week, today) === "past");
+            const isOver = isCycleOver(cycle, today);
+            const isDone = isRunning && isOver;
             const isClosing = !weeks.some(({ type }) => type === "rest");
             return (
               <ViewTransition key={`${year}-${cycleNumber}`} name={`cycle-${cycleNumber}`} share="cycle-zoom" default="none">
@@ -160,7 +161,7 @@ export function YearPlan({
                     <span className="sr-only">{tCycle("name", { number: cycleNumber })}{isDone && `. ${t("done")}`}</span>
                     {isCurrent && <small>{t("now")}</small>}
                   </h2>
-                  <GoalField cycleNumber={cycleNumber} isLast={index === cycles.length - 1} />
+                  <GoalField cycleNumber={cycleNumber} isLast={index === cycles.length - 1} isOver={isOver} />
                   <button type="button" className="plate-open" onClick={() => onOpenCycle(cycleNumber)}>
                     <span className="plate-dates">
                       {formatDateRange(...getCycleRange(cycle), locale)}

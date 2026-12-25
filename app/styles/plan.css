@@ -356,6 +356,11 @@
       var(--bar-work);
   }
 
+  /* Behind today the bar is full, in the quieter ink of a finished cycle */
+  .plate[data-state="past"] .rhythm > i {
+    background: color-mix(in oklab, var(--ink-2) 75%, var(--plate));
+  }
+
   .rhythm-rest {
     flex: var(--rest-weeks) 1 0;
     border-radius: 999px;

@@ -86,7 +86,8 @@
     "label": "Name for cycle {number}",
     "unreadable": "The saved cycle names for {year} can’t be read. Names you add for this year will be lost when you close the page.",
     "unsaved": "Your browser isn’t saving data. Names you add will be lost when you close the page.",
-    "goal": "Write a goal"
+    "goal": "Write a goal",
+    "noGoal": "No goal"
   },
   "month": {
     "previous": "Previous month, {month}",

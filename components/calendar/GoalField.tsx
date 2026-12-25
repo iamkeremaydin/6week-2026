@@ -7,13 +7,15 @@ import { useCycleNaming } from "@/lib/context/CycleNamingContext";
 /**
  * The name of a cycle as a field that is always open.
  * Enter saves and moves on to the next cycle, leaving the field saves, Escape cancels, and an empty field changes nothing.
+ * A cycle that is over no longer asks for a goal, but still takes one.
  */
-export function GoalField({ cycleNumber, isLast }: { cycleNumber: number; isLast: boolean }) {
+export function GoalField({ cycleNumber, isLast, isOver }: { cycleNumber: number; isLast: boolean; isOver: boolean }) {
   const t = useTranslations("naming");
   const { getCycleName, setCycleName } = useCycleNaming();
   const [draft, setDraft] = useState<string | null>(null);
 
   const value = draft ?? getCycleName(cycleNumber) ?? "";
+  const placeholder = t(isOver ? "noGoal" : "goal");
 
   const save = () => {
     if (draft?.trim()) {
@@ -44,11 +46,11 @@ export function GoalField({ cycleNumber, isLast }: { cycleNumber: number; isLast
 
   return (
     // The copy of the text gives the field its height, so that long names wrap instead of being cut off
-    <div className="goal" data-text={value || t("goal")} data-long={value.length > 36 || undefined}>
+    <div className="goal" data-text={value || placeholder} data-long={value.length > 36 || undefined}>
       <textarea
         rows={1}
         aria-label={t("label", { number: cycleNumber })}
-        placeholder={t("goal")}
+        placeholder={placeholder}
         enterKeyHint={isLast ? "done" : "next"}
         autoComplete="off"
         value={value}

@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
 import { useCycleText } from "@/hooks/useCycleText";
 import type { Block } from "@/lib/calendar/types";
-import { countDays, getCycleRange, getLastDay, getMonthsOfCycle, getWeekState, type Cycle } from "@/lib/calendar/weeks";
+import { countDays, getCycleRange, getLastDay, getMonthsOfCycle, getWeekState, isCycleOver, type Cycle } from "@/lib/calendar/weeks";
 import { formatDate, formatDateRange } from "@/lib/i18n/dateFormats";
 import { GoalField } from "./GoalField";
 import { LevelNav } from "./LevelNav";
@@ -97,7 +97,7 @@ export function CycleLevel({
           <span aria-hidden="true">{cycleNumber}</span>
           <span className="sr-only">{tCycle("name", { number: cycleNumber })}</span>
         </h1>
-        <GoalField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isLast />
+        <GoalField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isLast isOver={isCycleOver(cycle, today)} />
         <p className="cycle-facts">
           <span>{formatDateRange(...getCycleRange(cycle), locale, { withYear: true })}</span>{" "}
           <span>
