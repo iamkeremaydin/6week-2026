@@ -93,8 +93,8 @@ The question behind every view is how much time goes to which goal. So a goal ne
 
 - Counts are calendar days, split into work and rest. They come from `lib/calendar/weeks.ts` and always add up: the goals to the whole month, the months to the whole cycle.
 - The bar of shares (`Shares.tsx`) shows the goals of a month and the months of a cycle with the two colors and shapes of the bars on the year level. The words start above their part. The words carry the numbers; the bar is hidden from screen readers.
-- The name of a goal is the same field in every view (`GoalField.tsx`). A cycle without a goal shows its number and "Write a goal" in the place of the name. Once it is over it says "No goal", so that only cycles that can still be planned ask for one; the field stays open.
-- Named or empty, a goal stands on a thin line in every view: a line to write on, the sign that it can be edited, also on phones where nothing hovers. It is one line under the whole field, not an underline of the words, because that is what links look like. It is `--ink-2` at 75%, at least 3:1 on every plate and on the page. While writing it gives way to the ring around the field. For screen readers a named goal is called "Edit the goal of cycle 3: …", an empty one "Name for cycle 3".
+- The name of a goal is edited the same way in every view (`GoalField.tsx`). A cycle without a goal shows its number and "Write a goal" in the place of the name. Once it is over it says "No goal", so that only cycles that can still be planned ask for one; the field stays open.
+- An empty goal is an open field on a thin line, a line to write on (`--ink-2` at 75%, at least 3:1). A named goal is one button: the name with a small pencil after its last word, visible without hovering. A line under names was tried first, but it can also be read as a divider. The button is called "Edit the goal of cycle 3: …" and is only as wide as the name, at least 44px high, so that the free part of a plate opens the cycle.
 
 ## Year level
 
@@ -102,9 +102,9 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 **From 64rem** the year is 4 × 2 and fills the rest of the window, so that it fits without scrolling at 1440 × 900 and 1920 × 1080. **From 40rem** it is 2 × 4. **On phones** it is one column.
 
-**Plate.** Number, goal, date range with its length in days, and bar. Nothing else: no week cells, day numbers, legend or filters. The whole plate opens the cycle; the goal is a field on top of it. Its line ends before the arrow, so that it shows where editing stops and opening starts.
+**Plate.** Number, goal, date range with its length in days, and bar. Nothing else: no week cells, day numbers, legend or filters. The whole plate opens the cycle; the goal is a field on top of it.
 
-**Goal.** A text field that is always open, so there is no edit mode and no dialog. Enter saves and moves to the next cycle; after the last one it leaves the field. Leaving the field saves, Escape cancels, and an empty field changes nothing. The goal is stored as the name of the cycle.
+**Goal.** An empty goal is a text field that is always open; a named one opens in its place with the name selected, so there is no dialog. Enter saves. After a first name it moves on to the next cycle without one, after a changed name it returns to the button. Leaving the field saves, Escape cancels, and an empty field changes nothing. The goal is stored as the name of the cycle.
 
 **Bar.** A long square part for work and a short round part for rest, in the proportion of their weeks. It is a hint and hidden from screen readers. The key under the title says once what the two colors mean.
 
@@ -128,7 +128,7 @@ The parts of the year become parts of a cycle. Order: way back and neighbors (na
 
 **Today.** As on the year level: ink outline, "This week, 3 days left", and quieter finished weeks while the cycle is running.
 
-**Goal.** The same field as on the year level. Enter saves and leaves it.
+**Goal.** The same as on the year level. Enter saves and returns to the button.
 
 **Getting back.** The address holds the place (`lib/calendar/place.ts`, `hooks/usePlace.ts`): `?year=2027&cycle=3`, `&view=month&month=5`. Going deeper adds an entry to the browser history. Another cycle, month or year on the same level replaces it, so the back button always leads up. The year returns to the same scroll position with the focus on the cycle that was open last. A year equal to the default stays out of the address, so the calendar moves on by itself at New Year.
 

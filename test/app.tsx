@@ -53,12 +53,15 @@ export const title = () => plain(screen.getByRole("heading", { level: 1 }));
 export const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 
 /** The goals on screen, in the order of the cycles. A goal is stored as the name of its cycle. */
-export const goals = () => screen.getAllByRole<HTMLTextAreaElement>("textbox");
+export const goals = () => [...document.querySelectorAll<HTMLElement>(".goal > textarea, .goal > button")];
+/** What they say: the name on the button, or the text in the field. */
+export const goalNames = () => goals().map((goal) => (goal instanceof HTMLTextAreaElement ? goal.value : goal.textContent));
 export const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
 
-/** Types a goal and presses Enter. */
+/** Types a goal and presses Enter. A named goal is opened first. */
 export function writeGoal(index: number, text: string) {
-  act(() => goals()[index].focus());
+  if (goals()[index] instanceof HTMLButtonElement) fireEvent.click(goals()[index]);
+  else act(() => goals()[index].focus());
   fireEvent.change(goals()[index], { target: { value: text } });
   press("Enter");
 }

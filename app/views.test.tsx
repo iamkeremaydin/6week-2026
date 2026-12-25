@@ -1,9 +1,9 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { LazyMotion, domAnimation } from "motion/react";
 import { describe, expect, it, vi } from "vitest";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
-import { click, goals, inCalendar, monthWeeks, openApp, plain, press, setUpApp, title, writeGoal } from "@/test/app";
+import { click, goalNames, goals, inCalendar, monthWeeks, openApp, plain, press, setUpApp, title, writeGoal } from "@/test/app";
 
 // Thursday of week 3 in cycle 8, the cycle that the end of 2026 cuts short
 setUpApp(new Date(2026, 11, 24, 12));
@@ -95,7 +95,7 @@ describe("filters", () => {
     await openApp("?cycle=2");
     click("Open in agenda");
     await screen.findByLabelText("Show past weeks");
-    expect(goals().map(({ value }) => value)).toEqual(["Spring"]);
+    expect(goalNames()).toEqual(["Spring"]);
     fireEvent.change(screen.getByLabelText("Cycle"), { target: { value: "" } });
     expect(screen.getByRole("option", { name: "Cycle 2: Spring" })).toBeInTheDocument();
   });
@@ -150,7 +150,7 @@ describe("the month", () => {
     expect(shares()[1]).toBe("New site: 14 days of work in February");
     click("Back: Your 2027 plan");
     await screen.findByRole("heading", { name: "Your 2027 plan" });
-    expect(goals()[1]).toHaveValue("New site");
+    expect(goalNames()[1]).toBe("New site");
   });
 });
 
@@ -200,12 +200,15 @@ describe("cycle names", () => {
     localStorage.setItem("cycle-names-2026", '{"1":"Kickoff"}');
     await openApp();
     for (const [value, key] of [["Changed", "Escape"], ["  ", "Enter"]]) {
-      const goal = screen.getByRole("textbox", { name: "Edit the goal of cycle 1: Kickoff" });
-      goal.focus();
-      expect(goal).toHaveValue("Kickoff");
-      fireEvent.change(goal, { target: { value } });
+      click("Edit the goal of cycle 1: Kickoff");
+      const field = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Name for cycle 1" });
+      expect(field).toHaveFocus();
+      expect(field).toHaveValue("Kickoff");
+      // Selected, so that typing replaces it
+      expect([field.selectionStart, field.selectionEnd]).toEqual([0, 7]);
+      fireEvent.change(field, { target: { value } });
       press(key);
-      expect(goal).toHaveValue("Kickoff");
+      expect(screen.getByRole("button", { name: "Edit the goal of cycle 1: Kickoff" })).toHaveFocus();
     }
     expect(localStorage.getItem("cycle-names-2026")).toBe('{"1":"Kickoff"}');
   });
@@ -213,19 +216,21 @@ describe("cycle names", () => {
   it.each(["", "?cycle=8", "?view=month", "?view=agenda"])("say that they can be edited, in both languages: %s", async (query) => {
     localStorage.setItem("cycle-names-2026", '{"8":"Kickoff"}');
     await openApp(query);
-    expect(await screen.findByRole("textbox", { name: "Edit the goal of cycle 8: Kickoff" })).toHaveValue("Kickoff");
+    expect(await screen.findByRole("button", { name: "Edit the goal of cycle 8: Kickoff" })).toHaveTextContent("Kickoff");
     click("Türkçe");
-    expect(screen.getByRole("textbox", { name: "8. döngünün hedefini düzenle: Kickoff" })).toHaveValue("Kickoff");
+    expect(screen.getByRole("button", { name: "8. döngünün hedefini düzenle: Kickoff" })).toHaveTextContent("Kickoff");
   });
 
-  it("change their label when they are saved, not while typing", async () => {
+  it("return to their button when they are changed, or left", async () => {
+    localStorage.setItem("cycle-names-2026", '{"1":"Kickoff"}');
     await openApp();
-    const goal = screen.getByRole("textbox", { name: "Name for cycle 1" });
-    act(() => goal.focus());
-    fireEvent.change(goal, { target: { value: "Kickoff" } });
-    expect(goal).toHaveAccessibleName("Name for cycle 1");
-    press("Enter");
-    expect(goal).toHaveAccessibleName("Edit the goal of cycle 1: Kickoff");
+    writeGoal(0, "Launch");
+    expect(screen.getByRole("button", { name: "Edit the goal of cycle 1: Launch" })).toHaveFocus();
+    click("Edit the goal of cycle 1: Launch");
+    fireEvent.change(goals()[0], { target: { value: "Restart" } });
+    fireEvent.blur(goals()[0]);
+    expect(goalNames()[0]).toBe("Restart");
+    expect(localStorage.getItem("cycle-names-2026")).toBe('{"1":"Restart"}');
   });
 
   it("come with a notice when the stored value cannot be read", async () => {
@@ -236,7 +241,7 @@ describe("cycle names", () => {
     click("2027");
     expect(screen.queryByText(/can’t be read/)).not.toBeInTheDocument();
     writeGoal(0, "Fresh start");
-    expect(goals()[0]).toHaveValue("Fresh start");
+    expect(goalNames()[0]).toBe("Fresh start");
     expect(localStorage.getItem("cycle-names-2026")).toBe("{broken");
   });
 });

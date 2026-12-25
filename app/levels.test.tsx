@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { click, goals, inCalendar, monthWeeks, openApp, plain, press, setUpApp, title, writeGoal } from "@/test/app";
+import { click, goalNames, goals, inCalendar, monthWeeks, openApp, plain, press, setUpApp, title, writeGoal } from "@/test/app";
 
 // Thursday of week 3 in cycle 4 of 2027
 setUpApp(new Date(2027, 5, 10, 12));
@@ -64,17 +64,18 @@ describe("the year level", () => {
     await openApp();
     expect(cycles().map(({ dataset }) => dataset.state)).toEqual(["past", "past", "past", "current", ...Array(4).fill(undefined)]);
     expect(within(cycles()[3]).getByText("You are here")).toBeInTheDocument();
-    expect(goals().every((goal) => !goal.disabled && !goal.readOnly)).toBe(true);
+    expect(goals()).toHaveLength(8);
+    for (const goal of goals()) expect(goal).toBeEnabled();
   });
 });
 
 describe("a cycle that is over", () => {
   it("asks for no goal in any view, but still takes one", async () => {
-    const asks = () => goals().map(({ placeholder }) => placeholder);
+    const asks = () => goals().map((goal) => goal.getAttribute("placeholder"));
     const { unmount } = await openApp();
     expect(asks()).toEqual([...Array(3).fill("No goal"), ...Array(5).fill("Write a goal")]);
     writeGoal(1, "Spring");
-    expect(goals()[1]).toHaveValue("Spring");
+    expect(goalNames()[1]).toBe("Spring");
     unmount();
 
     // May ends in the running cycle
@@ -232,10 +233,18 @@ describe("writing goals", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("leaves the field after the last cycle", async () => {
+  it("moves past cycles that have a goal", async () => {
+    localStorage.setItem("cycle-names-2027", '{"5":"Garden","6":"Autumn"}');
+    await openApp();
+    writeGoal(3, "Half marathon");
+    expect(goals()[6]).toHaveFocus();
+  });
+
+  it("stays on the goal after the last cycle", async () => {
     await openApp();
     writeGoal(7, "Rest well");
-    expect(document.body).toHaveFocus();
+    expect(goals()[7]).toHaveFocus();
+    expect(goals()[7]).toHaveRole("button");
     expect(localStorage.getItem("cycle-names-2027")).toBe('{"8":"Rest well"}');
   });
 
@@ -263,7 +272,7 @@ describe("writing goals", () => {
     writeGoal(0, "Five new clients");
     click("Back: Your 2027 plan");
     await screen.findByRole("heading", { name: "Your 2027 plan" });
-    expect(goals()[5]).toHaveValue("Five new clients");
+    expect(goalNames()[5]).toBe("Five new clients");
   });
 });
 

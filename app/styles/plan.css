@@ -237,9 +237,8 @@
     font-size: 1.1875rem;
   }
 
-  /* Named or empty, a goal stands on a line to write on. It shows that the name can be changed, also without a pointer.
-     One line under the whole field and not under each word, because that is what links look like. At least 3:1. */
-  .goal::before {
+  /* An empty goal is a line to write on, at least 3:1 */
+  .goal[data-text]::before {
     content: "";
     position: absolute;
     z-index: 1;
@@ -250,18 +249,19 @@
   }
 
   /* While writing, the ring around the field takes over */
-  .goal:focus-within::before {
+  .goal[data-text]:focus-within::before {
     content: none;
   }
 
-  .goal::after {
-    content: attr(data-text) " ";
+  /* The spaces at the end stand for the pencil, so that opening the field moves nothing */
+  .goal[data-text]::after {
+    content: attr(data-text) "\a0\a0\a0\a0\a0";
     visibility: hidden;
     white-space: pre-wrap;
   }
 
-  .goal::after,
-  .goal textarea {
+  .goal[data-text]::after,
+  .goal > * {
     grid-area: 1 / 1;
     min-inline-size: 0;
     min-block-size: 2.75rem;
@@ -288,6 +288,28 @@
   .goal textarea:focus {
     background: var(--paper);
     color: var(--ink);
+  }
+
+  /* A named goal is one button: the name and a pencil after its last word, never alone on a line */
+  .goal > button {
+    --pencil: max(1rem, 0.7em);
+    justify-self: start;
+    min-inline-size: var(--tap);
+    border-radius: inherit;
+    text-align: start;
+  }
+
+  .goal-end {
+    white-space: nowrap;
+  }
+
+  .goal-end svg {
+    display: inline-block;
+    inline-size: var(--pencil);
+    block-size: var(--pencil);
+    margin-inline-start: 0.4em;
+    color: var(--ink-2);
+    vertical-align: -0.08em;
   }
 
   /* The rest of the plate opens the cycle */
@@ -409,7 +431,8 @@
       background: color-mix(in oklab, var(--plate), var(--ink) 7%);
     }
 
-    .goal:hover textarea:not(:focus) {
+    .goal:hover textarea:not(:focus),
+    .goal > button:hover {
       background: color-mix(in oklab, var(--paper) 55%, transparent);
     }
   }
