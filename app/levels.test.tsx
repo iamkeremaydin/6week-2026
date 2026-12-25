@@ -37,12 +37,9 @@ describe("the year level", () => {
     ]);
   });
 
-  it("shows the length of each cycle next to its dates", async () => {
+  it("leaves the length of a cycle to its own level", async () => {
     await openApp();
-    const lengths = () => cycles().map((cycle) => plain(cycle.querySelector(".plate-length")));
-    expect(lengths()).toEqual(["45 days", ...Array(6).fill("49 days"), "26 days"]);
-    click("Türkçe");
-    expect(lengths()).toEqual(["45 gün", ...Array(6).fill("49 gün"), "26 gün"]);
+    expect(document.querySelector("#calendar")).not.toHaveTextContent(/\d+\sdays/);
   });
 
   it("presents the short last cycle as the end of the year", async () => {
@@ -106,11 +103,11 @@ describe("the line about today", () => {
     expect(status()).toBe(text);
   });
 
-  it("uses the goal of the cycle in a full sentence", async () => {
+  it("goes by the number of the cycle, because its goal stands in the plate", async () => {
     localStorage.setItem("cycle-names-2027", '{"4":"Yarı maraton"}');
     localStorage.setItem("preferred-locale", "tr");
     await openApp();
-    expect(status()).toMatch(/“Yarı maraton” döngüsünün 3\. haftası\./);
+    expect(status()).toMatch(/: 4\. döngünün 3\. haftası\./);
   });
 
   it("invites a newcomer, and leads with today for someone who comes back to a running plan", async () => {
@@ -123,7 +120,7 @@ describe("the line about today", () => {
     unmount();
 
     await openApp();
-    expect(lead()).toBe("Today, June 10: Week 3 of “Half marathon”. The next rest week is July 5–11.");
+    expect(lead()).toBe("Today, June 10: Week 3 of cycle 4. The next rest week is July 5–11.");
     expect(document.querySelectorAll(".plan-status")).toHaveLength(1);
     // In the other year there is no today to lead with
     click("2026");

@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
 import type { IntroStep } from "@/hooks/useIntro";
 import type { Block } from "@/lib/calendar/types";
-import { useCycleText } from "@/hooks/useCycleText";
 import { countDays, getCycleRange, getWeekState, groupByCycle, isCycleOver, type Cycle } from "@/lib/calendar/weeks";
 import { useCycleNaming } from "@/lib/context/CycleNamingContext";
 import { formatDateRange } from "@/lib/i18n/dateFormats";
@@ -88,7 +87,6 @@ export function YearPlan({
   const tCycle = useTranslations("cycle");
   const tHow = useTranslations("how");
   const locale = useLocale();
-  const { getLength } = useCycleText();
   const { getCycleName } = useCycleNaming();
   const cycles = groupByCycle(blocks);
   const listRef = useRef<HTMLOListElement>(null);
@@ -165,8 +163,7 @@ export function YearPlan({
                   <button type="button" className="plate-open" onClick={() => onOpenCycle(cycleNumber)}>
                     <span className="plate-dates">
                       {formatDateRange(...getCycleRange(cycle), locale)}
-                    </span>{" "}
-                    <span className="plate-length">{getLength(countDays(weeks))}</span>
+                    </span>
                     <ChevronIcon direction="right" />
                     <span className="sr-only">
                       {isClosing && `. ${t("closing")}`}. {t("open", { number: cycleNumber })}

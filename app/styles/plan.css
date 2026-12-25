@@ -71,6 +71,12 @@
     text-wrap: wrap;
   }
 
+  /* The next rest week has a line of its own */
+  .status-next::before {
+    content: "\a";
+    white-space: pre;
+  }
+
   /* The link stands in its line without pushing the lines apart, but keeps the height of a control */
   .plan-status > .text-button {
     position: relative;
@@ -161,7 +167,7 @@
     position: relative;
     display: grid;
     grid-template-columns: 2.25rem minmax(0, 1fr);
-    padding: 1rem 1rem 1.125rem;
+    padding: 1.25rem 1rem;
     background: var(--plate);
   }
 
@@ -323,7 +329,7 @@
     text-align: start;
   }
 
-  /* The chevron stands in the corner, so that dates and length have the whole line */
+  /* The chevron stands in the corner, so that the dates have the whole line */
   .plate > .goal {
     margin-inline-end: 1.25rem;
   }
@@ -348,12 +354,6 @@
   .plate-dates {
     font-size: 1rem;
     font-weight: 600;
-    line-height: 1.35;
-  }
-
-  .plate-length {
-    color: var(--ink-2);
-    font-size: 1rem;
     line-height: 1.35;
   }
 
@@ -549,9 +549,8 @@
       grid-column: 1;
     }
 
-    .plate-dates,
-    .plate-length {
-      font-size: clamp(1rem, 0.72rem + 0.4vw, 1.25rem);
+    .plate-dates {
+      font-size: clamp(1.0625rem, 0.72rem + 0.5vw, 1.375rem);
     }
   }
 

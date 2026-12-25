@@ -2,7 +2,6 @@
 
 import { differenceInCalendarDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
-import { useCycleText } from "@/hooks/useCycleText";
 import type { Block } from "@/lib/calendar/types";
 import { getLastDay, getWeekState } from "@/lib/calendar/weeks";
 import { isSupportedYear } from "@/lib/calendar/years";
@@ -19,8 +18,8 @@ interface YearStatusProps {
 /** Today, as the way to the current cycle, and the next rest week. It never mentions a rest week of another year. */
 export function YearStatus({ year, today, blocks, onPlanYear, onOpenCycle }: YearStatusProps) {
   const t = useTranslations("status");
+  const tWeek = useTranslations("week");
   const locale = useLocale();
-  const { getPosition } = useCycleText();
 
   const current = blocks.find((block) => getWeekState(block, today) === "current");
   const nextRest = blocks.find((block) => block.type === "rest" && block.start > today);
@@ -37,14 +36,18 @@ export function YearStatus({ year, today, blocks, onPlanYear, onOpenCycle }: Yea
     <p className="plan-status">
       {t.rich("today", {
         date: formatDate(today, locale === "tr" ? "d MMMM" : "MMMM d", locale),
-        position: getPosition(current),
+        // By its number, because the goal already stands in the plate that is marked with "You are here"
+        position:
+          current.type === "rest"
+            ? tWeek("restOfCycle", { cycle: current.cycleNumber })
+            : tWeek("inCycle", { week: current.weekInCycle, cycle: current.cycleNumber }),
         open: (text) => (
           <button type="button" className="text-button" onClick={() => onOpenCycle(current.cycleNumber)}>
             {text}
           </button>
         ),
       })}{" "}
-      {range ? t("nextRest", { range }) : t("noRestLeft", { year })}
+      <span className="status-next">{range ? t("nextRest", { range }) : t("noRestLeft", { year })}</span>
       {!range && onPlanYear && isSupportedYear(year + 1) && (
         <>
           {" "}

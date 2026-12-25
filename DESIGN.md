@@ -92,7 +92,7 @@ Both are self-hosted through `next/font` with the `latin` and `latin-ext` subset
 
 ## Time and goals
 
-The question behind every view is how much time goes to which goal. So a goal never stands alone: its dates and its length in calendar days are next to it, and a month says how it is shared.
+The question behind every view is how much time goes to which goal. So a goal never stands alone: its dates are next to it, the cycle says its length in calendar days, and a month says how it is shared.
 
 - Counts are calendar days, split into work and rest. They come from `lib/calendar/weeks.ts`; the goals of a month always add up to the whole month.
 - The name of a goal is edited the same way in every view (`GoalField.tsx`). A cycle without a goal shows its number and "Write a goal" in the place of the name. Once it is over it says "No goal", so that only cycles that can still be planned ask for one; the field stays open.
@@ -104,7 +104,7 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 **From 64rem** the year is 4 × 2 and fills the rest of the window, so that it fits without scrolling at 1440 × 900 and 1920 × 1080. **From 40rem** it is 2 × 4. **On phones** it is one column.
 
-**Plate.** Number, goal, date range with its length in days, and bar. Nothing else: no week cells, day numbers, legend or filters. The whole plate opens the cycle; the goal is a field on top of it.
+**Plate.** Number, goal, date range and bar. Nothing else: no length, because seven of eight cycles have the same and the bar shows the one that differs, and no week cells, day numbers, legend or filters. The whole plate opens the cycle; the goal is a field on top of it.
 
 **Goal.** An empty goal is a text field that is always open; a named one opens in its place with the name selected, so there is no dialog. Enter saves. After a first name it moves on to the next cycle without one, after a changed name it returns to the button. Leaving the field saves, Escape cancels, and an empty field changes nothing. The goal is stored as the name of the cycle.
 
@@ -114,7 +114,7 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 **Today.** The current cycle has an ink outline, the words "You are here", and a bar filled up to today. While the year is running, finished cycles have a lighter plate and `--ink-2` text; their bar is full in a quiet ink, and on phones it is left out, so that the current cycle comes sooner. In a year that is over or has not begun, all cycles look the same.
 
-**Status.** One small line, only about the displayed year: today and the next rest week. The words about today open the current cycle. If no rest week is left in 2026, it says so and offers to plan 2027. Before the year starts it counts the days.
+**Status.** Two short lines, only about the displayed year: today and the next rest week. The words about today open the current cycle. They name its number and not its goal, because the goal stands in the plate that says "You are here". If no rest week is left in 2026, it says so and offers to plan 2027. Before the year starts it counts the days.
 
 **Introduction.** On the first visit the year appears as one shape, parts into its cycles, and settles: three steps, 1.65 seconds. The page is complete and usable from the start; only `translate` and opacity change. "Skip", Escape or a press on the year ends it. It is stored as seen when it starts (`hasSeenIntro`). Anyone with stored names, theme, language or the old naming hint never sees it unasked. A link in the status line replays it. If the browser cannot store that it was seen, it does not play.
 
