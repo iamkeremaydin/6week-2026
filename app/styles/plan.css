@@ -71,9 +71,21 @@
     text-wrap: wrap;
   }
 
+  /* The link stands in its line without pushing the lines apart, but keeps the height of a control */
   .plan-status > .text-button {
+    position: relative;
+    min-block-size: 0;
     text-align: start;
     text-decoration-thickness: 1px;
+  }
+
+  .plan-status > .text-button::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    block-size: max(100%, var(--tap));
+    translate: 0 -50%;
   }
 
   /* The two colors of the bars, once, next to the words they stand for */
