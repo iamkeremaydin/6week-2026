@@ -306,10 +306,10 @@ describe("the cycle level", () => {
     await openApp("?cycle=7");
     expect(screen.getAllByRole("button", { name: /^(Previous|Next)/ }).map((step) => step.getAttribute("aria-label"))).toEqual(["Previous: Cycle 6", "Next: Cycle 8"]);
     click("Next: Cycle 8");
-    expect(title()).toBe("8Cycle 8");
+    expect(title()).toBe("Cycle 8");
     expect(screen.queryByRole("button", { name: /^Next/ })).not.toBeInTheDocument();
     for (let number = 7; number >= 1; number--) click(`Previous: Cycle ${number}`);
-    expect(title()).toBe("1Cycle 1");
+    expect(title()).toBe("Cycle 1");
     expect(screen.queryByRole("button", { name: /^Previous/ })).not.toBeInTheDocument();
   });
 

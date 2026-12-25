@@ -74,7 +74,7 @@ Both are self-hosted through `next/font` with the `latin` and `latin-ext` subset
 | --- | --- | --- |
 | Title | 2.25–5.25rem, weight 600 | One per page, the `h1` |
 | Goal | 1.375–2.25rem, weight 600; one step smaller above 36 characters | Every level; the largest text in its cycle |
-| Cycle number | 1.25–1.75rem, weight 400 on the year level; larger and light only beside the title of the cycle level | Year and Cycle level |
+| Cycle number | 1.25–1.75rem, weight 400 on the year level; light, with the word ("Cycle 5"), above the goal of the cycle level | Year and Cycle level |
 | Lead | 1.0625–1.5rem | The line under the title |
 | Body | 1rem | |
 | Small | .875–.9375rem | Status, notes, controls |
@@ -122,7 +122,7 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 The product name, the language and the theme lead only the year. On the levels below they would stand between the visitor and the content, so language and theme wait at the end of the page, below the first screen.
 
-The parts of the year become parts of a cycle. Order: way back, arrows to the neighbors, number with goal, dates and length, the weeks, a link to the agenda. How many days of a month the goal gets is said in that month.
+The parts of the year become parts of a cycle. Order: way back, name of the cycle with arrows to its neighbors, goal, dates and length, the weeks, a link to the agenda. The arrows stand beside the name, as in the month, so they need no words. How many days of a month the goal gets is said in that month.
 
 **Weeks.** From 64rem the weeks stand side by side, like the bar of the year level grown large: up to six square parts, then a round one. A closing cycle keeps the width of its weeks and leaves the rest free. The dates of all weeks break at the same place. Below 64rem each week is a row. A week opens its month. Every week keeps its number: without it, a week had to be counted. From 64rem the weeks fill the rest of the window.
 

@@ -73,29 +73,36 @@ export function CycleLevel({
 
   const renderStep = (offset: -1 | 1) => {
     const target = cycleNumber + offset;
-    if (target < 1 || target > cycleCount) return null;
+    // Keeps the place of the other arrow
+    if (target < 1 || target > cycleCount) return <span key={offset} />;
     return (
-      <button key={offset} type="button" className="quiet-button" aria-label={`${t(offset === -1 ? "previous" : "next")} ${tCycle("name", { number: target })}`} onClick={() => onChangeCycle(target)}>
-        {offset === -1 && <ChevronIcon direction="left" />}
-        {offset === 1 && <ChevronIcon direction="right" />}
+      <button
+        key={offset}
+        type="button"
+        className="quiet-button"
+        aria-label={`${t(offset === -1 ? "previous" : "next")} ${tCycle("name", { number: target })}`}
+        onClick={() => onChangeCycle(target)}
+      >
+        <ChevronIcon direction={offset === -1 ? "left" : "right"} />
       </button>
     );
   };
 
   return (
     <div className="level cycle-level">
-      <LevelNav parentTitle={tPlan("title", { year })} onBack={onBack}>
-        <div role="group" aria-label={t("steps")} className="level-steps">
-          {renderStep(-1)}
-          {renderStep(1)}
-        </div>
-      </LevelNav>
+      <LevelNav parentTitle={tPlan("title", { year })} onBack={onBack} />
 
       <div className="cycle-head">
-        <h1 ref={headingRef} tabIndex={-1} aria-live="polite">
-          <span aria-hidden="true">{cycleNumber}</span>
-          <span className="sr-only">{tCycle("name", { number: cycleNumber })}</span>
-        </h1>
+        {/* As in the month: arrows beside a name need no words of their own */}
+        <div className="cycle-title">
+          <h1 ref={headingRef} tabIndex={-1} aria-live="polite">
+            {tCycle("name", { number: cycleNumber })}
+          </h1>
+          <div role="group" aria-label={t("steps")} className="level-steps">
+            {renderStep(-1)}
+            {renderStep(1)}
+          </div>
+        </div>
         <GoalField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isLast isOver={isCycleOver(cycle, today)} />
         <p className="cycle-facts">
           {t("facts", { range: formatDateRange(...getCycleRange(cycle), locale), length: getLength(countDays(weeks)) })}
