@@ -3,11 +3,13 @@
 import { useTranslations } from "next-intl";
 import { useCycleNaming } from "@/lib/context/CycleNamingContext";
 import type { Block } from "@/lib/calendar/types";
+import type { Days } from "@/lib/calendar/weeks";
 
 /** Names and positions as complete phrases, with the user's cycle names where they exist. */
 export function useCycleText() {
   const tCycle = useTranslations("cycle");
   const tWeek = useTranslations("week");
+  const tDays = useTranslations("days");
   const { getCycleName } = useCycleNaming();
 
   return {
@@ -31,5 +33,12 @@ export function useCycleText() {
         ? tWeek("inNamedCycle", { week: weekInCycle, name })
         : tWeek("inCycle", { week: weekInCycle, cycle: cycleNumber });
     },
+
+    /** "49 days" */
+    getLength: ({ work, rest }: Days): string => tDays("length", { days: work + rest }),
+
+    /** "7 days of work, 7 days of rest", or only one of them */
+    getSplit: ({ work, rest }: Days): string =>
+      tDays("split", { kind: rest === 0 ? "work" : work === 0 ? "rest" : "both", work, rest }),
   };
 }

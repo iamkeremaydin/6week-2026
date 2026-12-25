@@ -3,7 +3,7 @@ import { LazyMotion, domAnimation } from "motion/react";
 import { describe, expect, it, vi } from "vitest";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
-import { click, goals, inCalendar, openApp, plain, press, setUpApp, title, writeGoal } from "@/test/app";
+import { click, goals, inCalendar, monthWeeks, openApp, plain, press, setUpApp, title, writeGoal } from "@/test/app";
 
 // Thursday of week 3 in cycle 8, the cycle that the end of 2026 cuts short
 setUpApp(new Date(2026, 11, 24, 12));
@@ -48,8 +48,7 @@ describe("filters", () => {
     click("Rest");
     expect(await screen.findByRole("heading", { name: "December 2026" })).toBeInTheDocument();
     await screen.findByRole("table");
-    const rows = screen.getAllByRole("row").slice(1);
-    expect(rows.map((row) => row.hasAttribute("data-dimmed"))).toEqual([false, true, true, true, true]);
+    expect(monthWeeks().map((row) => row.hasAttribute("data-dimmed"))).toEqual([false, true, true, true, true]);
     click("Next month, January 2027");
     expect(await screen.findByText("No weeks in January 2027 match the filter.")).toBeInTheDocument();
     click("Open February");
@@ -85,6 +84,58 @@ describe("filters", () => {
     expect(inCalendar().getAllByRole("heading", { level: 2 }).map(plain)).toEqual(["Spring"]);
     fireEvent.change(screen.getByLabelText("Cycle"), { target: { value: "" } });
     expect(screen.getByRole("option", { name: "Cycle 2: Spring" })).toBeInTheDocument();
+  });
+});
+
+describe("the month", () => {
+  const shares = () => within(screen.getByRole("list", { name: /shared|paylaşımı/ })).getAllByRole("listitem").map(plain);
+  const bands = () => screen.getAllByRole("rowgroup").slice(1);
+
+  it("says how its days are shared between the goals, in both languages", async () => {
+    localStorage.setItem("cycle-names-2027", '{"1":"Kitap yazımı","2":"Yeni site"}');
+    await openApp("?year=2027&view=month&month=2");
+    await screen.findByRole("table");
+    expect(shares()).toEqual(["Kitap yazımı: 7 days of work, 7 days of rest", "Yeni site: 14 days of work"]);
+    click("Türkçe");
+    expect(shares()).toEqual(["Kitap yazımı: 7 gün iş, 7 gün dinlenme", "Yeni site: 14 gün iş"]);
+    // One goal can fill a month, and a goal without a name goes by its number
+    click(/^Sonraki ay/);
+    expect(shares()).toEqual(["Yeni site: 28 gün iş, 3 gün dinlenme"]);
+    click(/^Sonraki ay/);
+    expect(shares()).toEqual(["Yeni site: 4 gün dinlenme", "3. döngü: 26 gün iş"]);
+  });
+
+  it("keeps the whole month in the summary while a filter is on", async () => {
+    await openApp("?year=2027&view=month&month=2");
+    await screen.findByRole("table");
+    click("Rest");
+    expect(shares()).toEqual(["Cycle 1: 7 days of work, 7 days of rest", "Cycle 2: 14 days of work"]);
+  });
+
+  it("shows each goal as one band across its weeks", async () => {
+    localStorage.setItem("cycle-names-2027", '{"1":"Kitap yazımı"}');
+    await openApp("?year=2027&view=month&month=2");
+    await screen.findByRole("table");
+    expect(bands().map((band) => band.getAttribute("aria-label"))).toEqual(["Cycle 1: Kitap yazımı", "Cycle 2"]);
+    expect(bands().map((band) => plain(band.querySelector("p")))).toEqual([
+      "Cycle 1, January 1 – February 14",
+      "Cycle 2, February 15 – April 4",
+    ]);
+    const types = bands().map((band) => monthWeeks().filter((week) => band.contains(week)).map(({ dataset }) => dataset.type));
+    expect(types).toEqual([["work", "rest"], ["work", "work"]]);
+    // The first goal began in January, the second goes on in March
+    expect(bands().map(({ dataset }) => [Boolean(dataset.starts), Boolean(dataset.ends)])).toEqual([[false, true], [true, false]]);
+  });
+
+  it("lets a goal be written, and shows it everywhere at once", async () => {
+    await openApp("?year=2027&view=month&month=2");
+    await screen.findByRole("table");
+    writeGoal(1, "New site");
+    expect(localStorage.getItem("cycle-names-2027")).toBe('{"2":"New site"}');
+    expect(shares()[1]).toBe("New site: 14 days of work");
+    click("Back: Your 2027 plan");
+    await screen.findByRole("heading", { name: "Your 2027 plan" });
+    expect(goals()[1]).toHaveValue("New site");
   });
 });
 

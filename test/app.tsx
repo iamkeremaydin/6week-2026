@@ -46,8 +46,8 @@ export async function openApp(search?: string) {
   return app;
 }
 
-/** Text without the invisible characters that keep a date range on one line. */
-export const plain = (element: Element | null) => element?.textContent?.replace(/\u2060/g, "");
+/** Text without the invisible characters that keep a date range or a count on one line. */
+export const plain = (element: Element | null) => element?.textContent?.replace(/\u2060/g, "").replace(/\u00a0/g, " ");
 
 export const title = () => plain(screen.getByRole("heading", { level: 1 }));
 export const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
@@ -62,6 +62,9 @@ export function writeGoal(index: number, text: string) {
   fireEvent.change(goals()[index], { target: { value: text } });
   press("Enter");
 }
+
+/** The rows of the month that stand for a week, without the names of days and goals. */
+export const monthWeeks = () => screen.getAllByRole("row").filter((row) => within(row).queryAllByRole("cell").length === 7);
 
 /** Queries for the displayed view only; the explanation below it uses the same words. */
 export const inCalendar = () => within(document.querySelector<HTMLElement>("#calendar")!);

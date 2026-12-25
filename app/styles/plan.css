@@ -27,8 +27,6 @@
   .plan {
     --cut: 0.375rem;
     --corner: 1.5rem;
-    --bar-work: color-mix(in oklab, var(--line) 50%, var(--plate));
-    --bar-rest: color-mix(in oklab, var(--rest), var(--rest-line) 40%);
     padding: 1.25rem var(--gutter) 1.25rem;
   }
 

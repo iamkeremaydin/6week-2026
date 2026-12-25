@@ -55,7 +55,8 @@
   },
   "cycle": {
     "name": "{number}. döngü",
-    "option": "{number}. döngü: {name}"
+    "option": "{number}. döngü: {name}",
+    "span": "{number}. döngü, {range}"
   },
   "week": {
     "rest": "Dinlenme haftası",
@@ -75,6 +76,10 @@
     "status": "Durum",
     "close": "Kapat"
   },
+  "days": {
+    "length": "{days}\u00a0gün",
+    "split": "{kind, select, work {{work}\u00a0gün\u00a0iş} rest {{rest}\u00a0gün\u00a0dinlenme} other {{work}\u00a0gün\u00a0iş, {rest}\u00a0gün\u00a0dinlenme}}"
+  },
   "naming": {
     "label": "{number}. döngünün adı",
     "unreadable": "{year} yılının kayıtlı döngü adları okunamıyor. Bu yıl için yazacağın adlar, sayfayı kapattığında silinir.",
@@ -85,6 +90,7 @@
     "previous": "Önceki ay, {month}",
     "next": "Sonraki ay, {month}",
     "week": "Hafta",
+    "shares": "Ayın paylaşımı: {month}",
     "today": "bugün",
     "goToToday": "Bugün",
     "open": "{month} ayını aç"

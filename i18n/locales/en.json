@@ -55,7 +55,8 @@
   },
   "cycle": {
     "name": "Cycle {number}",
-    "option": "Cycle {number}: {name}"
+    "option": "Cycle {number}: {name}",
+    "span": "Cycle {number}, {range}"
   },
   "week": {
     "rest": "Rest week",
@@ -75,6 +76,10 @@
     "status": "Status",
     "close": "Close"
   },
+  "days": {
+    "length": "{days, plural, one {#\u00a0day} other {#\u00a0days}}",
+    "split": "{kind, select, work {{work, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0work} rest {{rest, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0rest} other {{work, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0work, {rest, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0rest}}"
+  },
   "naming": {
     "label": "Name for cycle {number}",
     "unreadable": "The saved cycle names for {year} can’t be read. Names you add for this year will be lost when you close the page.",
@@ -85,6 +90,7 @@
     "previous": "Previous month, {month}",
     "next": "Next month, {month}",
     "week": "Week",
+    "shares": "How {month} is shared",
     "today": "today",
     "goToToday": "Today",
     "open": "Open {month}"

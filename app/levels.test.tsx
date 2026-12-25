@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { click, goals, inCalendar, openApp, plain, press, setUpApp, title, writeGoal } from "@/test/app";
+import { click, goals, inCalendar, monthWeeks, openApp, plain, press, setUpApp, title, writeGoal } from "@/test/app";
 
 // Thursday of week 3 in cycle 4 of 2027
 setUpApp(new Date(2027, 5, 10, 12));
@@ -131,7 +131,7 @@ describe("the limits of the calendar", () => {
     // The button that led here is gone
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
 
-    const firstWeek = screen.getAllByRole("row")[1];
+    const firstWeek = monthWeeks()[0];
     const days = within(firstWeek).getAllByRole("cell");
     expect(days.map(plain)).toEqual(["29Dec", "30", "31", "1", "2", "3", "4"]);
     expect(days.map((day) => day.hasAttribute("data-in-week"))).toEqual([false, false, false, true, true, true, true]);
@@ -141,7 +141,7 @@ describe("the limits of the calendar", () => {
     await openApp("?view=month&month=12");
     await screen.findByRole("table");
     expect(screen.getByRole("button", { name: "Next month, January 2028" })).toBeDisabled();
-    const days = within(screen.getAllByRole("row").at(-1)!).getAllByRole("cell");
+    const days = within(monthWeeks().at(-1)!).getAllByRole("cell");
     expect(days.map(plain)).toEqual(["27", "28", "29", "30", "31", "1Jan", "2"]);
     expect(days.map((day) => day.hasAttribute("data-in-week"))).toEqual([true, true, true, true, true, false, false]);
   });
@@ -250,8 +250,7 @@ describe("the cycle level", () => {
     fireEvent.click(within(cycles()[6]).getByRole("button"));
     await screen.findByRole("table");
     expect(title()).toBe("July 2027");
-    const rows = screen.getAllByRole("row").slice(1);
-    expect(rows.map((row) => row.hasAttribute("data-dimmed"))).toEqual([false, false, true, true, true]);
+    expect(monthWeeks().map((row) => row.hasAttribute("data-dimmed"))).toEqual([false, false, true, true, true]);
     expect(screen.getByLabelText("Cycle")).toHaveValue("4");
   });
 });

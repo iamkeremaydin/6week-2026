@@ -101,12 +101,13 @@
   .plate,
   .week-plate,
   .agenda-week,
-  .day[data-in-week] {
+  .month-goal {
     border: 1px solid CanvasText;
   }
 
   .shape,
   .rhythm i,
+  .shares-bar i,
   .legend-shape {
     forced-color-adjust: none;
   }
