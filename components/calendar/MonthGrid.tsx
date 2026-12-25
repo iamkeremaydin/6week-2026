@@ -108,7 +108,7 @@ export function MonthGrid({
   return (
     <div>
       <Shares
-        isStacked
+        of="month"
         label={t("shares", { month: formatMonthYear(month, locale) })}
         shares={getSharesOfMonth(blocks, month).map(({ cycleNumber, ...days }) => ({
           ...days,

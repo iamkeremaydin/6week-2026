@@ -25,14 +25,19 @@
     padding-block-start: 1.75rem;
   }
 
-  .agenda-cycle h2 {
-    padding-block-end: 0.6rem;
-    font-family: var(--font-slab);
-    font-size: 1.25rem;
+  .agenda-goal {
+    padding-block-end: 0.75rem;
+    color: var(--ink-2);
+    font-size: 1rem;
+  }
+
+  .agenda-goal .goal {
+    color: var(--ink);
+  }
+
+  .agenda-goal strong {
+    color: var(--ink);
     font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
   }
 
   .agenda-cycle ul {
@@ -169,9 +174,17 @@
       grid-template-columns: var(--label-col) minmax(0, 1fr);
     }
 
-    .agenda-cycle h2 {
-      padding-block-start: 1rem;
-      padding-inline-end: 1rem;
+    /* Stays beside the weeks of its goal while they scroll by */
+    .agenda-goal {
+      position: sticky;
+      inset-block-start: 0;
+      align-self: start;
+      padding-block: 0.875rem;
+      padding-inline-end: 1.5rem;
+    }
+
+    .agenda-goal .goal:not([data-long]) {
+      font-size: 1.5rem;
     }
 
     .agenda-week > button {

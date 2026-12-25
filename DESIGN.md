@@ -73,8 +73,8 @@ Both are self-hosted through `next/font` with the `latin` and `latin-ext` subset
 | Step | Size | Use |
 | --- | --- | --- |
 | Title | 2.25–5.25rem, weight 600 | One per page, the `h1` |
-| Cycle number | 2rem on phones, 3–5rem from 40rem, weight 300 | Year and Cycle level |
-| Goal | 1.25–2rem, weight 600; one step smaller above 36 characters | Year level |
+| Goal | 1.375–2.25rem, weight 600; one step smaller above 36 characters | Every level; the largest text in its cycle |
+| Cycle number | 1.25–1.75rem, weight 400 on the year level; larger and light only beside the title of the cycle level | Year and Cycle level |
 | Lead | 1.0625–1.5rem | The line under the title |
 | Body | 1rem | |
 | Small | .875–.9375rem | Status, notes, controls |
@@ -87,13 +87,21 @@ Both are self-hosted through `next/font` with the `latin` and `latin-ext` subset
 - No shadows except under popovers. No gradients.
 - Touch targets are at least 44 × 44px on phones and 40px high with a mouse.
 
+## Time and goals
+
+The question behind every view is how much time goes to which goal. So a goal never stands alone: its dates and its length in calendar days are next to it, and a month says how it is shared.
+
+- Counts are calendar days, split into work and rest. They come from `lib/calendar/weeks.ts` and always add up: the goals to the whole month, the months to the whole cycle.
+- The bar of shares (`Shares.tsx`) uses the two colors and shapes of the bars on the year level. Its words start above their part. The words carry the numbers; the bar is hidden from screen readers.
+- The name of a goal is the same field in every view (`GoalField.tsx`). A cycle without a goal shows its number and "Write a goal" in the place of the name.
+
 ## Year level
 
 Order: title, one inviting line, the key of the bars, the year switch, the year, one line of status.
 
 **From 64rem** the year is 4 × 2 and fills the rest of the window, so that it fits without scrolling at 1440 × 900 and 1920 × 1080. **From 40rem** it is 2 × 4. **On phones** it is one column.
 
-**Plate.** Number, goal, date range and bar. Nothing else: no week cells, day numbers, legend or filters. The whole plate opens the cycle; the goal is a field on top of it.
+**Plate.** Number, goal, date range with its length in days, and bar. Nothing else: no week cells, day numbers, legend or filters. The whole plate opens the cycle; the goal is a field on top of it.
 
 **Goal.** A text field that is always open, so there is no edit mode and no dialog. Enter saves and moves to the next cycle; after the last one it leaves the field. Leaving the field saves, Escape cancels, and an empty field changes nothing. The goal is stored as the name of the cycle.
 
@@ -109,9 +117,11 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 ## Cycle level
 
-The parts of the year become parts of a cycle. Order: way back and neighbors, number with goal and dates, the weeks, links to month and agenda.
+The parts of the year become parts of a cycle. Order: way back and neighbors, number with goal, dates and length, the months it covers, the weeks, links to month and agenda.
 
-**Weeks.** From 64rem the weeks stand side by side, like the bar of the year level grown large: up to six square parts, then a round one. A closing cycle keeps the width of its weeks and leaves the rest free. Below 64rem each week is a row. A week opens its month.
+**Months.** One bar for the whole cycle, divided into its months, each with its name and days. It stands above the weeks and runs in the same direction.
+
+**Weeks.** From 64rem the weeks stand side by side, like the bar of the year level grown large: up to six square parts, then a round one. A closing cycle keeps the width of its weeks and leaves the rest free. The dates of all weeks break at the same place. Below 64rem each week is a row. A week opens its month.
 
 **Rest week.** Round on all corners, `--band`, last, and named in words.
 
@@ -129,7 +139,7 @@ For people who need a date. Reached from a cycle (then filtered to that cycle), 
 
 **Month.** First the answer, then the days. A summary above the grid says how the month is shared between the goals, in words and as one bar in exact proportion: "Kitap yazımı: 7 gün iş, 7 gün dinlenme". It counts the calendar days of this month only, always adds up to the whole month, and ignores the filter. Below it each goal is one band across its weeks, with its name, number and dates at the top. Work fills the band; the rest week is an apricot pill inside it, because it belongs to the goal. A band that goes on in another month has square corners on that side. The name in the band is the same field as on the year level. Days of the months around this one lie on a lighter band. Days of another year that complete a week have no band, and belong to no cycle. The arrows are labeled with the month they lead to and stop at January 2026 and December 2027.
 
-**Agenda.** One shape per cycle, cut into its weeks. A row opens the details: first and last day, position, days until or since, and a link to its month. Past weeks are hidden until asked for, unless everything on the list has passed. The 2026 list ends with an offer to plan 2027.
+**Agenda.** One shape per cycle, cut into its weeks, beside its goal with dates and length. From 48rem the goal stays in view while its weeks scroll by. Dates and length describe the whole goal, also when a filter hides some of its weeks. A row opens the details: first and last day, position, days until or since, and a link to its month. Past weeks are hidden until asked for, unless everything on the list has passed. The 2026 list ends with an offer to plan 2027.
 
 **Filters.** Work/rest and single cycle. In the month other weeks lose their band and keep their place, because position has meaning there. The agenda lists only matches. If nothing matches, the view says why and offers one way out. Changing the year clears the cycle filter, because the years are independent.
 

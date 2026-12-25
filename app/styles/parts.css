@@ -22,7 +22,7 @@
   }
 
   @media (max-width: 39.99rem) {
-    .shares[data-stacked] > ul {
+    .shares[data-of="month"] > ul {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.125rem;
     }
@@ -36,6 +36,14 @@
     font-family: var(--font-slab);
     font-weight: 600;
     letter-spacing: -0.015em;
+  }
+
+  .shares[data-of="cycle"] li {
+    display: grid;
+  }
+
+  .shares[data-of="cycle"] .shares-colon {
+    display: none;
   }
 
   .shares-bar,

@@ -4,6 +4,7 @@ import { lazy, Suspense, useRef, ViewTransition } from "react";
 import { addMonths } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
+import { useCycleText } from "@/hooks/useCycleText";
 import type { DaysView } from "@/lib/calendar/place";
 import type { Block, FilterOptions } from "@/lib/calendar/types";
 import { isSupportedYear } from "@/lib/calendar/years";
@@ -29,7 +30,8 @@ interface DaysLevelProps {
   cycleNumbers: number[];
   filterOptions: FilterOptions;
   onFilterChange: (options: FilterOptions) => void;
-  parentTitle: string;
+  /** The cycle the days were opened from, if any. */
+  parentCycle?: number;
   onBack: () => void;
   onViewChange: (view: DaysView) => void;
   onYearChange: (year: number) => void;
@@ -49,7 +51,7 @@ export function DaysLevel({
   cycleNumbers,
   filterOptions,
   onFilterChange,
-  parentTitle,
+  parentCycle,
   onBack,
   onViewChange,
   onYearChange,
@@ -58,6 +60,8 @@ export function DaysLevel({
 }: DaysLevelProps) {
   const t = useTranslations("month");
   const tAgenda = useTranslations("agenda");
+  const tPlan = useTranslations("plan");
+  const { getCycleTitle } = useCycleText();
   const locale = useLocale();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -95,7 +99,7 @@ export function DaysLevel({
 
   return (
     <div className="level days-level">
-      <LevelNav parentTitle={parentTitle} onBack={onBack}>
+      <LevelNav parentTitle={parentCycle ? getCycleTitle(parentCycle) : tPlan("title", { year })} onBack={onBack}>
         <ViewSwitch view={view} onViewChange={onViewChange} />
       </LevelNav>
 

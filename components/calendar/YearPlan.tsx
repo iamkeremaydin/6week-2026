@@ -6,7 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
 import type { IntroStep } from "@/hooks/useIntro";
 import type { Block } from "@/lib/calendar/types";
-import { getLastDay, getWeekState, groupByCycle, type Cycle } from "@/lib/calendar/weeks";
+import { useCycleText } from "@/hooks/useCycleText";
+import { countDays, getCycleRange, getWeekState, groupByCycle, type Cycle } from "@/lib/calendar/weeks";
 import { formatDateRange } from "@/lib/i18n/dateFormats";
 import { GoalField } from "./GoalField";
 import { NamesNotice } from "./NamesNotice";
@@ -86,6 +87,7 @@ export function YearPlan({
   const tCycle = useTranslations("cycle");
   const tHow = useTranslations("how");
   const locale = useLocale();
+  const { getLength } = useCycleText();
   const cycles = groupByCycle(blocks);
   const listRef = useRef<HTMLOListElement>(null);
   const daysRef = useRef<HTMLButtonElement>(null);
@@ -151,8 +153,9 @@ export function YearPlan({
                   <GoalField cycleNumber={cycleNumber} isLast={index === cycles.length - 1} />
                   <button type="button" className="plate-open" onClick={() => onOpenCycle(cycleNumber)}>
                     <span className="plate-dates">
-                      {formatDateRange(weeks[0].start, getLastDay(weeks[weeks.length - 1]), locale)}
-                    </span>
+                      {formatDateRange(...getCycleRange(cycle), locale)}
+                    </span>{" "}
+                    <span className="plate-length">{getLength(countDays(weeks))}</span>
                     <ChevronIcon direction="right" />
                     <span className="sr-only">
                       {isClosing && `. ${t("closing")}`}. {t("open", { number: cycleNumber })}

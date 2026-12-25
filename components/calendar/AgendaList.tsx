@@ -7,14 +7,16 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
 import { useCycleText } from "@/hooks/useCycleText";
 import type { Block } from "@/lib/calendar/types";
-import { getLastDay, getWeekState, groupByCycle } from "@/lib/calendar/weeks";
+import { countDays, getCycleRange, getLastDay, getWeekState, groupByCycle, type Cycle } from "@/lib/calendar/weeks";
 import { isSupportedYear } from "@/lib/calendar/years";
 import { formatDate, formatDateRange, formatFullDateWithWeekday } from "@/lib/i18n/dateFormats";
 import { EmptyState } from "./EmptyState";
+import { GoalField } from "./GoalField";
 
 interface AgendaListProps {
   year: number;
   today: Date;
+  blocks: Block[];
   /** The weeks that match the filter. */
   matches: Block[];
   onResetFilter: () => void;
@@ -105,10 +107,31 @@ function AgendaWeek({ block, today, isStruck, onOpenMonth }: AgendaWeekProps) {
   );
 }
 
-/** The weeks of the year as a list, grouped by cycle. Past weeks are hidden until asked for. */
+/** The goal of a cycle with its dates and length. They describe the whole cycle, also when some of its weeks are hidden. */
+function AgendaGoal({ cycle }: { cycle: Cycle }) {
+  const tCycle = useTranslations("cycle");
+  const locale = useLocale();
+  const { getLength, getSplit } = useCycleText();
+  const { cycleNumber, weeks } = cycle;
+  const days = countDays(weeks);
+
+  return (
+    <div className="agenda-goal">
+      <h2>{tCycle("name", { number: cycleNumber })}</h2>
+      <GoalField cycleNumber={cycleNumber} isLast />
+      <p>{formatDateRange(...getCycleRange(cycle), locale)}</p>
+      <p>
+        <strong>{getLength(days)}</strong>: {getSplit(days)}
+      </p>
+    </div>
+  );
+}
+
+/** The weeks of the year as a list, grouped by goal. Past weeks are hidden until asked for. */
 export function AgendaList({
   year,
   today,
+  blocks,
   matches,
   onResetFilter,
   onOpenMonth,
@@ -118,7 +141,8 @@ export function AgendaList({
   const tEmpty = useTranslations("empty");
   const tStatus = useTranslations("status");
   const locale = useLocale();
-  const { getCycleTitle } = useCycleText();
+  const { getCycleOption } = useCycleText();
+  const cycles = groupByCycle(blocks);
   // null until the user picks: hidden by default, but shown when everything on the list has passed,
   // because it would otherwise be empty
   const [showPastChoice, setShowPastChoice] = useState<boolean | null>(null);
@@ -157,8 +181,8 @@ export function AgendaList({
       )}
 
       {groupByCycle(visible).map(({ cycleNumber, weeks }) => (
-        <section key={cycleNumber} className="agenda-cycle">
-          <h2>{getCycleTitle(cycleNumber)}</h2>
+        <section key={`${year}-${cycleNumber}`} className="agenda-cycle" aria-label={getCycleOption(cycleNumber)}>
+          <AgendaGoal cycle={cycles.find((cycle) => cycle.cycleNumber === cycleNumber)!} />
           <ul>
             {weeks.map((block) => (
               <AgendaWeek

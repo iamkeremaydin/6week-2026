@@ -23,6 +23,7 @@
     "previous": "Previous:",
     "next": "Next:",
     "weeks": "Weeks of cycle {number}",
+    "months": "Months of cycle {number}",
     "month": "Open in month view",
     "agenda": "Open in agenda"
   },

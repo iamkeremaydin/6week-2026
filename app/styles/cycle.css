@@ -80,10 +80,18 @@
     font-size: 1.375rem;
   }
 
-  .cycle-head > p {
+  .cycle-facts {
+    display: flex;
+    flex-wrap: wrap;
     grid-column: 2;
+    column-gap: 1.5rem;
     color: var(--ink-2);
-    font-size: 1.0625rem;
+    font-size: 1rem;
+  }
+
+  .cycle-facts strong {
+    color: var(--ink);
+    font-weight: 600;
   }
 
   .week-plates {
@@ -158,6 +166,10 @@
     letter-spacing: -0.015em;
   }
 
+  .week-dates > span {
+    white-space: nowrap;
+  }
+
   .week-note {
     grid-row: 3;
     font-size: 0.875rem;
@@ -208,7 +220,7 @@
       font-size: clamp(1.625rem, 1.1rem + 1.1vw, 2.25rem);
     }
 
-    .cycle-head > p {
+    .cycle-facts {
       font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.5rem);
     }
 
@@ -240,16 +252,6 @@
   @media (min-width: 64rem) {
     .stage[data-view="cycle"] {
       --gutter: clamp(2.5rem, 4.5vw, 6rem);
-      display: flex;
-      flex-direction: column;
-      min-block-size: 100dvh;
-      padding-block-end: 0;
-    }
-
-    .stage[data-view="cycle"] :is(main, .cycle-level, .calendar) {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
     }
 
     .cycle-head {
@@ -257,10 +259,8 @@
     }
 
     .week-plates {
-      flex: 1;
       grid-template-columns: repeat(var(--full-weeks), minmax(0, 1fr));
-      min-block-size: 15rem;
-      max-block-size: 30rem;
+      min-block-size: 17.5rem;
     }
 
     .week-plate:nth-child(n):not([data-type="rest"]) {
@@ -290,6 +290,10 @@
       align-self: end;
       font-size: clamp(1.125rem, 0.1rem + 1.6vw, 2rem);
       line-height: 1.2;
+    }
+
+    .week-dates > span {
+      display: block;
     }
 
     .week-note {

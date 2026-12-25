@@ -81,7 +81,7 @@ describe("filters", () => {
     await openApp("?cycle=2");
     click("Open in agenda");
     await screen.findByLabelText("Show past weeks");
-    expect(inCalendar().getAllByRole("heading", { level: 2 }).map(plain)).toEqual(["Spring"]);
+    expect(goals().map(({ value }) => value)).toEqual(["Spring"]);
     fireEvent.change(screen.getByLabelText("Cycle"), { target: { value: "" } });
     expect(screen.getByRole("option", { name: "Cycle 2: Spring" })).toBeInTheDocument();
   });
@@ -151,6 +151,23 @@ describe("the agenda", () => {
     expect(details.getByText("This week, 3 days left")).toBeInTheDocument();
     fireEvent.click(details.getByRole("button", { name: "Open December" }));
     expect(await screen.findByRole("heading", { name: "December 2026" })).toHaveFocus();
+  });
+
+  it("groups the weeks under their goal, with its dates and length", async () => {
+    localStorage.setItem("cycle-names-2027", '{"1":"Kitap yazımı"}');
+    await openApp("?year=2027&view=agenda");
+    const goal = within(await screen.findByRole("region", { name: "Cycle 1: Kitap yazımı" }));
+    const facts = () => [...document.querySelectorAll(".agenda-goal")].map((element) => [...element.querySelectorAll("p")].map(plain));
+    expect(goal.getAllByRole("listitem")).toHaveLength(7);
+    expect(facts()[0]).toEqual(["January 1 – February 14", "45 days: 38 days of work, 7 days of rest"]);
+    expect(facts()[7]).toEqual(["December 6–31", "26 days: 26 days of work"]);
+    // They describe the whole goal, also when the filter hides some of its weeks
+    click("Rest");
+    expect(goal.getAllByRole("listitem")).toHaveLength(1);
+    expect(facts()[0]).toEqual(["January 1 – February 14", "45 days: 38 days of work, 7 days of rest"]);
+    writeGoal(1, "New site");
+    expect(localStorage.getItem("cycle-names-2027")).toBe('{"1":"Kitap yazımı","2":"New site"}');
+    expect(screen.getByRole("region", { name: "Cycle 2: New site" })).toBeInTheDocument();
   });
 
   it("can cross out past weeks or not", async () => {

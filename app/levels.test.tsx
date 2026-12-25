@@ -37,6 +37,14 @@ describe("the year level", () => {
     ]);
   });
 
+  it("shows the length of each cycle next to its dates", async () => {
+    await openApp();
+    const lengths = () => cycles().map((cycle) => plain(cycle.querySelector(".plate-length")));
+    expect(lengths()).toEqual(["45 days", ...Array(6).fill("49 days"), "26 days"]);
+    click("Türkçe");
+    expect(lengths()).toEqual(["45 gün", ...Array(6).fill("49 gün"), "26 gün"]);
+  });
+
   it("presents the short last cycle as the end of the year", async () => {
     await openApp();
     expect(within(cycles()[7]).getByText("Closes the year")).toBeInTheDocument();
@@ -228,6 +236,17 @@ describe("the cycle level", () => {
     expect(within(cycles()[2]).getByText("This week, 3 days left")).toBeInTheDocument();
   });
 
+  it("says how long it is and which months it covers, in both languages", async () => {
+    await openApp("?cycle=2");
+    const facts = () => plain(document.querySelector(".cycle-facts"));
+    const months = () => within(screen.getByRole("list", { name: /^Months of|ayları$/ })).getAllByRole("listitem").map(plain);
+    expect(facts()).toBe("February 15 – April 4, 2027 49 days: 42 days of work, 7 days of rest");
+    expect(months()).toEqual(["February: 14 days", "March: 31 days", "April: 4 days"]);
+    click("Türkçe");
+    expect(facts()).toBe("15 Şubat – 4 Nisan 2027 49 gün: 42 gün iş, 7 gün dinlenme");
+    expect(months()).toEqual(["Şubat: 14 gün", "Mart: 31 gün", "Nisan: 4 gün"]);
+  });
+
   it("shows the last cycle as the end of the year, without a rest week", async () => {
     await openApp("?cycle=8");
     expect(weeks()).toEqual(["December 6–12", "December 13–19", "December 20–26", "December 27–31"]);
@@ -293,6 +312,12 @@ describe("the way back", () => {
     await screen.findByRole("table");
     click("Back: Cycle 2");
     expect(await screen.findByRole("heading", { name: "Cycle 2", level: 1 })).toBeInTheDocument();
+    // With a goal, the way back goes by its name
+    writeGoal(0, "Spring");
+    click("Open in agenda");
+    await screen.findByLabelText("Show past weeks");
+    click("Back: Spring");
+    await screen.findByRole("heading", { name: "Cycle 2", level: 1 });
     click("Back: Your 2026 plan");
     expect(await screen.findByRole("heading", { name: "Your 2026 plan" })).toBeInTheDocument();
     expect(window.location.search).toBe("?year=2026");

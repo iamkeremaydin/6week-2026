@@ -10,17 +10,19 @@ export interface Share extends Days {
 /**
  * How a period is shared, in words and as one bar. The words start above their part of the bar;
  * a part that is too small for them pushes them aside, but the bar itself keeps its proportions.
- * Stacked words have a line each on phones.
+ * The shares of a month are sentences, with a line each on phones. Those of a cycle are short, so the days stand below.
  */
-export function Shares({ label, shares, isStacked }: { label: string; shares: Share[]; isStacked?: boolean }) {
+export function Shares({ label, shares, of }: { label: string; shares: Share[]; of: "month" | "cycle" }) {
   const columns = shares.map(({ work, rest }) => `minmax(min-content, ${work + rest}fr)`).join(" ");
 
   return (
-    <div className="shares" data-stacked={isStacked || undefined}>
+    <div className="shares" data-of={of}>
       <ul aria-label={label} style={{ "--columns": columns } as CSSProperties}>
         {shares.map(({ key, title, text }) => (
           <li key={key}>
-            <strong>{title}</strong>: {text}
+            <strong>{title}</strong>
+            <span className="shares-colon">: </span>
+            <span>{text}</span>
           </li>
         ))}
       </ul>

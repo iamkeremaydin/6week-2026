@@ -53,8 +53,6 @@ export function CalendarView({
   const intro = useIntro();
   const { theme } = useTheme();
   const t = useTranslations("app");
-  const tPlan = useTranslations("plan");
-  const tCycle = useTranslations("cycle");
 
   const year = place.year ?? defaultYear;
   const { blocks, filteredBlocks, totalCycles, filterOptions, setFilterOptions } = useCycleLogic({
@@ -208,7 +206,7 @@ export function CalendarView({
                 cycleNumbers={cycles.map(({ cycleNumber }) => cycleNumber)}
                 filterOptions={filterOptions}
                 onFilterChange={setFilterOptions}
-                parentTitle={cycle ? tCycle("name", { number: cycle.cycleNumber }) : tPlan("title", { year })}
+                parentCycle={cycle?.cycleNumber}
                 onBack={() => onGoUp(parent)}
                 onViewChange={(view) => onChange({ ...place, view })}
                 onYearChange={changeYear}

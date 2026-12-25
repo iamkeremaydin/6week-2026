@@ -4,12 +4,14 @@ import { useEffect, useRef, ViewTransition, type CSSProperties } from "react";
 import { differenceInCalendarDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
+import { useCycleText } from "@/hooks/useCycleText";
 import type { Block } from "@/lib/calendar/types";
-import { getLastDay, getWeekState, type Cycle } from "@/lib/calendar/weeks";
+import { countDays, getCycleRange, getLastDay, getMonthsOfCycle, getWeekState, type Cycle } from "@/lib/calendar/weeks";
 import { formatDate, formatDateRange } from "@/lib/i18n/dateFormats";
 import { GoalField } from "./GoalField";
 import { LevelNav } from "./LevelNav";
 import { NamesNotice } from "./NamesNotice";
+import { Shares } from "./Shares";
 
 interface CycleLevelProps {
   year: number;
@@ -22,6 +24,12 @@ interface CycleLevelProps {
   onChangeCycle: (cycleNumber: number) => void;
   onOpenMonth: (monthIndex: number) => void;
   onOpenAgenda: () => void;
+}
+
+/** "15–21 Şub" into days and month, "29 Mar – 4 Nis" after its dash. */
+function splitRange(range: string): string[] {
+  const [from, to] = range.split(" – ");
+  return to ? [`${from} –`, to] : range.split(" ");
 }
 
 /** The second level: one cycle as one shape, divided into its weeks. */
@@ -42,6 +50,7 @@ export function CycleLevel({
   const tWeek = useTranslations("week");
   const tMonth = useTranslations("month");
   const locale = useLocale();
+  const { getLength, getSplit } = useCycleText();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const { cycleNumber, weeks } = cycle;
@@ -89,9 +98,24 @@ export function CycleLevel({
           <span className="sr-only">{tCycle("name", { number: cycleNumber })}</span>
         </h1>
         <GoalField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isLast />
-        <p>{formatDateRange(weeks[0].start, getLastDay(weeks[weeks.length - 1]), locale, { withYear: true })}</p>
+        <p className="cycle-facts">
+          <span>{formatDateRange(...getCycleRange(cycle), locale, { withYear: true })}</span>{" "}
+          <span>
+            <strong>{getLength(countDays(weeks))}</strong>: {getSplit(countDays(weeks))}
+          </span>
+        </p>
       </div>
       <NamesNotice year={year} />
+      <Shares
+        of="cycle"
+        label={t("months", { number: cycleNumber })}
+        shares={getMonthsOfCycle(cycle).map(({ month, ...days }) => ({
+          ...days,
+          key: month.getMonth(),
+          title: formatDate(month, "LLLL", locale),
+          text: getLength(days),
+        }))}
+      />
 
       <section id="calendar" tabIndex={-1} className="calendar" aria-label={t("weeks", { number: cycleNumber })}>
         {/* Grows out of the part of the year that was opened */}
@@ -115,12 +139,10 @@ export function CycleLevel({
                     </span>{" "}
                     {note && <span className="week-note">{note}</span>}{" "}
                     <span className="week-dates" aria-hidden="true">
-                      {/* A range over two months may only break after its dash */}
-                      {formatDateRange(week.start, getLastDay(week), locale, { short: true }).replace(
-                        /^(.+) – (.+)$/,
-                        (_, from: string, to: string) =>
-                          `${from.replace(" ", "\u00a0")}\u00a0– ${to.replace(" ", "\u00a0")}`
-                      )}
+                      {/* Two parts, so that all weeks break at the same place where they stand side by side */}
+                      {splitRange(formatDateRange(week.start, getLastDay(week), locale, { short: true })).map((part) => (
+                        <span key={part}>{part} </span>
+                      ))}
                     </span>
                     <ChevronIcon direction="right" />
                     <span className="sr-only">

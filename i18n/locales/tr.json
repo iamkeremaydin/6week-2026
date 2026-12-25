@@ -23,6 +23,7 @@
     "previous": "Önceki:",
     "next": "Sonraki:",
     "weeks": "{number}. döngünün haftaları",
+    "months": "{number}. döngünün ayları",
     "month": "Ay görünümünde aç",
     "agenda": "Ajandada aç"
   },
