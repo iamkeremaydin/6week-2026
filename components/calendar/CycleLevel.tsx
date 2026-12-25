@@ -75,9 +75,7 @@ export function CycleLevel({
     return (
       <button key={offset} type="button" className="quiet-button" aria-label={`${t(offset === -1 ? "previous" : "next")} ${tCycle("name", { number: target })}`} onClick={() => onChangeCycle(target)}>
         {offset === -1 && <ChevronIcon direction="left" />}
-        {/* Phones have room for the number only */}
-        <span className="step-short">{target}</span>
-        <span className="step-long">{tCycle("name", { number: target })}</span>
+        {tCycle("name", { number: target })}
         {offset === 1 && <ChevronIcon direction="right" />}
       </button>
     );

@@ -117,7 +117,7 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 ## Cycle level
 
-The parts of the year become parts of a cycle. Order: way back and neighbors, number with goal, dates and length, the months it covers, the weeks, links to month and agenda.
+The parts of the year become parts of a cycle. Order: way back and neighbors (named "Cycle 4", also on phones, because a bare number does not say what it leads to), number with goal, dates and length, the months it covers, the weeks, links to month and agenda.
 
 **Months.** One bar for the whole cycle, divided into its months, each with its name and days. The months that hold the rest week say so in words: "Ekim: 17 gün, 7 günü dinlenme". It stands above the weeks and runs in the same direction.
 

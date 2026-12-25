@@ -301,6 +301,7 @@ describe("the cycle level", () => {
 
   it("leads to the neighbors, and stops at both ends of the year", async () => {
     await openApp("?cycle=7");
+    expect(screen.getAllByRole("button", { name: /^(Previous|Next)/ }).map(plain)).toEqual(["Cycle 6", "Cycle 8"]);
     click("Next: Cycle 8");
     expect(title()).toBe("8Cycle 8");
     expect(screen.queryByRole("button", { name: /^Next/ })).not.toBeInTheDocument();
