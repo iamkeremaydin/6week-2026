@@ -94,6 +94,7 @@
     "next": "Sonraki ay, {month}",
     "week": "Hafta",
     "shares": "Ayın paylaşımı: {month}",
+    "share": "{month}\u00a0ayında {split}",
     "today": "bugün",
     "goToToday": "Bugün",
     "open": "{month} ayını aç"

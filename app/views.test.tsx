@@ -109,21 +109,21 @@ describe("the month", () => {
     localStorage.setItem("cycle-names-2027", '{"1":"Kitap yazımı","2":"Yeni site"}');
     await openApp("?year=2027&view=month&month=2");
     await screen.findByRole("table");
-    expect(shares()).toEqual(["Kitap yazımı: 7 days of work, 7 days of rest", "Yeni site: 14 days of work"]);
+    expect(shares()).toEqual(["Kitap yazımı: 7 days of work, 7 days of rest in February", "Yeni site: 14 days of work in February"]);
     click("Türkçe");
-    expect(shares()).toEqual(["Kitap yazımı: 7 gün iş, 7 gün dinlenme", "Yeni site: 14 gün iş"]);
+    expect(shares()).toEqual(["Kitap yazımı: Şubat ayında 7 gün iş, 7 gün dinlenme", "Yeni site: Şubat ayında 14 gün iş"]);
     // One goal can fill a month, and a goal without a name goes by its number
     click(/^Sonraki ay/);
-    expect(shares()).toEqual(["Yeni site: 28 gün iş, 3 gün dinlenme"]);
+    expect(shares()).toEqual(["Yeni site: Mart ayında 28 gün iş, 3 gün dinlenme"]);
     click(/^Sonraki ay/);
-    expect(shares()).toEqual(["Yeni site: 4 gün dinlenme", "3. döngü: 26 gün iş"]);
+    expect(shares()).toEqual(["Yeni site: Nisan ayında 4 gün dinlenme", "3. döngü: Nisan ayında 26 gün iş"]);
   });
 
   it("keeps the whole month in the summary while a filter is on", async () => {
     await openApp("?year=2027&view=month&month=2");
     await screen.findByRole("table");
     click("Rest");
-    expect(shares()).toEqual(["Cycle 1: 7 days of work, 7 days of rest", "Cycle 2: 14 days of work"]);
+    expect(shares()).toEqual(["Cycle 1: 7 days of work, 7 days of rest in February", "Cycle 2: 14 days of work in February"]);
   });
 
   it("shows each goal as one band across its weeks", async () => {
@@ -146,7 +146,7 @@ describe("the month", () => {
     await screen.findByRole("table");
     writeGoal(1, "New site");
     expect(localStorage.getItem("cycle-names-2027")).toBe('{"2":"New site"}');
-    expect(shares()[1]).toBe("New site: 14 days of work");
+    expect(shares()[1]).toBe("New site: 14 days of work in February");
     click("Back: Your 2027 plan");
     await screen.findByRole("heading", { name: "Your 2027 plan" });
     expect(goals()[1]).toHaveValue("New site");

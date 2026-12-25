@@ -114,7 +114,8 @@ export function MonthGrid({
           ...days,
           key: cycleNumber,
           title: getCycleTitle(cycleNumber),
-          text: getSplit(days),
+          // Names the month, because the same goal has other days outside it
+          text: t("share", { split: getSplit(days), month: formatDate(month, "LLLL", locale) }),
         }))}
       />
 

@@ -94,6 +94,7 @@
     "next": "Next month, {month}",
     "week": "Week",
     "shares": "How {month} is shared",
+    "share": "{split} in\u00a0{month}",
     "today": "today",
     "goToToday": "Today",
     "open": "Open {month}"
