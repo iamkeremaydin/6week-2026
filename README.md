@@ -6,47 +6,82 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.3-38bdf8)](https://tailwindcss.com/)
 [![Motion](https://img.shields.io/badge/Motion-15-purple)](https://motion.dev/)
 
-Calendar component for 6-week work + 1-week rest cycles with Turkish/English i18n support.
+A year in 8 cycles: six weeks of work, one week of rest, and a goal for each cycle. In Turkish and English.
 
-**Repository:** https://github.com/iamkeremaydin/6week-2026  
-**Live Demo:** https://6week-2026.vercel.app/
+**Live:** https://6week-2026.vercel.app/
 
-## Getting Started
+![The year 2027 in eight cycles with their goals and dates](docs/year.png)
+
+| One cycle and its weeks | A month and its goals |
+| --- | --- |
+| ![Cycle 5 with its seven weeks](docs/cycle.png) | ![July 2027, shared by two goals](docs/month.png) |
+
+## What it does
+
+- **Year:** the 8 cycles with their goals and dates, where you are today, and the next rest week.
+- **Cycle:** the weeks of one cycle. A week opens its month.
+- **Month:** how many days of the month each goal gets.
+- **Agenda:** the coming weeks as a list, each with its details.
+- **Goals:** type one into a cycle in any view. Enter saves, Escape cancels. The pencil after a name changes it. An empty field changes nothing.
+- **Filters:** the days by work, rest or a single cycle.
+- 2026 and 2027, each planned on its own. Light and dark (default).
+- Made for phones and desktops, and for use with a keyboard.
+
+Goals, language and theme stay in your browser; there is no account and no server that stores them. The address holds only the place, so a link such as `?year=2027&cycle=3` can be saved or shared without the goals.
+
+## Run it
+
+Requires Node.js 26.
 
 ```bash
-# Clone the repository
 git clone https://github.com/iamkeremaydin/6week-2026.git
 cd 6week-2026
-
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+Then open http://localhost:3000.
 
-## Features
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build`, `npm start` | Production build, and serving it |
+| `npm test` | Unit tests and tests of the whole page (Vitest) |
+| `npm run test:ui`, `npm run test:coverage` | The same with an interface, or with a coverage report |
+| `npm run lint` | ESLint |
+| `npm run knip` | Finds unused files, exports and dependencies |
+| `npm run analyze` | Shows what is in the bundle |
 
-- The whole year on the first screen, divided into 8 cycles, each with a goal you can type in place
-- From far to near: open a cycle to see its weeks, and a week to see its days
-- Where you are today, and when the next rest week is
-- A short introduction on the first visit, which can be skipped and replayed
-- Days as months or as a list, with work/rest and single-cycle filters
-- Goals stay in your browser
-- 2026 and 2027, each planned on its own
-- Turkish and English, light and dark (default)
-- Designed for phones and desktops, usable with a keyboard and a screen reader
+## Structure
 
-## Documentation
+```
+app/                  The page, its layout and the tests of the whole page
+  styles/             Design tokens, and one file per area
+components/
+  calendar/           The levels: YearPlan, CycleLevel, DaysLevel (MonthGrid, AgendaList)
+  icons/
+hooks/                Weeks and filters, the place in the address, theme, introduction
+i18n/locales/         All texts, one file per language
+lib/
+  calendar/           The calculation (cycle-logic.ts), helpers for weeks, years on offer
+  context/, i18n/     Goals, language and date formats
+  storage.ts, preferences.ts   What is kept in the browser
+test/                 Helpers for tests that render the page
+instrumentation.ts    Tracing with OpenTelemetry on Vercel
+```
 
-- [Design](./DESIGN.md) - Colors, type, motion and component rules
-- [Quick Start](./QUICKSTART.md) - Installation and basic setup
-- [Usage Guide](./USAGE.md) - API reference and examples
-- [Contributing](./CONTRIBUTING.md) - How to contribute
+## Change it
+
+- **Colors:** roles in `app/styles/tokens.css`, one value per theme and for rest weeks. [DESIGN.md](./DESIGN.md) explains them.
+- **Texts:** `i18n/locales/en.json` and `tr.json`. A missing key is a type error.
+- **Years:** `lib/calendar/years.ts`. The calculation works for any year.
+- **Rhythm:** `workWeeks` and `restWeeks` in `app/page.tsx`. "How it works" names six weeks and one week in words, so change those texts as well.
+
+## More
+
+- [DESIGN.md](./DESIGN.md): the idea behind the interface, and its rules
+- [CONTRIBUTING.md](./CONTRIBUTING.md): how to work on the code
 
 ## License
 
 MIT
-

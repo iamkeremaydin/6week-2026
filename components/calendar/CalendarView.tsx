@@ -53,8 +53,6 @@ export function CalendarView({
   const intro = useIntro();
   const { theme } = useTheme();
   const t = useTranslations("app");
-  const tPlan = useTranslations("plan");
-  const tCycle = useTranslations("cycle");
 
   const year = place.year ?? defaultYear;
   const { blocks, filteredBlocks, totalCycles, filterOptions, setFilterOptions } = useCycleLogic({
@@ -156,13 +154,15 @@ export function CalendarView({
           {t("skipToCalendar")}
         </a>
         <div className="stage" data-view={level}>
-          <header className="topbar">
-            <p className="brand">
-              <CycleMark />
-              {t("name")}
-            </p>
-            <SystemControls />
-          </header>
+          {level === "year" && (
+            <header className="topbar">
+              <p className="brand">
+                <CycleMark />
+                {t("name")}
+              </p>
+              <SystemControls />
+            </header>
+          )}
           <main ref={mainRef}>
             {level === "year" && (
               <YearPlan
@@ -208,7 +208,7 @@ export function CalendarView({
                 cycleNumbers={cycles.map(({ cycleNumber }) => cycleNumber)}
                 filterOptions={filterOptions}
                 onFilterChange={setFilterOptions}
-                parentTitle={cycle ? tCycle("name", { number: cycle.cycleNumber }) : tPlan("title", { year })}
+                parentCycle={cycle?.cycleNumber}
                 onBack={() => onGoUp(parent)}
                 onViewChange={(view) => onChange({ ...place, view })}
                 onYearChange={changeYear}
@@ -220,7 +220,13 @@ export function CalendarView({
             )}
           </main>
         </div>
-        {isDays && <HowItWorks />}
+        {/* The levels below the year begin with their own content; language and theme wait at the end */}
+        {level !== "year" && (
+          <footer className="page-foot">
+            {isDays && <HowItWorks />}
+            <SystemControls />
+          </footer>
+        )}
       </CycleNamingProvider>
     </MotionConfig>
   );

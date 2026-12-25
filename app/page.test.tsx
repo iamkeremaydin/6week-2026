@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { click, goals, inCalendar, openApp, plain, setUpApp, title, writeGoal } from "@/test/app";
+import { agendaReady, click, goalNames, inCalendar, openApp, openFilters, plain, setUpApp, title, writeGoal } from "@/test/app";
 
 /** Exactly what the version before multi-year support stored. */
 const NAMES_2026 = '{"1":"Kickoff","8":"Yıl sonu"}';
@@ -16,19 +16,19 @@ describe("saved cycle names", () => {
     await openApp();
 
     expect(title()).toBe("Your 2027 plan");
-    expect(goals()[0]).toHaveValue("");
+    expect(goalNames()[0]).toBe("");
     expect(localStorage.getItem("cycle-names-2027")).toBeNull();
 
     writeGoal(0, "New start");
-    expect(goals()[0]).toHaveValue("New start");
+    expect(goalNames()[0]).toBe("New start");
     expect(localStorage.getItem("cycle-names-2027")).toBe('{"1":"New start"}');
 
     click("2026");
     expect(title()).toBe("Your 2026 plan");
-    expect(goals().map(({ value }) => value)).toEqual(["Kickoff", "", "", "", "", "", "", "Yıl sonu"]);
+    expect(goalNames()).toEqual(["Kickoff", "", "", "", "", "", "", "Yıl sonu"]);
     click("2027");
     expect(title()).toBe("Your 2027 plan");
-    expect(goals()[0]).toHaveValue("New start");
+    expect(goalNames()[0]).toBe("New start");
 
     expect(localStorage.getItem("cycle-names-2026")).toBe(NAMES_2026);
     // One edit, one write
@@ -61,7 +61,7 @@ describe("saved cycle names", () => {
     await openApp();
     click("2026");
     writeGoal(2, `Kept for ${stored}`);
-    expect(goals()[2]).toHaveValue(`Kept for ${stored}`);
+    expect(goalNames()[2]).toBe(`Kept for ${stored}`);
     expect(localStorage.getItem("cycle-names-2026")).toBe(stored);
   });
 
@@ -75,7 +75,7 @@ describe("saved cycle names", () => {
     click("2026");
     expect(title()).toBe("Your 2026 plan");
     writeGoal(0, "In memory");
-    expect(goals()[0]).toHaveValue("In memory");
+    expect(goalNames()[0]).toBe("In memory");
   });
 });
 
@@ -106,7 +106,7 @@ describe("displayed year", () => {
     await screen.findByRole("heading", { name: "Your 2026 plan" });
     click("2027");
     click(/Open the weeks of cycle 1$/);
-    expect(plain(document.querySelector("#calendar [aria-current]"))).toMatch(/^Week 1 This week, 2 days left/);
+    expect(plain(document.querySelector("#calendar [aria-current]"))).toMatch(/^Week 1: this week, 2 days left/);
   });
 
   it("keeps the month in the displayed year and returns to today", async () => {
@@ -123,14 +123,16 @@ describe("displayed year", () => {
 
   it("lists the weeks of a past year in the agenda", async () => {
     await openApp("?view=agenda");
-    const pastWeeks = await screen.findByLabelText("Show past weeks");
+    await agendaReady();
+    openFilters();
+    const pastWeeks = screen.getByLabelText("Show past weeks");
     expect(pastWeeks).not.toBeChecked();
     expect(screen.getByRole("heading", { name: "Cycle 1" })).toBeInTheDocument();
-    expect(inCalendar().getByText("This week")).toBeInTheDocument();
+    expect(inCalendar().getByText(/this week$/)).toBeInTheDocument();
     click("2026");
     expect(pastWeeks).toBeChecked();
     expect(plain(inCalendar().getAllByRole("listitem")[0])).toMatch(/^Week 1 January 1–4/);
-    expect(inCalendar().queryByText("This week")).not.toBeInTheDocument();
+    expect(inCalendar().queryByText(/this week$/i)).not.toBeInTheDocument();
     fireEvent.click(pastWeeks);
     expect(screen.getByText("All weeks that match the filter have passed.")).toBeInTheDocument();
   });

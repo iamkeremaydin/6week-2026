@@ -1,8 +1,15 @@
-/* Days as a month. Each week is one bar: square for work, round for rest. */
+/* Days as a month: one band per goal, a row for each week. Work fills the band, rest is a pill inside it. */
 @layer components {
   .month-table {
     display: grid;
     gap: var(--cut);
+  }
+
+  /* Phones give the seven days the whole width; the text in the bands still stands on the edge of the page */
+  @media (max-width: 47.99rem) {
+    .month-table {
+      margin-inline: calc(var(--gutter) * -1);
+    }
   }
 
   .month-row {
@@ -21,29 +28,94 @@
     display: none;
   }
 
-  .month-week {
-    grid-column: 1 / -1;
+  /* Only a goal that starts or ends in this month has round corners on that side */
+  .month-goal {
+    overflow: clip;
+    background: var(--plate);
+  }
+
+  .month-goal[data-starts] {
+    border-start-start-radius: var(--corner);
+    border-start-end-radius: var(--corner);
+  }
+
+  .month-goal[data-ends] {
+    border-end-start-radius: var(--corner);
+    border-end-end-radius: var(--corner);
+  }
+
+  .month-goal[data-state="past"] {
+    background: color-mix(in oklab, var(--plate) 50%, var(--paper));
+    color: var(--ink-2);
+  }
+
+  .month-goal-head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    column-gap: 0.6rem;
-    padding-block: 0.25rem;
-    font-size: 0.9375rem;
+    padding: 1rem 1rem 0.75rem;
   }
 
-  /* A week that has no label takes no space for one */
-  .month-week:empty {
-    padding: 0;
+  .month-goal-head .goal {
+    max-inline-size: 100%;
+    margin: 0 -0.5rem;
   }
 
-  .month-week strong {
-    font-family: var(--font-slab);
-    font-weight: 600;
-    overflow-wrap: anywhere;
+  /* The field is as wide as its text */
+  .month-goal-head textarea {
+    position: absolute;
+    inset: 0;
   }
 
-  .month-week > span {
+  .month-goal-head p {
+    flex: 1 0 100%;
     color: var(--ink-2);
+  }
+
+  /* The answer of the month: how many of its days the goal gets */
+  .month-goal-head strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .month-goal[data-state="past"] strong {
+    color: inherit;
+  }
+
+  /* On phones the days of the goal end their line, so that its dates stay whole */
+  .month-stop::after {
+    content: "\a";
+    white-space: pre;
+  }
+
+  .month-label {
+    grid-column: 1 / -1;
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  .month-week {
+    background: var(--plate);
+  }
+
+  .month-week[data-type="rest"] > .month-label {
+    padding: 1rem 1.25rem 0;
+  }
+
+  .month-week[data-type="rest"] {
+    overflow: clip;
+    border-radius: var(--corner);
+    background: var(--band);
+    color: var(--on-band);
+  }
+
+  .month-week[data-state="past"] {
+    background: color-mix(in oklab, var(--plate) 50%, var(--paper));
+    color: var(--ink-2);
+  }
+
+  .month-week[data-type="rest"][data-state="past"] {
+    background: color-mix(in oklab, var(--band) 50%, var(--paper));
   }
 
   .day {
@@ -51,7 +123,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-block-size: 3rem;
+    min-block-size: 3.25rem;
     line-height: 1.1;
   }
 
@@ -62,92 +134,55 @@
     letter-spacing: 0;
   }
 
+  /* On phones the dark shape alone marks today: the word does not fit without touching it */
   .day small {
-    font-size: 0.75rem;
+    display: none;
+    font-size: 0.875rem;
     font-weight: 500;
   }
 
-  .day[data-in-week] {
-    background: var(--plate);
-  }
-
-  .month-row[data-type="rest"] .day[data-in-week] {
-    background: var(--band);
-    color: var(--on-band);
-  }
-
-  .day[data-in-week][data-past] {
-    background: color-mix(in oklab, var(--plate) 50%, var(--paper));
-    color: var(--ink-2);
-  }
-
-  .month-row[data-type="rest"] .day[data-in-week][data-past] {
-    background: color-mix(in oklab, var(--band) 50%, var(--paper));
-  }
-
-  /* Days of the months around this one */
-  .day[data-outside] b {
-    font-weight: 300;
-  }
-
-  /* Days of another year belong to no cycle here, so they have no bar either */
+  /* Days of another year belong to no cycle here, so they have no band at all */
   .day:not([data-in-week]) {
-    color: var(--ink-2);
+    background: var(--paper);
   }
 
-  .month-row:nth-child(2) .day[data-first] {
-    border-start-start-radius: var(--corner);
-  }
-
-  .month-row:nth-child(2) .day[data-last] {
-    border-start-end-radius: var(--corner);
-  }
-
-  .month-row:last-child .day[data-first] {
-    border-end-start-radius: var(--corner);
-  }
-
-  .month-row:last-child .day[data-last] {
-    border-end-end-radius: var(--corner);
-  }
-
-  .month-row[data-type="rest"]:nth-child(n) .day[data-first] {
-    border-start-start-radius: 99px;
-    border-end-start-radius: 99px;
-  }
-
-  .month-row[data-type="rest"]:nth-child(n) .day[data-last] {
-    border-start-end-radius: 99px;
-    border-end-end-radius: 99px;
-  }
-
-  .month-row:nth-child(n) .day[aria-current] {
+  .day[aria-current] {
+    align-self: stretch;
     background: var(--ink);
     color: var(--paper);
   }
 
-  .month-row[data-type="rest"]:nth-child(n) .day[aria-current] {
+  .month-week[data-type="rest"] .day[aria-current] {
     border-radius: 99px;
   }
 
   /* Weeks outside the filter keep their place but lose their shape */
-  .month-row[data-dimmed]:nth-child(n) .day:not([aria-current]) {
+  .month-goal[data-filtered] {
+    background: none;
+  }
+
+  .month-goal[data-filtered="out"] {
+    color: var(--ink-2);
+  }
+
+  .month-goal .month-week[data-dimmed] {
     background: none;
     color: var(--ink-2);
   }
 
-  .month-row[data-dimmed] .day:not([aria-current]) b {
+  .month-week[data-dimmed] .day:not([aria-current]) {
+    background: none;
+  }
+
+  .month-week[data-dimmed] .day:not([aria-current]) b {
     font-size: 1rem;
     font-weight: 300;
   }
 
-  .month-row[data-dimmed] .month-week {
-    color: var(--ink-2);
-  }
-
   @media (min-width: 48rem) {
     .month-table {
-      --row: clamp(3.5rem, calc((100dvh - 24rem) / 6), 6.5rem);
+      --row: clamp(4rem, calc((100dvh - 30rem) / 6), 6rem);
+      --label-col: 11rem;
     }
 
     .month-row {
@@ -155,23 +190,48 @@
     }
 
     .month-days {
-      font-size: 0.9375rem;
+      font-size: 1rem;
     }
 
     .month-days > :first-child {
       display: block;
     }
 
-    .month-week {
-      grid-column: 1;
-      display: grid;
-      padding: 0 1rem 0 0;
-      font-size: 1rem;
+    .month-goal-head {
+      padding: 1.25rem 1.5rem 0.75rem;
     }
 
-    .month-week strong {
-      font-size: 1.125rem;
-      line-height: 1.25;
+    .month-goal-head .goal:not([data-long]) {
+      font-size: 1.75rem;
+    }
+
+    .month-goal-head .goal[data-long] {
+      font-size: 1.5rem;
+    }
+
+    .month-goal-head p {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 2rem;
+    }
+
+    .month-goal-head strong {
+      font-family: var(--font-slab);
+      font-size: 1.25rem;
+      letter-spacing: -0.015em;
+    }
+
+    .month-stop {
+      display: none;
+    }
+
+    .month-label {
+      grid-column: 1;
+    }
+
+    .month-week[data-type="rest"] > .month-label {
+      padding: 0 0 0 1.5rem;
     }
 
     .day {
@@ -183,7 +243,7 @@
     }
 
     .day small {
-      font-size: 0.875rem;
+      display: block;
     }
   }
 }

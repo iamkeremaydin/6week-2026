@@ -4,8 +4,9 @@ import { useEffect, useRef, ViewTransition, type CSSProperties } from "react";
 import { differenceInCalendarDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
+import { useCycleText } from "@/hooks/useCycleText";
 import type { Block } from "@/lib/calendar/types";
-import { getLastDay, getWeekState, type Cycle } from "@/lib/calendar/weeks";
+import { countDays, getCycleRange, getLastDay, getWeekState, isCycleOver, type Cycle } from "@/lib/calendar/weeks";
 import { formatDate, formatDateRange } from "@/lib/i18n/dateFormats";
 import { GoalField } from "./GoalField";
 import { LevelNav } from "./LevelNav";
@@ -22,6 +23,12 @@ interface CycleLevelProps {
   onChangeCycle: (cycleNumber: number) => void;
   onOpenMonth: (monthIndex: number) => void;
   onOpenAgenda: () => void;
+}
+
+/** "15–21 Şub" into days and month, "29 Mar – 4 Nis" after its dash. */
+function splitRange(range: string): string[] {
+  const [from, to] = range.split("– ");
+  return to ? [`${from}–`, to] : range.split("\u00a0");
 }
 
 /** The second level: one cycle as one shape, divided into its weeks. */
@@ -42,6 +49,7 @@ export function CycleLevel({
   const tWeek = useTranslations("week");
   const tMonth = useTranslations("month");
   const locale = useLocale();
+  const { getLength } = useCycleText();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const { cycleNumber, weeks } = cycle;
@@ -57,39 +65,48 @@ export function CycleLevel({
     shownCycle.current = cycleNumber;
   }, [cycleNumber]);
 
-  const getNote = (week: Block) =>
-    week === current ? tWeek("daysLeft", { days: differenceInCalendarDays(getLastDay(week), today) }) : null;
+  const getLabel = (week: Block) => {
+    const days = differenceInCalendarDays(getLastDay(week), today);
+    if (week.type === "rest") return week === current ? tWeek("restLeft", { days }) : tWeek("rest");
+    return tWeek(week === current ? "numberLeft" : "number", { week: week.weekInCycle, days });
+  };
 
   const renderStep = (offset: -1 | 1) => {
     const target = cycleNumber + offset;
-    if (target < 1 || target > cycleCount) return null;
+    // Keeps the place of the other arrow
+    if (target < 1 || target > cycleCount) return <span key={offset} />;
     return (
-      <button key={offset} type="button" className="quiet-button" aria-label={`${t(offset === -1 ? "previous" : "next")} ${tCycle("name", { number: target })}`} onClick={() => onChangeCycle(target)}>
-        {offset === -1 && <ChevronIcon direction="left" />}
-        {/* Phones have room for the number only */}
-        <span className="step-short">{target}</span>
-        <span className="step-long">{tCycle("name", { number: target })}</span>
-        {offset === 1 && <ChevronIcon direction="right" />}
+      <button
+        key={offset}
+        type="button"
+        className="quiet-button"
+        aria-label={`${t(offset === -1 ? "previous" : "next")} ${tCycle("name", { number: target })}`}
+        onClick={() => onChangeCycle(target)}
+      >
+        <ChevronIcon direction={offset === -1 ? "left" : "right"} />
       </button>
     );
   };
 
   return (
     <div className="level cycle-level">
-      <LevelNav parentTitle={tPlan("title", { year })} onBack={onBack}>
-        <div role="group" aria-label={t("steps")} className="level-steps">
-          {renderStep(-1)}
-          {renderStep(1)}
-        </div>
-      </LevelNav>
+      <LevelNav parentTitle={tPlan("title", { year })} onBack={onBack} />
 
       <div className="cycle-head">
-        <h1 ref={headingRef} tabIndex={-1} aria-live="polite">
-          <span aria-hidden="true">{cycleNumber}</span>
-          <span className="sr-only">{tCycle("name", { number: cycleNumber })}</span>
-        </h1>
-        <GoalField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isLast />
-        <p>{formatDateRange(weeks[0].start, getLastDay(weeks[weeks.length - 1]), locale, { withYear: true })}</p>
+        {/* As in the month: arrows beside a name need no words of their own */}
+        <div className="cycle-title">
+          <h1 ref={headingRef} tabIndex={-1} aria-live="polite">
+            {tCycle("name", { number: cycleNumber })}
+          </h1>
+          <div role="group" aria-label={t("steps")} className="level-steps">
+            {renderStep(-1)}
+            {renderStep(1)}
+          </div>
+        </div>
+        <GoalField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isLast isOver={isCycleOver(cycle, today)} />
+        <p className="cycle-facts">
+          {t("facts", { range: formatDateRange(...getCycleRange(cycle), locale), length: getLength(countDays(weeks)) })}
+        </p>
       </div>
       <NamesNotice year={year} />
 
@@ -99,7 +116,6 @@ export function CycleLevel({
           <ol className="week-plates" style={{ "--full-weeks": fullWeeks } as CSSProperties}>
             {weeks.map((week) => {
               const state = getWeekState(week, today);
-              const note = getNote(week);
               return (
                 <li
                   key={week.weekInCycle}
@@ -110,17 +126,12 @@ export function CycleLevel({
                   aria-current={state === "current" ? "date" : undefined}
                 >
                   <button type="button" onClick={() => onOpenMonth(week.start.getMonth())}>
-                    <span className="week-label">
-                      {week.type === "rest" ? tWeek("rest") : tWeek("number", { week: week.weekInCycle })}
-                    </span>{" "}
-                    {note && <span className="week-note">{note}</span>}{" "}
+                    <span className="week-label">{getLabel(week)}</span>{" "}
                     <span className="week-dates" aria-hidden="true">
-                      {/* A range over two months may only break after its dash */}
-                      {formatDateRange(week.start, getLastDay(week), locale, { short: true }).replace(
-                        /^(.+) – (.+)$/,
-                        (_, from: string, to: string) =>
-                          `${from.replace(" ", "\u00a0")}\u00a0– ${to.replace(" ", "\u00a0")}`
-                      )}
+                      {/* Two parts, so that all weeks break at the same place where they stand side by side */}
+                      {splitRange(formatDateRange(week.start, getLastDay(week), locale, { short: true })).map((part) => (
+                        <span key={part}>{part} </span>
+                      ))}
                     </span>
                     <ChevronIcon direction="right" />
                     <span className="sr-only">
@@ -136,9 +147,6 @@ export function CycleLevel({
       </section>
 
       <footer className="plan-foot">
-        <button type="button" className="text-button" onClick={() => onOpenMonth((current ? today : weeks[0].start).getMonth())}>
-          {t("month")}
-        </button>
         <button type="button" className="text-button" onClick={onOpenAgenda}>
           {t("agenda")}
         </button>

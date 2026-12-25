@@ -1,12 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef, ViewTransition, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, ViewTransition, type CSSProperties } from "react";
 import { differenceInCalendarDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
 import type { IntroStep } from "@/hooks/useIntro";
 import type { Block } from "@/lib/calendar/types";
-import { getLastDay, getWeekState, groupByCycle, type Cycle } from "@/lib/calendar/weeks";
+import { countDays, getCycleRange, getWeekState, groupByCycle, isCycleOver, type Cycle } from "@/lib/calendar/weeks";
+import { useCycleNaming } from "@/lib/context/CycleNamingContext";
 import { formatDateRange } from "@/lib/i18n/dateFormats";
 import { GoalField } from "./GoalField";
 import { NamesNotice } from "./NamesNotice";
@@ -86,6 +87,7 @@ export function YearPlan({
   const tCycle = useTranslations("cycle");
   const tHow = useTranslations("how");
   const locale = useLocale();
+  const { getCycleName } = useCycleNaming();
   const cycles = groupByCycle(blocks);
   const listRef = useRef<HTMLOListElement>(null);
   const daysRef = useRef<HTMLButtonElement>(null);
@@ -105,12 +107,20 @@ export function YearPlan({
   // Finished cycles step back only while the year is running. In a year that is over, nothing is left to stand out.
   const isRunning = blocks.some((block) => getWeekState(block, today) === "current");
 
+  // Someone who comes back to a running plan first needs today and what comes next, not the invitation to begin.
+  // Decided on arrival, so that nothing moves while the first goal is being written.
+  const hasGoals = cycles.some(({ cycleNumber }) => getCycleName(cycleNumber));
+  const [arrival, setArrival] = useState({ year, hasGoals });
+  if (arrival.year !== year) setArrival({ year, hasGoals });
+  const leadsWithStatus = isRunning && arrival.hasGoals;
+  const status = <YearStatus year={year} today={today} blocks={blocks} onPlanYear={onPlanYear} onOpenCycle={onOpenCycle} />;
+
   return (
     <div className="plan" style={{ "--work": workWeeks, "--rest-weeks": restWeeks } as CSSProperties}>
       <div className="plan-head">
         <h1 tabIndex={-1}>{t("title", { year })}</h1>
         <div className="plan-lead">
-          <p>{t("invitation", { count: cycles.length })}</p>
+          {leadsWithStatus ? status : <p>{t("invitation", { count: cycles.length })}</p>}
           {/* Says once what the two colors of the bars mean */}
           <p className="plan-key">
             {t.rich("rhythm", {
@@ -138,7 +148,8 @@ export function YearPlan({
           {cycles.map((cycle, index) => {
             const { cycleNumber, weeks } = cycle;
             const isCurrent = weeks.some((week) => getWeekState(week, today) === "current");
-            const isDone = isRunning && weeks.every((week) => getWeekState(week, today) === "past");
+            const isOver = isCycleOver(cycle, today);
+            const isDone = isRunning && isOver;
             const isClosing = !weeks.some(({ type }) => type === "rest");
             return (
               <ViewTransition key={`${year}-${cycleNumber}`} name={`cycle-${cycleNumber}`} share="cycle-zoom" default="none">
@@ -148,10 +159,10 @@ export function YearPlan({
                     <span className="sr-only">{tCycle("name", { number: cycleNumber })}{isDone && `. ${t("done")}`}</span>
                     {isCurrent && <small>{t("now")}</small>}
                   </h2>
-                  <GoalField cycleNumber={cycleNumber} isLast={index === cycles.length - 1} />
+                  <GoalField cycleNumber={cycleNumber} isLast={index === cycles.length - 1} isOver={isOver} />
                   <button type="button" className="plate-open" onClick={() => onOpenCycle(cycleNumber)}>
                     <span className="plate-dates">
-                      {formatDateRange(weeks[0].start, getLastDay(weeks[weeks.length - 1]), locale)}
+                      {formatDateRange(...getCycleRange(cycle), locale)}
                     </span>
                     <ChevronIcon direction="right" />
                     <span className="sr-only">
@@ -167,7 +178,7 @@ export function YearPlan({
       </section>
 
       <footer className="plan-foot">
-        <YearStatus year={year} today={today} blocks={blocks} onPlanYear={onPlanYear} />
+        {!leadsWithStatus && status}
         <div className="plan-links">
           <button ref={daysRef} type="button" className="text-button" onClick={onOpenDays}>
             {t("days")}

@@ -76,12 +76,4 @@
 @theme inline {
   --font-sans: var(--font-hanken), system-ui, sans-serif;
   --font-slab: var(--font-hepta), Rockwell, Georgia, serif;
-  --color-paper: var(--paper);
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-line: var(--line);
-  --color-field: var(--field);
-  --color-rest: var(--rest);
-  --color-band: var(--band);
-  --color-on-band: var(--on-band);
 }

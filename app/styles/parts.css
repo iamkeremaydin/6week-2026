@@ -1,4 +1,10 @@
 @layer components {
+  /* The bars of work and rest, on every level */
+  .stage {
+    --bar-work: color-mix(in oklab, var(--line) 50%, var(--plate));
+    --bar-rest: color-mix(in oklab, var(--rest), var(--rest-line) 40%);
+  }
+
   /* A panel next to its button. Without anchor positioning it stands in the middle of the window. */
   .popover {
     position: fixed;
@@ -50,15 +56,33 @@
 
   /* How it works */
   .how {
-    display: grid;
-    gap: 1.75rem;
-    padding: 2rem var(--gutter) 3rem;
-    border-block-start: 1.5px solid var(--line);
+    padding: 0.75rem var(--gutter);
+  }
+
+  .how[open] {
+    padding-block-end: 3rem;
+  }
+
+  .how > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    inline-size: fit-content;
+    min-block-size: var(--tap);
+    cursor: pointer;
+  }
+
+  .how > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .how[open] > summary > svg {
+    rotate: 180deg;
   }
 
   .how h2 {
     font-family: var(--font-slab);
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.03em;
@@ -67,6 +91,7 @@
   .how ol {
     display: grid;
     gap: 1.5rem;
+    padding-block: 1rem 1.75rem;
   }
 
   .how h3 {
@@ -140,7 +165,7 @@
   @media (min-width: 48rem) {
     .popover {
       position-anchor: --popover-anchor;
-      position-area: block-end;
+      position-area: block-end span-inline-start;
       position-try-fallbacks: flip-block;
       inset: auto;
       margin: 0.5rem;

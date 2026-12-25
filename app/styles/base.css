@@ -101,7 +101,7 @@
   .plate,
   .week-plate,
   .agenda-week,
-  .day[data-in-week] {
+  .month-goal {
     border: 1px solid CanvasText;
   }
 

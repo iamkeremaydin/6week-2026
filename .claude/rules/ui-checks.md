@@ -7,6 +7,7 @@ paths:
 # Changing the interface
 
 - `DESIGN.md` records the design decisions. Read the parts that cover what you change. If the code and that file disagree, one of them is a bug.
+- During iterations, check the affected screens in WebKit as well as Chromium. A crash of the agenda in WebKit once went unseen until the final matrix, because the checks before it ran in Chromium only.
 - The full browser matrix, for the end of a UI change:
   - Sizes: 360×640, 768×1024, 1440×900, 1920×1080
   - Levels: year, cycle, days (month and agenda)

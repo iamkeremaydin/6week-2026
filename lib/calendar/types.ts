@@ -30,26 +30,13 @@ export type CycleConfig = {
 };
 
 /** Day that weeks start on: 0 = Sunday, 1 = Monday. */
-export type WeekStartDay = 0 | 1;
+type WeekStartDay = 0 | 1;
 
 /** Criteria for filtering visible blocks. */
 export type FilterOptions = {
   blockType?: BlockType | "all";
   cycleNumber?: number;
-  showPastWeeks?: boolean;
-  strikethroughPastWeeks?: boolean;
-};
-
-/** Month positioning data for timeline rendering. */
-export type MonthRange = {
-  month: string;
-  startIndex: number;
-  width: number;
 };
 
 /** User-defined labels for cycles, keyed by cycle number. */
 export type CycleLabels = Record<number, string>;
-
-
-/** Callback signature for cycle label changes. */
-export type CycleLabelChangeHandler = (cycleNumber: number, label: string) => void;

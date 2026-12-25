@@ -1,11 +1,13 @@
 "use client";
 
-import { lazy, Suspense, useRef, ViewTransition } from "react";
+import { lazy, Suspense, useRef, useState, ViewTransition } from "react";
 import { addMonths } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
+import { useCycleText } from "@/hooks/useCycleText";
 import type { DaysView } from "@/lib/calendar/place";
 import type { Block, FilterOptions } from "@/lib/calendar/types";
+import { getWeekState } from "@/lib/calendar/weeks";
 import { isSupportedYear } from "@/lib/calendar/years";
 import { formatDate, formatMonthYear } from "@/lib/i18n/dateFormats";
 import { Filters } from "./Filters";
@@ -29,7 +31,8 @@ interface DaysLevelProps {
   cycleNumbers: number[];
   filterOptions: FilterOptions;
   onFilterChange: (options: FilterOptions) => void;
-  parentTitle: string;
+  /** The cycle the days were opened from, if any. */
+  parentCycle?: number;
   onBack: () => void;
   onViewChange: (view: DaysView) => void;
   onYearChange: (year: number) => void;
@@ -49,7 +52,7 @@ export function DaysLevel({
   cycleNumbers,
   filterOptions,
   onFilterChange,
-  parentTitle,
+  parentCycle,
   onBack,
   onViewChange,
   onYearChange,
@@ -58,8 +61,16 @@ export function DaysLevel({
 }: DaysLevelProps) {
   const t = useTranslations("month");
   const tAgenda = useTranslations("agenda");
+  const tPlan = useTranslations("plan");
+  const { getCycleTitle } = useCycleText();
   const locale = useLocale();
   const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // null until the user picks: hidden by default, but shown when everything on the list has passed,
+  // because it would otherwise be empty
+  const [showPastChoice, setShowPastChoice] = useState<boolean | null>(null);
+  const [isStruck, setIsStruck] = useState(true);
+  const showPast = showPastChoice ?? matches.every((block) => getWeekState(block, today) === "past");
 
   const month = new Date(year, monthIndex, 1);
   const isToday = today.getFullYear() === year && (view === "agenda" || today.getMonth() === monthIndex);
@@ -87,7 +98,6 @@ export function DaysLevel({
         }}
       >
         {offset === -1 && <ChevronIcon direction="left" />}
-        <span className="step-long">{formatDate(target, "LLLL", locale)}</span>
         {offset === 1 && <ChevronIcon direction="right" />}
       </button>
     );
@@ -95,7 +105,7 @@ export function DaysLevel({
 
   return (
     <div className="level days-level">
-      <LevelNav parentTitle={parentTitle} onBack={onBack}>
+      <LevelNav parentTitle={parentCycle ? getCycleTitle(parentCycle) : tPlan("title", { year })} onBack={onBack}>
         <ViewSwitch view={view} onViewChange={onViewChange} />
       </LevelNav>
 
@@ -109,16 +119,30 @@ export function DaysLevel({
             {renderMonthButton(1)}
           </div>
         )}
-      </div>
-
-      <div className="days-tools">
-        <YearSwitch year={year} onYearChange={onYearChange} />
-        {!isToday && isSupportedYear(today.getFullYear()) && (
-          <button type="button" className="quiet-button" onClick={goToToday}>
-            {t("goToToday")}
-          </button>
-        )}
-        <Filters cycleNumbers={cycleNumbers} filterOptions={filterOptions} onFilterChange={onFilterChange} />
+        <div className="days-tools">
+          <YearSwitch year={year} onYearChange={onYearChange} />
+          {!isToday && isSupportedYear(today.getFullYear()) && (
+            <button type="button" className="quiet-button" onClick={goToToday}>
+              {t("goToToday")}
+            </button>
+          )}
+          <Filters cycleNumbers={cycleNumbers} filterOptions={filterOptions} onFilterChange={onFilterChange}>
+            {view === "agenda" && (
+              <div>
+                <label className="check">
+                  <input type="checkbox" checked={showPast} onChange={(event) => setShowPastChoice(event.target.checked)} />
+                  {tAgenda("showPastWeeks")}
+                </label>
+                {showPast && (
+                  <label className="check">
+                    <input type="checkbox" checked={isStruck} onChange={(event) => setIsStruck(event.target.checked)} />
+                    {tAgenda("strikePastWeeks")}
+                  </label>
+                )}
+              </div>
+            )}
+          </Filters>
+        </div>
       </div>
       <NamesNotice year={year} />
 
@@ -131,6 +155,9 @@ export function DaysLevel({
               <AgendaList
                 {...gridProps}
                 matches={matches}
+                showPast={showPast}
+                isStruck={isStruck}
+                onShowPast={() => setShowPastChoice(true)}
                 onOpenMonth={(target) => {
                   onMonthChange(target, year);
                   window.scrollTo({ top: 0, behavior: "instant" });

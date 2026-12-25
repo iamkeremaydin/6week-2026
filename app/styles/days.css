@@ -2,9 +2,10 @@
 @layer components {
   .days-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1rem;
-    padding-block: 0.75rem 0.5rem;
+    gap: 1.25rem 1rem;
+    padding-block: 1.25rem 2rem;
   }
 
   .days-head h1 {
@@ -32,12 +33,12 @@
     visibility: hidden;
   }
 
+  /* The way to today stands between the years and the filter, so that nothing moves when it comes and goes */
   .days-tools {
     display: flex;
-    flex-wrap: wrap;
+    flex: 1 0 100%;
     align-items: center;
     gap: 0.5rem 0.75rem;
-    padding-block-end: 1rem;
   }
 
   .days-tools > .filters {
@@ -45,8 +46,23 @@
   }
 
   @media (min-width: 40rem) {
+    .days-head {
+      column-gap: 1.5rem;
+      padding-block: 1.5rem 2.25rem;
+    }
+
     .days-head h1 {
+      flex: none;
       font-size: clamp(2.25rem, 1.5rem + 2vw, 3.75rem);
+    }
+
+    .days-tools {
+      flex: 1 0 auto;
+      justify-content: flex-end;
+    }
+
+    .days-tools > .filters {
+      margin-inline-start: 0;
     }
   }
 
@@ -55,16 +71,8 @@
       --gutter: clamp(2.5rem, 4.5vw, 6rem);
     }
 
-    .how {
+    .page-foot {
       --gutter: clamp(2.5rem, 4.5vw, 6rem);
-    }
-
-    .days-head {
-      padding-block: 1.25rem 0.75rem;
-    }
-
-    .days-tools {
-      padding-block-end: 1.25rem;
     }
   }
 }

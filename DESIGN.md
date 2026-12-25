@@ -1,6 +1,6 @@
 # Design: the year from far to near
 
-The decisions behind the interface. Read this before changing anything visual. If the code and this file disagree, one of them is a bug.
+The decisions behind the interface. How to run and build the app is in [README.md](./README.md). Read this before changing anything visual. If the code and this file disagree, one of them is a bug.
 
 ## The idea
 
@@ -72,52 +72,65 @@ Both are self-hosted through `next/font` with the `latin` and `latin-ext` subset
 
 | Step | Size | Use |
 | --- | --- | --- |
-| Title | 2.25–5.25rem, weight 600 | One per page, the `h1` |
-| Cycle number | 2rem on phones, 3–5rem from 40rem, weight 300 | Year and Cycle level |
-| Goal | 1.25–2rem, weight 600; one step smaller above 36 characters | Year level |
-| Lead | 1.0625–1.5rem | The line under the title |
-| Body | 1rem | |
-| Small | .875–.9375rem | Status, notes, controls |
+| Title | 2.25–5.25rem, weight 600; 1.25–3.75rem above month and agenda | Year and Days level, the `h1` |
+| Goal | 1.1875–2.25rem, weight 600, up to 3.5rem on the cycle level; one step smaller above 36 characters | Every level; the largest text in its cycle |
+| Cycle number | 1.25–1.75rem, weight 400 on the year level; light, with the word ("Cycle 5"), as the `h1` above the goal of the cycle level | Year and Cycle level |
+| Lead | 1–1.5rem | The lines under the title |
+| Body | 1rem | Also controls and labels of weeks |
+| Small | .875–.9375rem | Notes and marks such as "You are here" |
 
 ## Space and shape
 
 - 4px base. Page gutter 1rem on phones, 1.5rem from 48rem, then `clamp(2.5rem, 4.5vw, 6rem)` from 64rem. Everything on a page shares its left and right edge.
+- Separate groups stand at least 24px apart, 16px on phones. Text stays at least 12px from the edge of the shape it stands in. A page rather scrolls than squeezes.
+- Dates, goals, sentences and buttons are at least 16px, labels and notes at least 14px. Running text stays under 70 characters per line.
+- Everything is said once per screen. What is needed only sometimes stands one level deeper: in the details of a week, behind "Filter", or at the end of the page.
 - Cuts are 6px on phones and 8px from 40rem. The outer corners are 1.5rem and 2rem.
 - Controls are pills. Notices have a radius of 8px.
 - No shadows except under popovers. No gradients.
 - Touch targets are at least 44 × 44px on phones and 40px high with a mouse.
 
+## Time and goals
+
+The question behind every view is how much time goes to which goal. So a goal never stands alone: its dates are next to it, the cycle says its length in calendar days, and a month says how it is shared.
+
+- Counts are calendar days, split into work and rest. They come from `lib/calendar/weeks.ts`; the goals of a month always add up to the whole month.
+- The name of a goal is edited the same way in every view (`GoalField.tsx`). A cycle without a goal shows its number and "Write a goal" in the place of the name. Once it is over it says "No goal", so that only cycles that can still be planned ask for one; the field stays open.
+- An empty goal is an open field on a thin line, a line to write on (`--ink-2` at 75%, at least 3:1). A named goal is one button: the name with a small pencil after its last word, visible without hovering. A line under names was tried first, but it can also be read as a divider. The button is called "Edit the goal of cycle 3: …" and is only as wide as the name, at least 44px high, so that the free part of a plate opens the cycle.
+
 ## Year level
 
-Order: title, one inviting line, the key of the bars, the year switch, the year, one line of status.
+Order: title, one inviting line, the key of the bars, the year switch, the year, the status, and two quiet links to the days and the introduction. In a running year that already has a goal, the status takes the place of the invitation: someone who comes back first needs to know where they are and what comes next. This is decided on arrival, so nothing moves while the first goal is being written.
 
 **From 64rem** the year is 4 × 2 and fills the rest of the window, so that it fits without scrolling at 1440 × 900 and 1920 × 1080. **From 40rem** it is 2 × 4. **On phones** it is one column.
 
-**Plate.** Number, goal, date range and bar. Nothing else: no week cells, day numbers, legend or filters. The whole plate opens the cycle; the goal is a field on top of it.
+**Plate.** Number, goal, date range and bar. Nothing else: no length, because seven of eight cycles have the same and the bar shows the one that differs, and no week cells, day numbers, legend or filters. The whole plate opens the cycle; the goal is a field on top of it.
 
-**Goal.** A text field that is always open, so there is no edit mode and no dialog. Enter saves and moves to the next cycle; after the last one it leaves the field. Leaving the field saves, Escape cancels, and an empty field changes nothing. The goal is stored as the name of the cycle.
+**Goal.** An empty goal is a text field that is always open; a named one opens in its place with the name selected, so there is no dialog. Enter saves. After a first name it moves on to the next cycle without one, after a changed name it returns to the button. Leaving the field saves, Escape cancels, and an empty field changes nothing. The goal is stored as the name of the cycle.
 
 **Bar.** A long square part for work and a short round part for rest, in the proportion of their weeks. It is a hint and hidden from screen readers. The key under the title says once what the two colors mean.
 
 **The closing cycle.** The calendar calculation cuts the last cycle off at 31 December, before its rest week. Its bar is as short as its days, and the free place says "Closes the year". It is never shown as an error or as missing something.
 
-**Today.** The current cycle has an ink outline, the words "You are here", and a bar filled up to today. While the year is running, finished cycles have a lighter plate and `--ink-2` text. In a year that is over or has not begun, all cycles look the same.
+**Today.** The current cycle has an ink outline, the words "You are here", and a bar filled up to today. While the year is running, finished cycles have a lighter plate and `--ink-2` text; their bar is full in a quiet ink, and on phones it is left out, so that the current cycle comes sooner. In a year that is over or has not begun, all cycles look the same.
 
-**Status.** One small line, only about the displayed year: today and the next rest week. If no rest week is left in 2026, it says so and offers to plan 2027. Before the year starts it counts the days.
+**Status.** Two short lines, only about the displayed year: today and the next rest week. The words about today open the current cycle. They name its number and not its goal, because the goal stands in the plate that says "You are here". If no rest week is left in 2026, it says so and offers to plan 2027. Before the year starts it counts the days.
 
-**Introduction.** On the first visit the year appears as one shape, parts into its cycles, and settles: three steps, 1.65 seconds. The page is complete and usable from the start; only `translate` and opacity change. "Skip", Escape or a press on the year ends it. It is stored as seen when it starts (`hasSeenIntro`). Anyone with stored names, theme, language or the old naming hint never sees it unasked. A link in the status line replays it. If the browser cannot store that it was seen, it does not play.
+**Introduction.** On the first visit the year appears as one shape, parts into its cycles, and settles: three steps, 1.65 seconds. The page is complete and usable from the start; only `translate` and opacity change. "Skip", Escape or a press on the year ends it. It is stored as seen when it starts (`hasSeenIntro`). Anyone with stored names, theme, language or the old naming hint never sees it unasked. A link under the year replays it. If the browser cannot store that it was seen, it does not play.
 
 ## Cycle level
 
-The parts of the year become parts of a cycle. Order: way back and neighbors, number with goal and dates, the weeks, links to month and agenda.
+The product name, the language and the theme lead only the year. On the levels below they would stand between the visitor and the content, so language and theme wait at the end of the page, below the first screen.
 
-**Weeks.** From 64rem the weeks stand side by side, like the bar of the year level grown large: up to six square parts, then a round one. A closing cycle keeps the width of its weeks and leaves the rest free. Below 64rem each week is a row. A week opens its month.
+The parts of the year become parts of a cycle. Order: way back, name of the cycle with arrows to its neighbors, goal, dates and length, the weeks, a link to the agenda. The arrows stand beside the name, as in the month, so they need no words. How many days of a month the goal gets is said in that month.
+
+**Weeks.** From 64rem the weeks stand side by side, like the bar of the year level grown large: up to six square parts, then a round one. A closing cycle keeps the width of its weeks and leaves the rest free. The dates of all weeks break at the same place. Below 64rem each week is a row. A week opens its month. Every week keeps its number: without it, a week had to be counted. From 64rem the weeks fill the rest of the window.
 
 **Rest week.** Round on all corners, `--band`, last, and named in words.
 
-**Today.** As on the year level: ink outline, "This week, 3 days left", and quieter finished weeks while the cycle is running.
+**Today.** As on the year level: ink outline, "Week 3: this week, 4 days left", and quieter finished weeks while the cycle is running.
 
-**Goal.** The same field as on the year level. Enter saves and leaves it.
+**Goal.** The same as on the year level. Enter saves and returns to the button.
 
 **Getting back.** The address holds the place (`lib/calendar/place.ts`, `hooks/usePlace.ts`): `?year=2027&cycle=3`, `&view=month&month=5`. Going deeper adds an entry to the browser history. Another cycle, month or year on the same level replaces it, so the back button always leads up. The year returns to the same scroll position with the focus on the cycle that was open last. A year equal to the default stays out of the address, so the calendar moves on by itself at New Year.
 
@@ -125,13 +138,13 @@ The parts of the year become parts of a cycle. Order: way back and neighbors, nu
 
 ## Days level
 
-For people who need a date. Reached from a cycle (then filtered to that cycle), or from one quiet link under the year. Month and agenda are two forms of the same level, so the switch between them keeps the place. Filters, the explanation and the legend exist only here.
+For people who need a date. Reached from a cycle (then filtered to that cycle), or from one quiet link under the year. Month and agenda are two forms of the same level, so the switch between them keeps the place. The title and its controls share one line, from 40rem. Filters, the explanation and the legend exist only here. The explanation and the legend are closed until asked for, because they are read once and not on every visit.
 
-**Month.** One bar per week: square for work, round and apricot for rest. A cycle is named once, at its first week in the month. The arrows are labeled with the month they lead to and stop at January 2026 and December 2027. Days of another year that complete a week are light, have no bar, and belong to no cycle.
+**Month.** Each goal is one band across its weeks. At the top of the band stand its name and the answer to the question of the month: "7 days of work, 7 days of rest in February". It names the month, because without it the days read as the total of the goal. It counts the calendar days of this month only, the bands together always add up to the whole month, and it ignores the filter. Next to it are the dates of the goal, with its number if it has no name, and the dates of its rest week if that lies in a later month. The weeks of work have no label; only rest is named. Work fills the band; the rest week is an apricot pill inside it, because it belongs to the goal. A band that goes on in another month has square corners on that side. The name in the band is the same field as on the year level. Days of the months around this one stay empty, because they do not count here; in days of another year the band is missing too, because they belong to no cycle. On phones the bands reach from edge to edge, and the dark shape alone marks today. The arrows stand next to the name of the month and stop at January 2026 and December 2027.
 
-**Agenda.** One shape per cycle, cut into its weeks. A row opens the details: first and last day, position, days until or since, and a link to its month. Past weeks are hidden until asked for, unless everything on the list has passed. The 2026 list ends with an offer to plan 2027.
+**Agenda.** One shape per cycle, cut into its weeks, beside its goal with number and dates. From 48rem the goal stays in view while its weeks scroll by. Its dates describe the whole goal, also when a filter hides some of its weeks. A row shows only its dates; just the rest week and this week ("Week 3, this week") are named, so that they stand out. A row opens the details: first and last day, position ("Week 3 of …"), days until or since, and a link to its month. Past weeks are hidden until asked for under "Filter", unless everything on the list has passed. The 2026 list ends with an offer to plan 2027.
 
-**Filters.** Work/rest and single cycle. In the month other weeks lose their bar and keep their place, because position has meaning there. The agenda lists only matches. If nothing matches, the view says why and offers one way out. Changing the year clears the cycle filter, because the years are independent.
+**Filters.** One button opens all of them, also on wide screens: work/rest, single cycle, and past weeks in the agenda. In the month other weeks lose their band and keep their place, because position has meaning there. The agenda lists only matches. If nothing matches, the view says why and offers one way out. Changing the year clears the cycle filter, because the years are independent.
 
 **Notice.** If the saved names of a year cannot be read, a short notice on every level says that new names for that year will not be kept.
 
@@ -163,7 +176,7 @@ CSS nesting is not used, because it is newer than the baseline.
 
 ## Code
 
-- `app/styles/tokens.css` holds the tokens and maps them into Tailwind's `@theme`; `base.css` the element defaults; `plan.css`, `cycle.css` and `days.css` hold one level each, `month.css` and `agenda.css` its two forms. Calendar parts use named classes, because state, theme and container queries meet there. Tailwind utilities are for one-off layout.
+- `app/styles/tokens.css` holds the tokens and gives the two fonts to Tailwind; `base.css` the element defaults; `shell.css` the frame of the page; `plan.css`, `cycle.css` and `days.css` hold one level each, `month.css` and `agenda.css` the two forms of the last; `parts.css` holds popovers and the explanation. Calendar parts use named classes, because state, theme and container queries meet there. Tailwind utilities are for one-off layout.
 - Saved data keeps its keys and formats: `cycle-names-<year>`, `preferred-locale`, `hasSeenCycleNamingHint`, `preferred-theme` (`light` or `dark`, stored only after someone picks one). The introduction uses the key `hasSeenIntro`. The place of the visitor is only in the address, not in storage.
 - The calendar sets `data-week` on `<html>` and gives the browser bar on phones (`theme-color`) the color of the paper.
 - An inline script in the document head sets the theme and language before the first paint.

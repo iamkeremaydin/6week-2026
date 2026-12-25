@@ -1,17 +1,21 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { ChevronIcon } from "@/components/icons";
 
 const STEPS = ["work", "rest", "repeat"] as const;
 const SHAPES = ["work", "rest", "past", "current"] as const;
 
-/** The method in three steps, and what the shapes in the calendar mean. */
+/** The method in three steps, and what the shapes in the calendar mean. Closed, because it is read once and not on every visit. */
 export function HowItWorks() {
   const t = useTranslations("how");
 
   return (
-    <section className="how" aria-labelledby="how-title">
-      <h2 id="how-title">{t("title")}</h2>
+    <details className="how">
+      <summary>
+        <h2>{t("title")}</h2>
+        <ChevronIcon direction="down" />
+      </summary>
       <ol>
         {STEPS.map((step) => (
           <li key={step}>
@@ -31,6 +35,6 @@ export function HowItWorks() {
           ))}
         </ul>
       </div>
-    </section>
+    </details>
   );
 }
