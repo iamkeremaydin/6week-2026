@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { click, goalNames, inCalendar, openApp, plain, setUpApp, title, writeGoal } from "@/test/app";
+import { agendaReady, click, goalNames, inCalendar, openApp, openFilters, plain, setUpApp, title, writeGoal } from "@/test/app";
 
 /** Exactly what the version before multi-year support stored. */
 const NAMES_2026 = '{"1":"Kickoff","8":"Yıl sonu"}';
@@ -123,14 +123,16 @@ describe("displayed year", () => {
 
   it("lists the weeks of a past year in the agenda", async () => {
     await openApp("?view=agenda");
-    const pastWeeks = await screen.findByLabelText("Show past weeks");
+    await agendaReady();
+    openFilters();
+    const pastWeeks = screen.getByLabelText("Show past weeks");
     expect(pastWeeks).not.toBeChecked();
     expect(screen.getByRole("heading", { name: "Cycle 1" })).toBeInTheDocument();
-    expect(inCalendar().getByText("This week")).toBeInTheDocument();
+    expect(inCalendar().getByText(/this week$/)).toBeInTheDocument();
     click("2026");
     expect(pastWeeks).toBeChecked();
     expect(plain(inCalendar().getAllByRole("listitem")[0])).toMatch(/^Week 1 January 1–4/);
-    expect(inCalendar().queryByText("This week")).not.toBeInTheDocument();
+    expect(inCalendar().queryByText(/this week$/i)).not.toBeInTheDocument();
     fireEvent.click(pastWeeks);
     expect(screen.getByText("All weeks that match the filter have passed.")).toBeInTheDocument();
   });

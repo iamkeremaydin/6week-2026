@@ -154,13 +154,15 @@ export function CalendarView({
           {t("skipToCalendar")}
         </a>
         <div className="stage" data-view={level}>
-          <header className="topbar">
-            <p className="brand">
-              <CycleMark />
-              {t("name")}
-            </p>
-            <SystemControls />
-          </header>
+          {level === "year" && (
+            <header className="topbar">
+              <p className="brand">
+                <CycleMark />
+                {t("name")}
+              </p>
+              <SystemControls />
+            </header>
+          )}
           <main ref={mainRef}>
             {level === "year" && (
               <YearPlan
@@ -218,7 +220,13 @@ export function CalendarView({
             )}
           </main>
         </div>
-        {isDays && <HowItWorks />}
+        {/* The levels below the year begin with their own content; language and theme wait at the end */}
+        {level !== "year" && (
+          <footer className="page-foot">
+            {isDays && <HowItWorks />}
+            <SystemControls />
+          </footer>
+        )}
       </CycleNamingProvider>
     </MotionConfig>
   );

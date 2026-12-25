@@ -82,6 +82,9 @@ Both are self-hosted through `next/font` with the `latin` and `latin-ext` subset
 ## Space and shape
 
 - 4px base. Page gutter 1rem on phones, 1.5rem from 48rem, then `clamp(2.5rem, 4.5vw, 6rem)` from 64rem. Everything on a page shares its left and right edge.
+- Separate groups stand at least 24px apart, 16px on phones. Text stays at least 12px from the edge of the shape it stands in. A page rather scrolls than squeezes.
+- Dates, goals, sentences and buttons are at least 16px, labels and notes at least 14px. Running text stays under 70 characters per line.
+- Everything is said once per screen. What is needed only sometimes stands one level deeper: in the details of a week, behind "Filter", or at the end of the page.
 - Cuts are 6px on phones and 8px from 40rem. The outer corners are 1.5rem and 2rem.
 - Controls are pills. Notices have a radius of 8px.
 - No shadows except under popovers. No gradients.
@@ -118,6 +121,8 @@ Order: title, one inviting line, the key of the bars, the year switch, the year,
 
 ## Cycle level
 
+The product name, the language and the theme lead only the year. On the levels below they would stand between the visitor and the content, so language and theme wait at the end of the page.
+
 The parts of the year become parts of a cycle. Order: way back and neighbors (named "Cycle 4", also on phones, because a bare number does not say what it leads to), number with goal, dates and length, the months it covers, the weeks, links to month and agenda.
 
 **Months.** One bar for the whole cycle, divided into its months, each with its name and days. The months that hold the rest week say so in words: "Ekim: 17 gün, 7 günü dinlenme". It stands above the weeks and runs in the same direction.
@@ -136,13 +141,13 @@ The parts of the year become parts of a cycle. Order: way back and neighbors (na
 
 ## Days level
 
-For people who need a date. Reached from a cycle (then filtered to that cycle), or from one quiet link under the year. Month and agenda are two forms of the same level, so the switch between them keeps the place. Filters, the explanation and the legend exist only here. The explanation and the legend are closed until asked for, because they are read once and not on every visit.
+For people who need a date. Reached from a cycle (then filtered to that cycle), or from one quiet link under the year. Month and agenda are two forms of the same level, so the switch between them keeps the place. The title and its controls share one line, from 40rem. Filters, the explanation and the legend exist only here. The explanation and the legend are closed until asked for, because they are read once and not on every visit.
 
 **Month.** First the answer, then the days. A summary above the grid says how the month is shared between the goals, in words and as one bar in exact proportion: "Kitap yazımı: Şubat ayında 7 gün iş, 7 gün dinlenme". It names the month, because without it the days read as the total of the goal. It counts the calendar days of this month only, always adds up to the whole month, and ignores the filter. Below it each goal is one band across its weeks, with its name, number and dates at the top, and with the dates of its rest week if that lies in a later month. Work fills the band; the rest week is an apricot pill inside it, because it belongs to the goal. A band that goes on in another month has square corners on that side. The name in the band is the same field as on the year level. Days of the months around this one lie on a lighter band. Days of another year that complete a week have no band, and belong to no cycle. The arrows are labeled with the month they lead to and stop at January 2026 and December 2027.
 
-**Agenda.** One shape per cycle, cut into its weeks, beside its goal with dates and length. From 48rem the goal stays in view while its weeks scroll by. Dates and length describe the whole goal, also when a filter hides some of its weeks. A row opens the details: first and last day, position, days until or since, and a link to its month. Past weeks are hidden until asked for, unless everything on the list has passed. The 2026 list ends with an offer to plan 2027.
+**Agenda.** One shape per cycle, cut into its weeks, beside its goal with number and dates. From 48rem the goal stays in view while its weeks scroll by. Its dates describe the whole goal, also when a filter hides some of its weeks. A row shows only its dates; just the rest week and this week ("Week 3, this week") are named, so that they stand out. A row opens the details: first and last day, position ("Week 3 of …"), days until or since, and a link to its month. Past weeks are hidden until asked for under "Filter", unless everything on the list has passed. The 2026 list ends with an offer to plan 2027.
 
-**Filters.** Work/rest and single cycle. In the month other weeks lose their band and keep their place, because position has meaning there. The agenda lists only matches. If nothing matches, the view says why and offers one way out. Changing the year clears the cycle filter, because the years are independent.
+**Filters.** One button opens all of them, also on wide screens: work/rest, single cycle, and past weeks in the agenda. In the month other weeks lose their band and keep their place, because position has meaning there. The agenda lists only matches. If nothing matches, the view says why and offers one way out. Changing the year clears the cycle filter, because the years are independent.
 
 **Notice.** If the saved names of a year cannot be read, a short notice on every level says that new names for that year will not be kept.
 

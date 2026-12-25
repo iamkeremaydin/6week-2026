@@ -3,7 +3,7 @@ import { LazyMotion, domAnimation } from "motion/react";
 import { describe, expect, it, vi } from "vitest";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
-import { click, goalNames, goals, inCalendar, monthWeeks, openApp, plain, press, setUpApp, title, writeGoal } from "@/test/app";
+import { agendaReady, click, goalNames, goals, inCalendar, monthWeeks, openApp, openFilters, plain, press, setUpApp, title, writeGoal } from "@/test/app";
 
 // Thursday of week 3 in cycle 8, the cycle that the end of 2026 cuts short
 setUpApp(new Date(2026, 11, 24, 12));
@@ -59,6 +59,7 @@ describe("the explanation", () => {
 describe("filters", () => {
   it("apply to month and agenda", async () => {
     await openApp("?view=month");
+    openFilters();
     click("Rest");
     expect(await screen.findByRole("heading", { name: "December 2026" })).toBeInTheDocument();
     await screen.findByRole("table");
@@ -71,7 +72,8 @@ describe("filters", () => {
 
     click("Agenda");
     // All rest weeks of 2026 have passed, so they are shown without being asked for
-    expect(await screen.findByLabelText("Show past weeks")).toBeChecked();
+    await agendaReady();
+    expect(screen.getByLabelText("Show past weeks")).toBeChecked();
     expect(inCalendar().getAllByRole("listitem")).toHaveLength(7);
     fireEvent.click(screen.getByLabelText("Show past weeks"));
     expect(screen.getByText("All weeks that match the filter have passed.")).toBeInTheDocument();
@@ -82,7 +84,8 @@ describe("filters", () => {
 
   it("show a single cycle, until the year changes", async () => {
     await openApp("?view=agenda");
-    await screen.findByLabelText("Show past weeks");
+    await agendaReady();
+    openFilters();
     fireEvent.change(screen.getByLabelText("Cycle"), { target: { value: "2" } });
     expect(inCalendar().getAllByRole("heading", { level: 2 }).map(plain)).toEqual(["Cycle 2"]);
     click("2027");
@@ -94,8 +97,9 @@ describe("filters", () => {
     localStorage.setItem("cycle-names-2026", '{"2":"Spring"}');
     await openApp("?cycle=2");
     click("Open in agenda");
-    await screen.findByLabelText("Show past weeks");
+    await agendaReady();
     expect(goalNames()).toEqual(["Spring"]);
+    openFilters();
     fireEvent.change(screen.getByLabelText("Cycle"), { target: { value: "" } });
     expect(screen.getByRole("option", { name: "Cycle 2: Spring" })).toBeInTheDocument();
   });
@@ -122,6 +126,7 @@ describe("the month", () => {
   it("keeps the whole month in the summary while a filter is on", async () => {
     await openApp("?year=2027&view=month&month=2");
     await screen.findByRole("table");
+    openFilters();
     click("Rest");
     expect(shares()).toEqual(["Cycle 1: 7 days of work, 7 days of rest in February", "Cycle 2: 14 days of work in February"]);
   });
@@ -157,7 +162,7 @@ describe("the month", () => {
 describe("the agenda", () => {
   it("opens the details of a week, with a way to its month", async () => {
     await openApp("?view=agenda");
-    const row = await screen.findByRole("button", { name: /^Week 3 .*This week$/ });
+    const row = await screen.findByRole("button", { name: /Week 3, this week$/ });
     fireEvent.click(row);
     expect(row).toHaveAttribute("aria-expanded", "true");
     const details = within(document.getElementById(row.getAttribute("aria-controls")!)!);
@@ -168,18 +173,30 @@ describe("the agenda", () => {
     expect(await screen.findByRole("heading", { name: "December 2026" })).toHaveFocus();
   });
 
-  it("groups the weeks under their goal, with its dates and length", async () => {
+  it("names only rest and this week, and leaves the number of a week to its details", async () => {
+    await openApp("?view=agenda");
+    await agendaReady();
+    const seen = (row: HTMLElement) => [...row.querySelectorAll("button > span:not(.sr-only)")].map(plain);
+    const rows = inCalendar().getAllByRole("listitem");
+    expect(seen(rows[0])).toEqual(["December 21–27", "Week 3, this week"]);
+    expect(seen(rows[1])).toEqual(["December 28–31"]);
+    click("2027");
+    expect(seen(inCalendar().getAllByRole("listitem")[6])).toEqual(["Rest week", "February 8–14"]);
+  });
+
+  it("groups the weeks under their goal, with its dates", async () => {
     localStorage.setItem("cycle-names-2027", '{"1":"Kitap yazımı"}');
     await openApp("?year=2027&view=agenda");
     const goal = within(await screen.findByRole("region", { name: "Cycle 1: Kitap yazımı" }));
     const facts = () => [...document.querySelectorAll(".agenda-goal")].map((element) => [...element.querySelectorAll("p")].map(plain));
     expect(goal.getAllByRole("listitem")).toHaveLength(7);
-    expect(facts()[0]).toEqual(["January 1 – February 14", "45 days: 38 days of work, 7 days of rest"]);
-    expect(facts()[7]).toEqual(["December 6–31", "26 days: 26 days of work"]);
+    expect(facts()[0]).toEqual(["Cycle 1, January 1 – February 14"]);
+    expect(facts()[7]).toEqual(["Cycle 8, December 6–31"]);
     // They describe the whole goal, also when the filter hides some of its weeks
+    openFilters();
     click("Rest");
     expect(goal.getAllByRole("listitem")).toHaveLength(1);
-    expect(facts()[0]).toEqual(["January 1 – February 14", "45 days: 38 days of work, 7 days of rest"]);
+    expect(facts()[0]).toEqual(["Cycle 1, January 1 – February 14"]);
     writeGoal(1, "New site");
     expect(localStorage.getItem("cycle-names-2027")).toBe('{"1":"Kitap yazımı","2":"New site"}');
     expect(screen.getByRole("region", { name: "Cycle 2: New site" })).toBeInTheDocument();
@@ -187,7 +204,9 @@ describe("the agenda", () => {
 
   it("can cross out past weeks or not", async () => {
     await openApp("?view=agenda");
-    fireEvent.click(await screen.findByLabelText("Show past weeks"));
+    await agendaReady();
+    openFilters();
+    fireEvent.click(screen.getByLabelText("Show past weeks"));
     const struck = () => document.querySelectorAll(".agenda-week[data-struck]");
     expect(struck()).toHaveLength(51);
     fireEvent.click(screen.getByLabelText("Cross out past weeks"));

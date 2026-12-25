@@ -145,7 +145,6 @@
   /* How it works */
   .how {
     padding: 0.75rem var(--gutter);
-    border-block-start: 1.5px solid var(--line);
   }
 
   .how[open] {
@@ -254,7 +253,7 @@
   @media (min-width: 48rem) {
     .popover {
       position-anchor: --popover-anchor;
-      position-area: block-end;
+      position-area: block-end span-inline-start;
       position-try-fallbacks: flip-block;
       inset: auto;
       margin: 0.5rem;

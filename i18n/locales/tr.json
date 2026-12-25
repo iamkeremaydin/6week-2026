@@ -70,6 +70,7 @@
     "ended": "{days, plural, =1 {Dün bitti} other {# gün önce bitti}}",
     "past": "Geçti",
     "current": "Bu hafta",
+    "currentNumber": "Bu hafta, {week}. hafta",
     "daysLeft": "{days, plural, =0 {Bu hafta, son gün} other {Bu hafta, # gün kaldı}}",
     "starts": "{days, plural, =1 {Yarın başlıyor} other {# gün sonra başlıyor}}",
     "start": "Başlangıç",

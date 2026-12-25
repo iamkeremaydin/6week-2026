@@ -1,6 +1,6 @@
-import { act, configure, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LazyMotion, domAnimation } from "motion/react";
-import { afterEach, beforeEach, vi } from "vitest";
+import { afterEach, beforeEach, expect, vi } from "vitest";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
 import Home from "@/app/page";
 import { localePreference } from "@/lib/preferences";
@@ -17,6 +17,10 @@ export function setUpApp(now: Date) {
     // Missing in jsdom
     Element.prototype.scrollIntoView = vi.fn();
     window.scrollTo = vi.fn();
+    // jsdom hides every popover and cannot open one
+    HTMLElement.prototype.showPopover = function () {
+      this.style.display = "block";
+    };
     // The address holds the place in the calendar
     window.history.replaceState(null, "", "/");
     localStorage.clear();
@@ -64,6 +68,14 @@ export function writeGoal(index: number, text: string) {
   else act(() => goals()[index].focus());
   fireEvent.change(goals()[index], { target: { value: text } });
   press("Enter");
+}
+
+/** Waits for the agenda, which loads when it is first opened. */
+export const agendaReady = () => waitFor(() => expect(document.querySelector(".agenda")).toBeInTheDocument());
+
+/** Opens the panel that holds all filters, unless it is open. */
+export function openFilters() {
+  if (!screen.queryByRole("dialog")) click(/^(Filter|Filtre)/);
 }
 
 /** The rows of the month that stand for a week, without the names of days and goals. */

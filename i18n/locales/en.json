@@ -70,6 +70,7 @@
     "ended": "{days, plural, =1 {Ended yesterday} other {Ended # days ago}}",
     "past": "Past",
     "current": "This week",
+    "currentNumber": "Week {week}, this week",
     "daysLeft": "{days, plural, =0 {This week, last day} one {This week, # day left} other {This week, # days left}}",
     "starts": "{days, plural, =1 {Starts tomorrow} other {Starts in # days}}",
     "start": "Starts",

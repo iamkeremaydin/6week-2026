@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { click, goalNames, goals, inCalendar, monthWeeks, openApp, plain, press, setUpApp, title, writeGoal } from "@/test/app";
+import { agendaReady, click, goalNames, goals, inCalendar, monthWeeks, openApp, openFilters, plain, press, setUpApp, title, writeGoal } from "@/test/app";
 
 // Thursday of week 3 in cycle 4 of 2027
 setUpApp(new Date(2027, 5, 10, 12));
@@ -211,7 +211,7 @@ describe("the limits of the calendar", () => {
 
   it("ends the agenda of 2026 with an offer to plan 2027, and that of 2027 with nothing", async () => {
     await openApp("?year=2026&view=agenda");
-    await screen.findByLabelText("Show past weeks");
+    await agendaReady();
     expect(document.querySelector("#calendar")).not.toHaveTextContent("2027 is");
     click("Plan 2027");
     expect(title()).toBe("Weeks of 2027");
@@ -325,6 +325,7 @@ describe("the cycle level", () => {
     await screen.findByRole("table");
     expect(title()).toBe("July 2027");
     expect(monthWeeks().map((row) => row.hasAttribute("data-dimmed"))).toEqual([false, false, true, true, true]);
+    openFilters();
     expect(screen.getByLabelText("Cycle")).toHaveValue("4");
   });
 });
@@ -370,7 +371,7 @@ describe("the way back", () => {
     // With a goal, the way back goes by its name
     writeGoal(0, "Spring");
     click("Open in agenda");
-    await screen.findByLabelText("Show past weeks");
+    await agendaReady();
     click("Back: Spring");
     await screen.findByRole("heading", { name: "Cycle 2", level: 1 });
     click("Back: Your 2026 plan");

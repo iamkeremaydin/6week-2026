@@ -6,7 +6,7 @@
   }
 
   .level {
-    padding: 0.25rem var(--gutter) 1.25rem;
+    padding: 0.75rem var(--gutter) 2rem;
   }
 
   .level-nav {
@@ -42,10 +42,6 @@
     font-size: 1rem;
     font-weight: 500;
     text-align: start;
-  }
-
-  .step-long {
-    display: none;
   }
 
   @media (hover: hover) {
@@ -196,10 +192,6 @@
 
     .level-steps {
       gap: 0.25rem;
-    }
-
-    .step-long {
-      display: inline;
     }
 
     .cycle-head {

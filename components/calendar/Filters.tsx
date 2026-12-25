@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Popover } from "@/components/Popover";
 import { useCycleText } from "@/hooks/useCycleText";
@@ -62,14 +62,13 @@ function FilterControls({ cycleNumbers, filterOptions, onFilterChange }: Filters
   );
 }
 
-/** The filters stand in the toolbar on wide screens and open from a button on phones. */
-export function Filters(props: FiltersProps) {
+/** All filters open from one button. The children are further choices for the panel. */
+export function Filters({ children, ...props }: FiltersProps & { children?: ReactNode }) {
   const { filterOptions, onFilterChange } = props;
   const t = useTranslations("filters");
   const tWeek = useTranslations("week");
   const [isOpen, setIsOpen] = useState(false);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
-  const inlineRef = useRef<HTMLDivElement>(null);
   const activeCount = Number((filterOptions.blockType ?? "all") !== "all") + Number(Boolean(filterOptions.cycleNumber));
 
   const isActive = hasFilter(filterOptions);
@@ -77,22 +76,6 @@ export function Filters(props: FiltersProps) {
 
   return (
     <div className="filters">
-      <div ref={inlineRef} className="filters-inline">
-        <FilterControls {...props} />
-        {isActive && (
-          <button
-            type="button"
-            className="button"
-            onClick={() => {
-              reset();
-              // This button disappears when used, so the focus moves to the first filter
-              inlineRef.current?.querySelector("button")?.focus();
-            }}
-          >
-            {t("reset")}
-          </button>
-        )}
-      </div>
       <button
         ref={setAnchor}
         type="button"
@@ -107,6 +90,7 @@ export function Filters(props: FiltersProps) {
         <Popover label={t("toggle", { count: 0 })} anchor={anchor} onClose={() => setIsOpen(false)}>
           <div className="filters-panel">
             <FilterControls {...props} />
+            {children}
             <div className="popover-actions">
               {isActive && (
                 <button

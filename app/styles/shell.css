@@ -63,6 +63,19 @@
     }
   }
 
+  /* Below the year, the end of the page holds the explanation, the language and the theme */
+  .page-foot {
+    position: relative;
+    min-block-size: 4.25rem;
+    border-block-start: 1.5px solid var(--line);
+  }
+
+  .page-foot > .system-controls {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-end: calc(var(--gutter) - 0.65rem);
+  }
+
   .shape {
     flex: none;
     inline-size: 0.7rem;
@@ -85,10 +98,6 @@
     color: var(--ink);
     font-size: 1rem;
     font-weight: 500;
-  }
-
-  .filters-inline {
-    display: none;
   }
 
   .filters-toggle[data-active] {
@@ -129,23 +138,6 @@
   @media (min-width: 48rem) {
     .topbar {
       min-block-size: 3.75rem;
-    }
-  }
-
-  /* From here all controls fit on one row, in both languages and with long cycle names */
-  @media (min-width: 64rem) {
-    .filters-inline {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .filters-inline .select {
-      max-inline-size: 12rem;
-    }
-
-    .filters-toggle {
-      display: none;
     }
   }
 }

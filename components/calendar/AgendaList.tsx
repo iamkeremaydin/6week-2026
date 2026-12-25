@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
 import { useCycleText } from "@/hooks/useCycleText";
 import type { Block } from "@/lib/calendar/types";
-import { countDays, getCycleRange, getLastDay, getWeekState, groupByCycle, isCycleOver, type Cycle } from "@/lib/calendar/weeks";
+import { getCycleRange, getLastDay, getWeekState, groupByCycle, isCycleOver, type Cycle } from "@/lib/calendar/weeks";
 import { isSupportedYear } from "@/lib/calendar/years";
 import { formatDate, formatDateRange, formatFullDateWithWeekday } from "@/lib/i18n/dateFormats";
 import { EmptyState } from "./EmptyState";
@@ -19,6 +19,10 @@ interface AgendaListProps {
   blocks: Block[];
   /** The weeks that match the filter. */
   matches: Block[];
+  showPast: boolean;
+  /** Crosses out past weeks. */
+  isStruck: boolean;
+  onShowPast: () => void;
   onResetFilter: () => void;
   onOpenMonth: (monthIndex: number) => void;
   onPlanYear: (year: number) => void;
@@ -62,11 +66,19 @@ function AgendaWeek({ block, today, isStruck, onOpenMonth }: AgendaWeekProps) {
         aria-controls={isExpanded ? detailsId : undefined}
         onClick={() => setIsExpanded(!isExpanded)}
       >
-        <span className="agenda-label">
-          {block.type === "rest" ? t("rest") : t("number", { week: block.weekInCycle })}
-        </span>{" "}
+        {/* The dates lead. Only rest and this week are named; for the others the number is one of their details. */}
+        {(block.type === "rest" || state !== "current") && (
+          <span className={block.type === "rest" ? "agenda-label" : "sr-only"}>
+            {block.type === "rest" ? t("rest") : t("number", { week: block.weekInCycle })}
+          </span>
+        )}{" "}
         <span className="agenda-dates">{formatDateRange(block.start, lastDay, locale)}</span>{" "}
-        {state !== "future" && <span className="agenda-state">{t(state)}</span>}
+        {state === "past" && <span className="sr-only">{t("past")}</span>}
+        {state === "current" && (
+          <span className="agenda-state">
+            {block.type === "rest" ? t("current") : t("currentNumber", { week: block.weekInCycle })}
+          </span>
+        )}
         <ChevronIcon direction={isExpanded ? "up" : "down"} />
       </button>
       <AnimatePresence initial={false}>
@@ -107,22 +119,17 @@ function AgendaWeek({ block, today, isStruck, onOpenMonth }: AgendaWeekProps) {
   );
 }
 
-/** The goal of a cycle with its dates and length. They describe the whole cycle, also when some of its weeks are hidden. */
+/** The goal of a cycle with its dates. They describe the whole cycle, also when some of its weeks are hidden. */
 function AgendaGoal({ cycle, today }: { cycle: Cycle; today: Date }) {
   const tCycle = useTranslations("cycle");
   const locale = useLocale();
-  const { getLength, getSplit } = useCycleText();
-  const { cycleNumber, weeks } = cycle;
-  const days = countDays(weeks);
+  const { cycleNumber } = cycle;
 
   return (
     <div className="agenda-goal">
-      <h2>{tCycle("name", { number: cycleNumber })}</h2>
+      <h2 className="sr-only">{tCycle("name", { number: cycleNumber })}</h2>
       <GoalField cycleNumber={cycleNumber} isLast isOver={isCycleOver(cycle, today)} />
-      <p>{formatDateRange(...getCycleRange(cycle), locale)}</p>
-      <p>
-        <strong>{getLength(days)}</strong>: {getSplit(days)}
-      </p>
+      <p>{tCycle("span", { number: cycleNumber, range: formatDateRange(...getCycleRange(cycle), locale) })}</p>
     </div>
   );
 }
@@ -133,6 +140,9 @@ export function AgendaList({
   today,
   blocks,
   matches,
+  showPast,
+  isStruck,
+  onShowPast,
   onResetFilter,
   onOpenMonth,
   onPlanYear,
@@ -143,37 +153,19 @@ export function AgendaList({
   const locale = useLocale();
   const { getCycleOption } = useCycleText();
   const cycles = groupByCycle(blocks);
-  // null until the user picks: hidden by default, but shown when everything on the list has passed,
-  // because it would otherwise be empty
-  const [showPastChoice, setShowPastChoice] = useState<boolean | null>(null);
-  const [isStruck, setIsStruck] = useState(true);
 
   const isPast = (block: Block) => getWeekState(block, today) === "past";
-  const showPast = showPastChoice ?? matches.every(isPast);
   const visible = showPast ? matches : matches.filter((block) => !isPast(block));
 
   return (
-    <div>
-      <div className="agenda-options">
-        <label className="check">
-          <input type="checkbox" checked={showPast} onChange={(event) => setShowPastChoice(event.target.checked)} />
-          {t("showPastWeeks")}
-        </label>
-        {showPast && (
-          <label className="check">
-            <input type="checkbox" checked={isStruck} onChange={(event) => setIsStruck(event.target.checked)} />
-            {t("strikePastWeeks")}
-          </label>
-        )}
-      </div>
-
+    <div className="agenda">
       {visible.length === 0 && (
         <EmptyState
           message={matches.length > 0 ? tEmpty("past") : tEmpty("year", { year })}
           onResetFilter={onResetFilter}
         >
           {matches.length > 0 && (
-            <button type="button" className="button button-solid" onClick={() => setShowPastChoice(true)}>
+            <button type="button" className="button button-solid" onClick={onShowPast}>
               {t("showPastWeeks")}
             </button>
           )}
