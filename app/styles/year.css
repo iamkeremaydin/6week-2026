@@ -186,17 +186,23 @@
     gap: 0.5rem;
   }
 
-  .year-reset {
+  .year-foot-links {
+    display: flex;
+    flex-wrap: wrap;
     grid-column: -2;
-    justify-self: start;
+    column-gap: 1.25rem;
+  }
+
+  .year-foot-links > * {
+    display: inline-flex;
+    align-items: center;
     min-block-size: var(--tap);
-    text-align: start;
     text-decoration: underline 1px;
     text-underline-offset: 0.25em;
   }
 
   @media (hover: hover) {
-    .year-reset:hover {
+    .year-foot-links > :hover {
       color: var(--ink);
     }
   }

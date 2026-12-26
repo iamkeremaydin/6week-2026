@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useSync
 import { NextIntlClientProvider } from "next-intl";
 import en from "@/i18n/locales/en.json";
 import tr from "@/i18n/locales/tr.json";
+import { getEdition } from "@/lib/address";
 import type { Locale } from "@/lib/i18n/dateFormats";
 import { localePreference } from "@/lib/preferences";
 
@@ -38,8 +39,20 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     if (locale) {
       document.documentElement.lang = locale;
-      document.title = MESSAGES[locale].app.title;
     }
+  }, [locale]);
+
+  // Next.js writes the prerendered English title again when it gets to that part of the page, so once is not enough
+  useLayoutEffect(() => {
+    if (!locale) return;
+    const title = MESSAGES[locale].app[getEdition() === "2027" ? "title2027" : "title"];
+    const keepTitle = () => {
+      if (document.title !== title) document.title = title;
+    };
+    keepTitle();
+    const observer = new MutationObserver(keepTitle);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
   }, [locale]);
 
   // Keep the detected language, so it stays the same if the browser language changes

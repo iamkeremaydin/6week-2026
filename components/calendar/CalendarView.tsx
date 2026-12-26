@@ -8,6 +8,7 @@ import { SystemControls } from "@/components/SystemControls";
 import { useCycles } from "@/hooks/useCycles";
 import { useScrollbarWidth } from "@/hooks/useScrollbarWidth";
 import { useTheme } from "@/hooks/useTheme";
+import { getEdition } from "@/lib/address";
 import { formatPlace, getView, type Place, type View } from "@/lib/calendar/place";
 import { getCycleOn, resolveSelection } from "@/lib/calendar/selection";
 import { getWeekState, isCycleOver, type WeekFilter as Filter } from "@/lib/calendar/weeks";
@@ -248,7 +249,7 @@ export function CalendarView({
         <header className="bar">
           <p className="brand">
             <CycleMark />
-            <span>{t("name")}</span>
+            <span>{t(getEdition() === "2027" ? "name2027" : "name")}</span>
           </p>
           <SystemControls />
         </header>

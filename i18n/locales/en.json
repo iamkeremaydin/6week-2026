@@ -1,7 +1,9 @@
 {
   "app": {
     "title": "6+1 Week Cycle Calendar",
+    "title2027": "6+1 Week Cycle Calendar 2027",
     "name": "6+1 Calendar",
+    "name2027": "6+1 Calendar 2027",
     "skipToCalendar": "Skip to the calendar",
     "useLightTheme": "Use light theme",
     "useDarkTheme": "Use dark theme"
@@ -61,8 +63,10 @@
     "unsaved": "Your browser isn’t saving data. Names you add will be lost when you close the page.",
     "storage": "What you write is stored only in this browser. There is no account, and nothing you write is sent to us. It won’t appear in another browser or on another device. Clearing your browser data deletes it.",
     "reset": "Reset {year} names",
-    "resetAsk": "{count, plural, one {# name for {year} will be removed.} other {# names for {year} will be removed.}} The names for {other} stay.",
-    "resetAskDamaged": "The saved names for {year} are damaged and can’t be recovered. {count, plural, =0 {Resetting deletes them.} one {Resetting deletes them, and the name you added since.} other {Resetting deletes them, and the # names you added since.}} The names for {other} stay.",
+    "resetAsk": "{count, plural, one {# name for {year} will be removed.} other {# names for {year} will be removed.}}{other, select, none {} other { The names for {other} stay.}}",
+    "resetAskDamaged": "The saved names for {year} are damaged and can’t be recovered. {count, plural, =0 {Resetting deletes them.} one {Resetting deletes them, and the name you added since.} other {Resetting deletes them, and the # names you added since.}}{other, select, none {} other { The names for {other} stay.}}",
+    "otherYear": "{year} calendar",
+    "broughtOver": "{count, plural, one {# name was brought over from the old address.} other {# names were brought over from the old address.}}",
     "resetCancel": "Cancel",
     "resetConfirm": "Reset",
     "resetDone": "{count, plural, =0 {The damaged names for {year} were deleted.} one {# name for {year} was removed.} other {# names for {year} were removed.}}"

@@ -3,7 +3,7 @@
  * The address holds it, so that the back button, a reload and a link all lead to the same place.
  */
 
-import { isSupportedYear } from "./years";
+import { getYears, isSupportedYear } from "./years";
 
 type DaysView = "month" | "agenda";
 
@@ -24,13 +24,14 @@ export function getView({ view, cycle }: Place): View {
 }
 
 
-/** Reads an address. Anything it does not know is left out. */
+/** Reads an address. Anything it does not know is left out. Where there is one year, a place in another one means nothing. */
 export function parsePlace(search: string): Place {
   const params = new URLSearchParams(search);
   const read = (key: string, isValid: (value: number) => boolean) => {
     const value = Number(params.get(key) || NaN);
     return Number.isInteger(value) && isValid(value) ? value : undefined;
   };
+  if (params.has("year") && getYears().length === 1 && !read("year", isSupportedYear)) return {};
   const view = params.get("view");
   const month = read("month", (value) => value >= 1 && value <= 12);
 

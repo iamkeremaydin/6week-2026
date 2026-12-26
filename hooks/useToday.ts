@@ -8,12 +8,30 @@ const getTodayTimestamp = () => startOfDay(new Date()).getTime();
 /** A prerendered page cannot know the visitor's date. */
 const getServerTimestamp = () => null;
 
+const isNameField = (target: unknown) => target instanceof HTMLTextAreaElement;
+
+/** A new day can change the year on screen or lead to another address, so it waits until no name is being written. */
 function subscribe(onChange: () => void): () => void {
-  window.addEventListener("focus", onChange);
-  document.addEventListener("visibilitychange", onChange);
+  let isWaiting = false;
+  const handleReturn = () => {
+    if (document.visibilityState === "hidden") return;
+    isWaiting = isNameField(document.activeElement);
+    if (!isWaiting) onChange();
+  };
+  const handleFocusOut = ({ relatedTarget }: FocusEvent) => {
+    // The field keeps the focus when only the window loses it
+    if (!isWaiting || isNameField(relatedTarget) || isNameField(document.activeElement)) return;
+    isWaiting = false;
+    onChange();
+  };
+
+  window.addEventListener("focus", handleReturn);
+  document.addEventListener("visibilitychange", handleReturn);
+  document.addEventListener("focusout", handleFocusOut);
   return () => {
-    window.removeEventListener("focus", onChange);
-    document.removeEventListener("visibilitychange", onChange);
+    window.removeEventListener("focus", handleReturn);
+    document.removeEventListener("visibilitychange", handleReturn);
+    document.removeEventListener("focusout", handleFocusOut);
   };
 }
 

@@ -2,7 +2,7 @@
 
 A calendar that divides a year into 8 cycles: six weeks of work, then one week of rest. You give each cycle the name of what you want to get done. In English and Turkish.
 
-**Live:** https://6week-2026.vercel.app/
+**Live:** https://6week-2027.vercel.app/ for 2027, and https://6week-2026.vercel.app/ for 2026 and 2027 until New Year.
 
 ![The year 2027: eight cycles with their names, dates and weeks](docs/year.png)
 
@@ -23,7 +23,21 @@ Work 6 weeks, rest 1, repeat. Weeks begin on Monday, and the first and last week
 
 The cycle you select goes along from view to view, and its name can be changed in all of them. An empty field removes the name, and for 8 seconds you can undo that. Month and Agenda can show only work or only rest weeks. The buttons at the top change the language and the light or dark theme.
 
-In the last cycle of 2026 the calendar opens on 2027, unless 2026 has names.
+## Two addresses
+
+| Address | Until 31 December 2026 | From 1 January 2027 |
+| --- | --- | --- |
+| [6week-2026.vercel.app](https://6week-2026.vercel.app/) | 2026 and 2027. In the last cycle of 2026 it opens on 2027, unless 2026 has names | Leads to the new address and takes the names along |
+| [6week-2027.vercel.app](https://6week-2027.vercel.app/) | Only 2027 | Only 2027 |
+| [6week-2026.vercel.app/?archive=1](https://6week-2026.vercel.app/?archive=1) | Only 2026 | Only 2026, with the names written there |
+
+The date is the one where you are. A browser keeps data per address, so a redirect by a server would leave the names behind. Instead the old page opens the new one itself.
+
+- It sends the names, language and theme in the part of the address after `#`, which browsers do not send to a server. The new page removes that part before it shows anything.
+- Only cycles of 2027 without a name are filled. A name that is already at the new address stays.
+- This happens once, so a name you remove later does not come back.
+- The old address only reads its data. It changes and deletes nothing, and the names of 2026 stay readable in the archive.
+- The browser may keep the opened address, with the names in it, in its own history, as it does with every page.
 
 | One cycle | One month |
 | --- | --- |
@@ -33,13 +47,14 @@ In the last cycle of 2026 the calendar opens on 2027, unless 2026 has names.
 
 What you write is stored only in the `localStorage` of your browser, and so are the language and the theme. There is no account, and nothing you write is sent to us. It does not appear in another browser or on another device, and clearing your browser data deletes it. The Year view says this below its rows. If the browser does not save data, the page says that instead.
 
-Each year has its own entry, so the names of 2026 and 2027 never mix. **Reset 2027 names**, below the same rows, removes the names of the year on screen after one question, and for 8 seconds you can undo it. The other year, the language and the theme stay. If the stored names of a year are damaged, the page says so, and the reset is the way to start over. Damaged names cannot be recovered.
+Each year has its own entry, so the names of 2026 and 2027 never mix. **Reset 2027 names**, below the same rows, removes the names of the year on screen after one question, and for 8 seconds you can undo it. Other years, the language and the theme stay. If the stored names of a year are damaged, the page says so, and the reset is the way to start over. Damaged names cannot be recovered.
 
-The address holds only the place, such as `?year=2027&cycle=3`, so a link can be shared without the names.
+The address holds only the place, such as `?year=2027&cycle=3`, so a link can be shared without the names. The one exception is the moment of the move described above.
 
 ## Limits
 
 - Only 2026 and 2027.
+- The move takes along the names of one browser. Names written in another one move when you open the old address there.
 - No sync between browsers and no export.
 - One name of up to 80 characters per cycle.
 - The rhythm is always 6 + 1.
@@ -56,7 +71,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. The new address looks like http://localhost:3000/2027, and the archive like http://localhost:3000/?archive=1. Only the two live addresses ever move names.
 
 | Command | What it does |
 | --- | --- |
@@ -75,7 +90,7 @@ components/       The frame, the four views and the icons
 hooks/            The place in the address, today, theme, cycles of a year
 i18n/locales/     All texts, one file per language
 lib/calendar/     The calculation of the cycles, names, selection and years
-lib/              Storage, preferences, language and date formats
+lib/              Storage, preferences, language, date formats, the two addresses and the move between them
 test/             Helpers for the tests of the page
 ```
 

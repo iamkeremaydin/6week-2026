@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Hepta_Slab } from "next/font/google";
+import { AddressGate } from "@/components/AddressGate";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
 import { BOOT_SCRIPT } from "@/lib/preferences";
 import "./globals.css";
@@ -32,9 +33,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
       <body suppressHydrationWarning>
-        <LanguageProvider>
-          {children}
-        </LanguageProvider>
+        <AddressGate>
+          <LanguageProvider>{children}</LanguageProvider>
+        </AddressGate>
       </body>
     </html>
   );

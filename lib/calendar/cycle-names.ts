@@ -5,7 +5,7 @@
  * Reading never writes. Everything that writes needs an explicit year, so names of one year cannot end up under another.
  */
 
-import { readStorage, removeStorage, writeStorage } from "@/lib/storage";
+import { listStorage, readStorage, removeStorage, writeStorage } from "@/lib/storage";
 import type { CycleLabels } from "./types";
 
 const NO_NAMES: CycleLabels = {};
@@ -22,8 +22,14 @@ const editedByYear = new Map<number, { stored: CycleLabels; edits: Edits; names:
 
 const listeners = new Set<() => void>();
 
-function getCycleNamesKey(year: number): string {
+export function getCycleNamesKey(year: number): string {
   return `cycle-names-${year}`;
+}
+
+/** All years with stored or unsaved names. Earlier versions of the calendar had more years than today. */
+export function getNamedYears(): number[] {
+  const stored = listStorage().flatMap((key) => /^cycle-names-(\d{4})$/.exec(key)?.[1] ?? []);
+  return [...new Set([...stored.map(Number), ...unsavedByYear.keys()])].sort();
 }
 
 /** Parses a stored value. Returns null when it is not a JSON object. */
@@ -111,11 +117,15 @@ export function saveCycleName(year: number, cycleNumber: number, name: string): 
   }
 }
 
-/** Brings back names that were removed, except where a cycle has a new one by now, for example from another tab. */
-export function restoreCycleNames(year: number, names: CycleLabels): void {
+/**
+ * Brings back names that were removed, or brings them from the old address, except where a cycle has another one by now.
+ * Returns how many cycles got a name.
+ */
+export function restoreCycleNames(year: number, names: CycleLabels): number {
   const current = getCycleNames(year);
   const missing = Object.entries(names).filter(([cycleNumber]) => !current[Number(cycleNumber)]);
   if (missing.length > 0) saveNames(year, missing);
+  return missing.length;
 }
 
 /**

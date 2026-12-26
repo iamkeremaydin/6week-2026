@@ -134,6 +134,10 @@ describe("changing the year while writing", () => {
     draft(6, "Last hours");
     vi.setSystemTime(new Date(2027, 0, 1, 0, 1));
     act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    // The new day waits until the field is left
+    expect(title()).toBe("2026");
+    expect(fields()[6]).toHaveValue("Last hours");
+    act(() => fields()[6].blur());
     await waitFor(() => expect(title()).toBe("2027"));
     expect(JSON.parse(stored(2026)!)).toEqual({ ...JSON.parse(STORED[2026]), 7: "Last hours" });
     expect(stored(2027)).toBe(STORED[2027]);

@@ -1,13 +1,18 @@
 "use client";
 
 import { startTransition, useCallback, useEffect, useState } from "react";
+import { getEdition } from "@/lib/address";
 import { formatPlace, parsePlace, type Place } from "@/lib/calendar/place";
 import { prefersReducedMotion } from "@/lib/motion";
 
 /** Where the visitor last asked to go. The page can still be on its way there. */
 const getLatest = () => parsePlace(window.location.search);
 
-const getUrl = (place: Place) => window.location.pathname + formatPlace(place);
+/** The archive stays the archive, also after a reload. */
+const getUrl = (place: Place) => {
+  const search = formatPlace(place);
+  return window.location.pathname + (getEdition() === "archive" ? `?archive=1${search.replace("?", "&")}` : search);
+};
 
 /** A name that is being written is saved when its field loses the focus. This is for when the field or the page is about to go. */
 const saveWriting = () => {
