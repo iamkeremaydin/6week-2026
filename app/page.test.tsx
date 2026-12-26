@@ -84,20 +84,20 @@ describe("displayed year", () => {
     vi.setSystemTime(new Date(2026, 11, 31, 23, 59));
     await openApp();
     expect(title()).toBe("Your 2026 plan");
-    expect(screen.getByText(/Week 4 of cycle 8\./)).toBeInTheDocument();
+    expect(screen.getByText(/week 4 of cycle 8\./)).toBeInTheDocument();
 
     vi.setSystemTime(new Date(2027, 0, 1, 0, 1));
     act(() => void window.dispatchEvent(new Event("focus")));
     // React may attach the focus listener just after the first paint; it then rereads the date itself
     await waitFor(() => expect(title()).toBe("Your 2027 plan"));
-    expect(screen.getByText(/Week 1 of cycle 1\./)).toBeInTheDocument();
+    expect(screen.getByText(/week 1 of cycle 1\./)).toBeInTheDocument();
   });
 
   it("marks the current cycle and week only in the year that contains today", async () => {
     await openApp();
-    expect(inCalendar().getByRole("heading", { name: /^Cycle 1\s*You are here$/ })).toBeInTheDocument();
+    expect(inCalendar().getByText("Today")).toBeInTheDocument();
     click("2026");
-    expect(screen.queryByText("You are here")).not.toBeInTheDocument();
+    expect(screen.queryByText("Today")).not.toBeInTheDocument();
     expect(screen.getByText("2026 is over.")).toBeInTheDocument();
 
     click(/Open the weeks of cycle 1$/);
@@ -111,7 +111,7 @@ describe("displayed year", () => {
 
   it("keeps the month in the displayed year and returns to today", async () => {
     await openApp();
-    click("See the days");
+    click("See it month by month");
     expect(await screen.findByRole("heading", { name: "January 2027" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Today" })).not.toBeInTheDocument();
     click("2026");

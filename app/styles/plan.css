@@ -1,6 +1,7 @@
 /*
- * The first level: the year as one shape, cut into its cycles.
- * Only the outer corners are round, so that the plates read as parts of one whole and not as separate cards.
+ * The first level: the number of the year, drawn on the true scale of its days.
+ * Each cycle is a slice. Its land carries a part of the number, and its rest week lets the light through.
+ * Wide windows read it from left to right, narrow ones from top to bottom.
  */
 @layer components {
   .stage[data-view="year"] {
@@ -12,7 +13,7 @@
 
   @media (min-width: 64rem) {
     .stage[data-view="year"] {
-      --gutter: clamp(2.5rem, 4.5vw, 6rem);
+      --gutter: clamp(2.5rem, 2.8vw, 4rem);
     }
   }
 
@@ -25,62 +26,25 @@
   }
 
   .plan {
-    --cut: 0.375rem;
-    --corner: 1.5rem;
-    padding: 1.25rem var(--gutter) 1.25rem;
+    padding: 0.25rem var(--gutter) 0;
   }
 
   .plan-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.5rem 1rem;
     padding-block-end: 1.5rem;
   }
 
-  .plan-head h1 {
-    font-family: var(--font-slab);
-    grid-column: 1 / -1;
-    font-size: clamp(2.25rem, 1.25rem + 3.4vw, 5.25rem);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.035em;
-  }
-
-  .plan-head > .pill-switch {
-    justify-self: start;
-    margin-block-start: 0.5rem;
-  }
-
   .plan-lead {
-    display: flex;
-    flex-wrap: wrap;
-    grid-column: 1 / -1;
-    align-items: baseline;
-    gap: 0.375rem 2rem;
-    color: var(--ink-2);
-    font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.5rem);
-    line-height: 1.35;
-    text-wrap: balance;
-  }
-
-  /* Takes the place of the invitation in a running year with goals */
-  .plan-lead > .plan-status {
-    font-size: clamp(1rem, 0.925rem + 0.3vw, 1.25rem);
+    font-size: 1.125rem;
+    line-height: 1.4;
     overflow-wrap: anywhere;
-    text-wrap: wrap;
-  }
-
-  /* The next rest week has a line of its own */
-  .status-next::before {
-    content: "\a";
-    white-space: pre;
+    text-wrap: pretty;
   }
 
   /* The link stands in its line without pushing the lines apart, but keeps the height of a control */
   .plan-status > .text-button {
     position: relative;
     min-block-size: 0;
+    font-weight: inherit;
     text-align: start;
     text-decoration-thickness: 1px;
   }
@@ -94,347 +58,260 @@
     translate: 0 -50%;
   }
 
-  /* The two colors of the bars, once, next to the words they stand for */
-  .plan-key {
-    font-size: 1rem;
+  /* The years stand in the line of the brand, as words and not as a control of their own */
+  .topbar > .brand {
+    margin-inline-end: auto;
   }
 
-  .plan-key > span {
-    white-space: nowrap;
-  }
-
-  .plan-key > [data-type="rest"] {
-    margin-inline-start: 0.375rem;
-  }
-
-  .plan-key > span::before {
-    content: "";
-    display: inline-block;
-    inline-size: 1.75rem;
-    block-size: 0.3125rem;
-    margin-inline-end: 0.5rem;
-    border-radius: 1px;
-    background: var(--bar-work);
-    vertical-align: 0.2em;
-  }
-
-  .plan-key > [data-type="rest"]::before {
-    inline-size: 0.875rem;
-    border-radius: 999px;
-    background: var(--bar-rest);
-  }
-
-  .pill-switch {
-    display: flex;
-    border-radius: 999px;
-    background: var(--field);
-  }
-
-  .pill-switch button {
-    min-block-size: var(--tap);
-    padding-inline: 0.875rem;
-    border: 1.5px solid transparent;
-    border-radius: 999px;
-    color: var(--ink-2);
-    font-size: 1rem;
-    font-weight: 500;
-  }
-
-  .pill-switch button[aria-pressed="true"] {
-    border-color: var(--ink);
-    background: var(--paper);
-    color: var(--ink);
-    font-weight: 700;
-  }
-
-  .text-button {
-    min-block-size: var(--tap);
-    border-radius: 8px;
-    color: var(--ink);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.25em;
-  }
-
-  .plates {
-    display: grid;
-    flex: 1;
-    gap: var(--cut);
-  }
-
-  .plate {
-    position: relative;
-    display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr);
-    padding: 1.25rem 1rem;
-    background: var(--plate);
-  }
-
-  .plate:first-child {
-    border-start-start-radius: var(--corner);
-    border-start-end-radius: var(--corner);
-  }
-
-  .plate:last-child {
-    border-end-start-radius: var(--corner);
-    border-end-end-radius: var(--corner);
-  }
-
-  /* Finished cycles step back: a lighter plate and secondary text, still above 4.5:1 */
-  .plate[data-state="past"] {
-    background: color-mix(in oklab, var(--plate) 50%, var(--paper));
-    color: var(--ink-2);
-  }
-
-  .plate[data-state="past"] .goal {
-    font-weight: 500;
-  }
-
-  .plate[data-state="current"] {
-    outline: 3px solid var(--ink);
-    outline-offset: -3px;
-  }
-
-  .plate[data-state="current"] .plate-open:focus-visible::after {
-    outline-offset: -9px;
-  }
-
-  .plate h2 {
-    display: contents;
-  }
-
-  .plate h2 > [aria-hidden] {
-    grid-row: span 2;
-    font-family: var(--font-slab);
-    font-size: 1.5rem;
-    font-weight: 400;
-    font-variant-numeric: lining-nums proportional-nums;
-    line-height: 1.4;
-    letter-spacing: -0.03em;
-  }
-
-  .plate h2 > small {
-    grid-column: 2;
-    justify-self: start;
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1.4;
-  }
-
-  /* The field and an invisible copy of its text share one place; the copy sets the height */
-  .goal {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-column: 2;
-    min-inline-size: 0;
-    margin: -0.375rem -0.5rem 0;
-    border-radius: 8px;
-    font-family: var(--font-slab);
-    font-size: 1.375rem;
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-  }
-
-  /* Long names get smaller letters, so that long words stay whole on phones */
-  .goal[data-long] {
-    font-size: 1.1875rem;
-  }
-
-  /* An empty goal is a line to write on, at least 3:1 */
-  .goal[data-text]::before {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    inset-inline: 0.5rem;
-    inset-block-end: 0.25rem;
-    border-block-end: 1px solid color-mix(in oklab, var(--ink-2) 75%, transparent);
-    pointer-events: none;
-  }
-
-  /* While writing, the ring around the field takes over */
-  .goal[data-text]:focus-within::before {
-    content: none;
-  }
-
-  /* The spaces at the end stand for the pencil, so that opening the field moves nothing */
-  .goal[data-text]::after {
-    content: attr(data-text) "\a0\a0\a0\a0\a0";
-    visibility: hidden;
-    white-space: pre-wrap;
-  }
-
-  .goal[data-text]::after,
-  .goal > * {
-    grid-area: 1 / 1;
-    min-inline-size: 0;
-    min-block-size: 2.75rem;
-    padding: 0.5rem 0.5rem;
-    overflow-wrap: anywhere;
-  }
-
-  .goal textarea {
-    inline-size: 100%;
-    block-size: 100%;
-    overflow: hidden;
-    border-radius: inherit;
+  .topbar > .pill-switch {
     background: none;
-    letter-spacing: inherit;
-    resize: none;
   }
 
-  .goal textarea::placeholder {
-    color: var(--ink-2);
-    font-weight: 400;
-    opacity: 1;
-  }
-
-  .goal textarea:focus {
-    background: var(--paper);
-    color: var(--ink);
-  }
-
-  /* A named goal is one button: the name and a pencil after its last word, never alone on a line */
-  .goal > button {
-    --pencil: max(1rem, 0.7em);
-    justify-self: start;
-    min-inline-size: var(--tap);
-    border-radius: inherit;
-    text-align: start;
-  }
-
-  .goal-end {
-    white-space: nowrap;
-  }
-
-  .goal-end svg {
-    display: inline-block;
-    inline-size: var(--pencil);
-    block-size: var(--pencil);
-    margin-inline-start: 0.4em;
-    color: var(--ink-2);
-    vertical-align: -0.08em;
-  }
-
-  /* The rest of the plate opens the cycle */
-  .plate-open {
-    display: grid;
-    grid-column: 2;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    align-self: end;
-    gap: 0.75rem;
-    text-align: start;
-  }
-
-  /* The chevron stands in the corner, so that the dates have the whole line */
-  .plate > .goal {
-    margin-inline-end: 1.25rem;
-  }
-
-  .plate-open::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-  }
-
-  .plate-open:focus-visible {
-    outline: none;
-  }
-
-  .plate .plate-open:focus-visible::after {
-    outline: 3px solid var(--ink);
-    outline-offset: -5px;
+  .topbar > .pill-switch button {
+    padding-inline: 0.5rem;
+    border: 0;
     border-radius: 8px;
+    background: none;
   }
 
-  .plate-dates {
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.35;
+  .topbar > .pill-switch button[aria-pressed="true"] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
   }
 
-  .plate-open svg {
-    position: absolute;
-    inset-block-start: 1.5rem;
-    inset-inline-end: 0.875rem;
-    color: var(--ink-2);
-  }
-
-  .rhythm {
-    display: flex;
-    grid-column: 1 / -1;
-    align-items: center;
-    gap: 0.25rem;
-    block-size: 0.3125rem;
-  }
-
-  .rhythm i {
-    block-size: 0.3125rem;
-  }
-
-  /* The closing cycle has no rest week; the free place says why */
-  .rhythm:has(> small) {
-    gap: 0.625rem;
-  }
-
-  .rhythm:has(> small) > .rhythm-work {
-    flex: 0 1 calc(var(--work) / (var(--work) + var(--rest-weeks)) * var(--length) * 100%);
-  }
-
-  .rhythm > small {
-    font-size: 0.875rem;
-    line-height: 0;
-    white-space: nowrap;
-  }
-
-  .rhythm-work {
-    flex: var(--work) 1 0;
-    border-radius: 1px;
-    background: linear-gradient(var(--ink) 0 0) 0 / calc(var(--done) * 100%) 100% no-repeat
-      var(--bar-work);
-  }
-
-  /* Behind today the bar is full, in the quieter ink of a finished cycle */
-  .plate[data-state="past"] .rhythm > i {
-    background: color-mix(in oklab, var(--ink-2) 75%, var(--plate));
-  }
-
-  .rhythm-rest {
-    flex: var(--rest-weeks) 1 0;
-    border-radius: 999px;
-    background: var(--bar-rest);
-  }
-
-  .rhythm[data-resting] .rhythm-rest {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-  }
-
-  /* On phones finished cycles give their room to the current one. Their bar has nothing left to say. */
   @media (max-width: 39.99rem) {
-    .plate[data-state="past"] .rhythm {
+    .topbar .mark {
       display: none;
     }
 
-    /* Without the bar, the part below the goal that opens the cycle still is 44px high */
-    .plate[data-state="past"] {
-      padding-block-end: 1.4375rem;
+    .topbar .language-button {
+      padding-inline: 0.5rem;
     }
   }
 
+  /* From top to bottom: a day has a fixed height */
+  .slices {
+    --day: 1.95px;
+    --drawing: 7rem;
+    --stroke: 1.75rem;
+  }
+
+  .months {
+    display: none;
+  }
+
+  .slice {
+    --work-share: calc((var(--span) - var(--rest)) / var(--span) * 100%);
+    --rest-share: calc(var(--rest) / var(--span) * 100%);
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--drawing) minmax(0, 1fr);
+    column-gap: 1rem;
+    min-block-size: calc(var(--span) * var(--day));
+  }
+
+  /* The land of the whole cycle, cut off where the rest week begins. The number runs on below the cut. */
+  .slice-land {
+    position: relative;
+    overflow: hidden;
+    background: var(--land);
+    clip-path: inset(0 0 var(--rest-share) 0);
+  }
+
+  .slice-land > svg {
+    position: absolute;
+    inset-block-start: calc(var(--offset) / var(--span) * -100% + var(--stroke) / 2);
+    inset-inline-start: calc(var(--stroke) / 2);
+    inline-size: calc(100% - var(--stroke));
+    max-inline-size: none;
+    block-size: calc(var(--digit) / var(--span) * 100% - var(--stroke));
+    overflow: visible;
+  }
+
+  .slice-land path {
+    fill: none;
+    stroke: var(--figure);
+    stroke-width: var(--stroke);
+    stroke-miterlimit: 8;
+    vector-effect: non-scaling-stroke;
+    transition: stroke 450ms;
+  }
+
+  /* A name gives its part of the year the full color */
+  .slice[data-named] path {
+    stroke: var(--figure-named);
+  }
+
+  /* The weeks, as fine as the lines between fields */
+  .slice-land > i {
+    position: absolute;
+    inset-block-start: calc(var(--at) / var(--span) * 100%);
+    inset-inline: 0;
+    block-size: 1px;
+    background: var(--rest-light);
+    opacity: 0.7;
+  }
+
+  /* A rest week runs through the number and past the names, up to the edges of the page */
+  .slice-rest {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: calc(var(--gutter) * -1);
+    block-size: var(--rest-share);
+    background: var(--rest-light);
+  }
+
+  .slice-rest > span {
+    display: none;
+  }
+
+  .slice-text {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    min-inline-size: 0;
+    padding-block-end: calc(var(--rest) * var(--day));
+  }
+
+  .slice .goal {
+    inline-size: calc(100% + 1rem);
+    margin-block: -0.625rem 0;
+    font-family: inherit;
+    font-size: 1.125rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .slice .goal[data-long] {
+    font-size: 1.0625rem;
+  }
+
+  /* A button centers its text and a field does not. With the same space above, a name and a prompt share one line. */
+  .slice .goal[data-text]::after,
+  .slice .goal > * {
+    padding-block: max(0.5rem, (2.75rem - 1lh) / 2);
+  }
+
+  /* The next cycle to name asks for it with a stronger line than the others */
+  .slice[data-next] .goal::before {
+    border-block-end: 2px solid var(--ink);
+  }
+
+  .slice[data-next] .goal textarea::placeholder {
+    color: var(--ink);
+  }
+
+  .slice-open {
+    color: var(--ink-2);
+    font-size: 1rem;
+    font-variant-numeric: lining-nums proportional-nums;
+    line-height: 1.35;
+    text-align: start;
+  }
+
+  .slice-open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .slice-open:focus-visible {
+    outline: none;
+  }
+
+  .slice-open:focus-visible::after {
+    inset-block-end: var(--rest-share);
+    outline: 3px solid var(--ink);
+    outline-offset: 1px;
+  }
+
+  .slice[data-state="past"] .goal {
+    color: var(--ink-2);
+  }
+
+  /* A finished cycle without a name shows its dates only. Its field waits below them for the pointer or the keyboard. */
+  .slice[data-over]:not([data-named]) .goal {
+    order: 1;
+    margin-block-start: 0;
+  }
+
+  .slice[data-over]:not([data-named]) .goal:not(:focus-within) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Today is one thin line across its slice, with its word on the side that has room */
+  .today {
+    position: absolute;
+    inset-block-start: calc(var(--at) / var(--span) * 100%);
+    inset-inline-start: -0.375rem;
+    z-index: 1;
+    inline-size: calc(var(--drawing) + 0.75rem);
+    block-size: 2px;
+    background: var(--ink);
+    pointer-events: none;
+  }
+
+  .today > span {
+    position: absolute;
+    inset-inline-start: 0.375rem;
+    padding-inline: 0.375rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.375rem;
+    white-space: nowrap;
+  }
+
+  .today[data-side="before"] > span {
+    inset-block-end: 0;
+  }
+
   @media (hover: hover) {
-    .plate:has(.plate-open:hover) {
-      background: color-mix(in oklab, var(--plate), var(--ink) 7%);
+    .slice-land {
+      transition: background-color 150ms;
     }
 
-    .goal:hover textarea:not(:focus),
-    .goal > button:hover {
-      background: color-mix(in oklab, var(--paper) 55%, transparent);
+    .slice:has(.slice-open:hover) .slice-land {
+      background: color-mix(in oklab, var(--land), var(--ink) 7%);
     }
+
+    .slice-open:hover .slice-dates {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    .slice[data-over]:not([data-named]):hover .goal {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Eight pencils at once would be louder than the names, so they wait for the pointer and take no room */
+    .slice .goal-end > svg {
+      position: absolute;
+      margin-block-start: 0.2em;
+    }
+
+    .slice .goal[data-text]::after {
+      content: attr(data-text) "\a0";
+    }
+
+    .slice:not(:hover) .goal:not(:focus-within) .goal-end > svg {
+      opacity: 0;
+    }
+  }
+
+  .plan-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-block: 0.75rem;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
   }
 
   .plan-links {
@@ -449,197 +326,206 @@
     text-decoration-thickness: 1px;
   }
 
-  .plan-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.25rem 2rem;
-    padding-block-start: 1.25rem;
-    color: var(--ink-2);
-    overflow-wrap: anywhere;
-  }
-
   @media (min-width: 40rem) {
-    .plan {
-      --cut: 0.5rem;
-      --corner: 2rem;
-    }
-
-    .plan-head {
-      align-items: end;
-    }
-
-    .plan-head h1 {
-      grid-column: 1;
-    }
-
-    .plan-head > .pill-switch {
-      grid-area: 1 / 2 / span 2;
-      margin: 0;
-    }
-
     .plan-lead {
-      grid-column: 1;
+      font-size: 1.25rem;
     }
 
-    .plates {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-auto-rows: minmax(min-content, 1fr);
+    .slices {
+      --day: 2.2px;
+      --drawing: 14rem;
+      --stroke: 3.25rem;
     }
 
-    .plate {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto minmax(1.5rem, 1fr);
-      padding: 1.25rem 1.5rem 1.5rem;
+    .slice {
+      column-gap: 2rem;
     }
 
-    .plate:nth-child(n) {
-      border-radius: 0;
+    .slice .goal {
+      font-size: 1.5rem;
     }
 
-    .plate:first-child {
-      border-start-start-radius: var(--corner);
-    }
-
-    .plate:nth-child(2) {
-      border-start-end-radius: var(--corner);
-    }
-
-    .plate:nth-child(7) {
-      border-end-start-radius: var(--corner);
-    }
-
-    .plate:nth-child(8) {
-      border-end-end-radius: var(--corner);
-    }
-
-    .plate h2 {
-      display: flex;
-      align-items: baseline;
-      gap: 0.75rem;
-    }
-
-    .plate h2 > [aria-hidden] {
-      font-size: clamp(1.25rem, 1rem + 0.4vw, 1.75rem);
-      line-height: 1.2;
-    }
-
-    .plate > .goal {
-      margin-inline-end: -0.5rem;
-    }
-
-    .plate-open svg {
-      inset-block-start: 1.75rem;
-      inset-inline-end: 1.375rem;
-    }
-
-    .goal {
-      grid-column: 1;
-      margin-block-start: 0.25rem;
-      font-size: clamp(1.5rem, 0.95rem + 0.95vw, 2.25rem);
-      line-height: 1.2;
-    }
-
-    .goal[data-long] {
-      font-size: clamp(1.125rem, 0.85rem + 0.45vw, 1.5rem);
-    }
-
-    .plate-open {
-      grid-column: 1;
-    }
-
-    .plate-dates {
-      font-size: clamp(1.0625rem, 0.72rem + 0.5vw, 1.375rem);
+    .slice .goal[data-long] {
+      font-size: 1.375rem;
     }
   }
 
-  @media (min-width: 64rem) {
-    .plan {
-      padding-block-start: 1rem;
-    }
-
+  /* From left to right: the days share the width, and the number takes the height that is left */
+  @media (min-width: 75rem) {
     .plan-head {
       padding-block-end: 2rem;
     }
 
-    .plates {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+    .plan-lead {
+      font-size: clamp(1.375rem, 1.1rem + 0.35vw, 1.625rem);
     }
 
-    .plate:nth-child(n) {
-      border-radius: 0;
+    .months {
+      display: grid;
+      color: var(--ink-2);
+      font-size: 0.9375rem;
     }
 
-    .plate:first-child {
-      border-start-start-radius: var(--corner);
+    /* A tick at the first day of each month */
+    .months > span {
+      padding: 0 0 0.25rem 0.375rem;
+      border-inline-start: 1px solid var(--line);
+      line-height: 1.3;
     }
 
-    .plate:nth-child(4) {
-      border-start-end-radius: var(--corner);
+    .slices {
+      --stroke: clamp(4rem, 5.25vw, 8rem);
+      display: grid;
+      flex: 1;
+      grid-template-columns: var(--tracks);
+      grid-template-rows: minmax(15rem, 1fr) auto;
     }
 
-    .plate:nth-child(5) {
-      border-end-start-radius: var(--corner);
+    /* Without subgrid only a very long name makes its part of the number shorter than the others */
+    .slice {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(15rem, 1fr) auto;
+      grid-template-rows: subgrid;
+      grid-row: span 2;
+      min-block-size: 0;
     }
 
-    .plate:nth-child(8) {
-      border-end-end-radius: var(--corner);
+    .slice-land {
+      clip-path: inset(0 var(--rest-share) 0 0);
+    }
+
+    .slice-land > svg {
+      inset-block-start: calc(var(--stroke) / 2);
+      inset-inline-start: calc(var(--offset) / var(--span) * -100% + var(--stroke) / 2);
+      inline-size: calc(var(--digit) / var(--span) * 100% - var(--stroke));
+      block-size: calc(100% - var(--stroke));
+    }
+
+    .slice-land > i {
+      inset-block: 0;
+      inset-inline: calc(var(--at) / var(--span) * 100%) auto;
+      inline-size: 1px;
+      block-size: auto;
+    }
+
+    .slice-rest {
+      inset-block: 0;
+      inset-inline: auto 0;
+      inline-size: var(--rest-share);
+      block-size: auto;
+    }
+
+    /* The next rest week says what the light is */
+    .slice-rest > span {
+      position: absolute;
+      inset: 0 0 7.5rem;
+      display: grid;
+      place-items: center;
+      color: var(--ink-2);
+      font-size: 0.875rem;
+      line-height: 1;
+      white-space: nowrap;
+      writing-mode: vertical-rl;
+    }
+
+    .slice-text {
+      min-block-size: 7.5rem;
+      padding: 0.75rem var(--rest-share) 0.5rem 0.375rem;
+    }
+
+    .slice:first-child .slice-text {
+      padding-inline-start: 0;
+    }
+
+    /* The last cycle is short, so its text may use the margin of the page */
+    .slice:last-child .slice-text {
+      margin-inline-end: calc(var(--gutter) * -0.75);
+    }
+
+    .slice:last-child .goal[data-text]::before {
+      inset-inline-end: calc(var(--gutter) * 0.75 + 0.5rem);
+    }
+
+    .slice .goal {
+      font-size: clamp(1.0625rem, 0.45rem + 0.89vw, 1.625rem);
+    }
+
+    .slice .goal[data-long] {
+      font-size: clamp(1.0625rem, 0.6rem + 0.5vw, 1.25rem);
+    }
+
+    .slice-open {
+      font-size: clamp(0.875rem, 0.45rem + 0.45vw, 1rem);
+      letter-spacing: -0.02em;
+    }
+
+    .slice-open:focus-visible::after {
+      inset-block-end: 0;
+      inset-inline-end: var(--rest-share);
+    }
+
+    .today {
+      inset-block: 0;
+      inset-inline-start: calc(var(--at) / var(--span) * 100%);
+      grid-row: 1 / 2;
+      inline-size: 2px;
+      block-size: auto;
+    }
+
+    .today > span {
+      inset-block-start: 0;
+      inset-inline-start: 0;
+    }
+
+    .today[data-side="before"] > span {
+      inset-block-end: auto;
+      inset-inline: auto 0;
     }
   }
 }
 
-/* The introduction: one shape, its cycles part, they settle and their contents appear */
+/* The introduction: the whole number, then the rest weeks open through it one after the other, then the words */
 @layer components {
-  .plan-year[data-intro] .plate {
-    transition: translate 600ms var(--ease);
+  .intro-skip:not(:focus-visible) {
+    clip-path: inset(50%);
   }
 
-  .plan-year[data-intro] .plate > * {
+  .intro-skip {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: var(--gutter);
+    z-index: 2;
+  }
+
+  .plan-year[data-intro] .slice-land,
+  .plan-year[data-intro] .slice-rest {
+    transition: clip-path 380ms var(--ease) calc(var(--index) * 35ms);
+  }
+
+  .plan-year[data-intro="1"] .slice-land {
+    clip-path: inset(0);
+  }
+
+  .plan-year[data-intro="1"] .slice-rest {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .plan-year[data-intro="2"] .slice-rest,
+  .plan-year[data-intro="3"] .slice-rest {
+    clip-path: inset(0);
+  }
+
+  @media (min-width: 75rem) {
+    .plan-year[data-intro="1"] .slice-rest {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  .plan-year[data-intro] :is(.slice-text, .months, .today, .slice-rest > span) {
     transition: opacity 450ms;
   }
 
-  .plan-year:is([data-intro="1"], [data-intro="2"]) .plate > * {
+  .plan-year:is([data-intro="1"], [data-intro="2"]) :is(.slice-text, .months, .today, .slice-rest > span) {
     opacity: 0;
   }
-
-  .plate {
-    --from-middle-x: 0;
-    --from-middle-y: calc(var(--place) - 3.5);
-  }
-
-  .plan-year[data-intro="1"] .plate {
-    translate: calc(var(--from-middle-x) * -1 * var(--cut)) calc(var(--from-middle-y) * -1 * var(--cut));
-  }
-
-  .plan-year[data-intro="2"] .plate {
-    translate: calc(var(--from-middle-x) * 1rem) calc(var(--from-middle-y) * 0.5rem);
-  }
-}
-
-.plate:nth-child(1) { --place: 0; }
-.plate:nth-child(2) { --place: 1; }
-.plate:nth-child(3) { --place: 2; }
-.plate:nth-child(4) { --place: 3; }
-.plate:nth-child(5) { --place: 4; }
-.plate:nth-child(6) { --place: 5; }
-.plate:nth-child(7) { --place: 6; }
-.plate:nth-child(8) { --place: 7; }
-
-@media (min-width: 40rem) and (max-width: 63.99rem) {
-  .plate:nth-child(odd) { --from-middle-x: -0.5; }
-  .plate:nth-child(even) { --from-middle-x: 0.5; }
-  .plate:nth-child(-n + 2) { --from-middle-y: -1.5; }
-  .plate:nth-child(n + 3):nth-child(-n + 4) { --from-middle-y: -0.5; }
-  .plate:nth-child(n + 5):nth-child(-n + 6) { --from-middle-y: 0.5; }
-  .plate:nth-child(n + 7) { --from-middle-y: 1.5; }
-}
-
-@media (min-width: 64rem) {
-  .plate:nth-child(4n + 1) { --from-middle-x: -1.5; }
-  .plate:nth-child(4n + 2) { --from-middle-x: -0.5; }
-  .plate:nth-child(4n + 3) { --from-middle-x: 0.5; }
-  .plate:nth-child(4n) { --from-middle-x: 1.5; }
-  .plate:nth-child(-n + 4) { --from-middle-y: -0.5; }
-  .plate:nth-child(n + 5) { --from-middle-y: 0.5; }
 }

@@ -59,6 +59,36 @@
   --band: oklch(0.89 0.07 70);
 }
 
+/*
+ * The year has colors of its own, because it is seen from above: straw-colored land, the green of what grows on it,
+ * and rest weeks as the open light between, which is deep shade at night. They also apply before the first level has loaded.
+ */
+:root:not(:has(.stage:not([data-view="year"]))) {
+  --paper: oklch(0.262 0.016 178);
+  --paper-work: var(--paper);
+  --ink: oklch(0.955 0.014 96);
+  --ink-2: oklch(0.82 0.02 115);
+  --line: oklch(0.66 0.024 150);
+  --field: oklch(0.32 0.02 160);
+  --land: oklch(0.32 0.02 160);
+  --figure: oklch(0.485 0.05 164);
+  --figure-named: oklch(0.625 0.075 165);
+  --rest-light: oklch(0.212 0.014 184);
+  --rest-line: var(--figure-named);
+}
+
+:root[data-theme="light"]:not(:has(.stage:not([data-view="year"]))) {
+  --paper: oklch(0.966 0.009 104);
+  --ink: oklch(0.28 0.035 185);
+  --ink-2: oklch(0.45 0.03 180);
+  --line: oklch(0.59 0.03 175);
+  --field: oklch(0.92 0.02 100);
+  --land: oklch(0.92 0.036 94);
+  --figure: oklch(0.8 0.056 161);
+  --figure-named: oklch(0.67 0.078 167);
+  --rest-light: oklch(0.998 0.002 96);
+}
+
 @media (min-width: 48rem) {
   :root {
     --gutter: 1.5rem;

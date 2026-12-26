@@ -37,7 +37,7 @@ describe("the introduction on a first visit", () => {
   it.each([
     ["the button", () => click("Skip animation")],
     ["Escape", () => fireEvent.keyDown(document.body, { key: "Escape" })],
-    ["a press on the calendar", () => fireEvent.pointerDown(document.querySelector(".plate")!)],
+    ["a press on the calendar", () => fireEvent.pointerDown(document.querySelector(".slice")!)],
   ])("is skipped at once with %s", async (_, skip) => {
     await openApp();
     expect(step()).toBe("1");
@@ -57,7 +57,7 @@ describe("the introduction on a first visit", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce"), addEventListener() {}, removeEventListener() {} }));
     await openApp();
     expect(step()).toBeUndefined();
-    click("Watch the year divide");
+    click("Replay the opening");
     expect(step()).toBeUndefined();
   });
 
@@ -103,7 +103,7 @@ describe("the introduction for a returning visitor", () => {
   it("replays from the link under the year", async () => {
     localStorage.setItem(KEY, "true");
     await openApp();
-    click("Watch the year divide");
+    click("Replay the opening");
     expect(step()).toBe("1");
     expect(window.scrollTo).toHaveBeenCalled();
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();

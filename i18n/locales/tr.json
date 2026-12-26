@@ -8,14 +8,16 @@
   },
   "plan": {
     "title": "{year} planın",
-    "invitation": "Bir yıl, {count} döngü. Her birine bir hedef ver.",
+    "ahead": "{year} yılında {workWeeks} hafta çalışıp {restWeeks} hafta dinleneceksin. İlk dinlenme haftası {range}. Her {workWeeks} haftalık dönem için ne yapacağını yaz.",
+    "running": "{year} yılında {workWeeks} hafta çalışıp {restWeeks} hafta dinleniyorsun. Her {workWeeks} haftalık dönem için ne yapacağını yaz.",
     "cycles": "{year} yılının döngüleri",
-    "now": "Bugün buradasın",
+    "today": "Bugün",
+    "past": "Geçti",
+    "write": "Buraya yaz",
+    "restWeek": "Dinlenme haftası, {range}",
     "closing": "Yılın kapanışı",
     "open": "{number}. döngünün haftalarını aç",
-    "rhythm": "<work>{workWeeks} hafta iş</work>, <rest>{restWeeks} hafta dinlenme</rest>",
-    "done": "Tamamlandı",
-    "days": "Günleri gör"
+    "days": "Ay ay gör"
   },
   "cycleLevel": {
     "back": "Geri:",
@@ -27,12 +29,11 @@
     "agenda": "Ajandada aç"
   },
   "status": {
-    "today": "Bugün, {date}: <open>{position}.</open>",
+    "today": "Bugün {date}. <open>{type, select, rest {{cycle}. döngünün dinlenme haftasındasın} other {{cycle}. döngünün {week}. haftasındasın}}.</open>",
     "nextRest": "Sonraki dinlenme haftası {range}.",
-    "noRestLeft": "{year} yılında dinlenme haftası kalmadı.",
+    "yearEnds": "{days, plural, =0 {Bugün {year} yılının son günü.} other {{year} yılının bitmesine #\u00a0gün\u00a0var.}}",
     "planYear": "{year} yılını planla",
-    "starts": "{days, plural, =1 {{year} yarın başlıyor.} other {{year} yılının başlamasına # gün var.}}",
-    "firstRest": "İlk dinlenme haftası {range}.",
+    "starts": "{days, plural, =1 {{year} yılı yarın başlıyor.} other {{year} yılının başlamasına #\u00a0gün\u00a0var.}}",
     "over": "{year} yılı bitti."
   },
   "views": {
@@ -121,7 +122,7 @@
     "repeatTitle": "Yeniden başla",
     "repeatText": "Her yıl 1. döngüyle başlar. Yazdığın hedefler yalnızca bu tarayıcıda saklanır.",
     "legend": "Şekillerin anlamı",
-    "replay": "Yılın bölünüşünü izle",
+    "replay": "Açılış animasyonunu oynat",
     "skip": "Animasyonu geç",
     "shapes": {
       "work": "Çalışma",
