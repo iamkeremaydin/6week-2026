@@ -92,7 +92,7 @@ export function AgendaView({
     .filter(({ weeks }) => weeks.length > 0);
 
   return (
-    <div className="agenda">
+    <div>
       {hasPast && (
         <div className="agenda-options">
           <label className="check">

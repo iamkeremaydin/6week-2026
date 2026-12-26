@@ -30,7 +30,7 @@ These are design judgments. They have not been tested with people.
 
 ## Frame
 
-- One sheet on a quiet ground: at most 90rem wide and 66rem high, with a margin of 2rem at the sides and a radius of 1.5rem. Inner padding 3rem, 1.75rem up to 67.5rem, 1.25rem up to 42rem.
+- One sheet on a quiet ground: at most 90rem wide and 66rem high, with a margin of 2rem at the sides and a radius of 1.5rem. Inner padding 3rem, and 1.75rem up to 67.5rem.
 - Fixed rows: bar, head, year strip, content. **Only the content scrolls.** Head and strip have a fixed height, so no control moves between views.
 - **Bar:** product name, navigation (Year, Month, Agenda and the two years), then language and theme together in one quiet place.
 - **Head:** the title, one line of facts where there is something to add, and on the right "Today" and the arrows. The arrows are always last. Month and Agenda add the filter.
@@ -82,8 +82,9 @@ OKLCH roles in `app/styles/tokens.css`. The neutrals have a chroma below .01.
 | --- | --- |
 | `--ground`, `--sheet` | Behind the frame, the frame |
 | `--lit`, `--press` | Selected and quiet controls, their pressed state |
-| `--ink`, `--ink-2` | Text, quieter text. Ink fills mean "today" |
-| `--line`, `--hair`, `--bar`, `--mark` | Outlines of controls, dividers, bars of work, weeks of work in the Year view |
+| `--ink`, `--ink-2`, `--faint` | Text, quieter text, weeks that a filter sets back. Ink fills mean "today" |
+| `--line`, `--bar`, `--mark` | Outlines of controls, bars of work, weeks of work in the Year view |
+| `--dock` | The bar at the bottom of phones |
 | `--rest`, `--rest-ink`, `--rest-mark` | The week of rest: surface, text on it, small marks |
 
 - Grey ground or an ink bar means selected. Blue and round means rest. An ink fill means today. Color is never the only signal ([WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)): rest is also last, round and named in words.
@@ -112,7 +113,7 @@ Plain sentences that state a fact or an action. Turkish is written, not translat
 
 - Changing the view turns the selected cycle into its new form, and the other cycles of the year into their parts of the strip and back (360ms). Another month or cycle in the same view fades in (200ms), without that animation, so that quick clicks on the arrows all count. The pictures of a transition let clicks through.
 - The back button of the browser changes the view at once, because browsers may animate that themselves.
-- The page does not animate when it opens. `prefers-reduced-motion: reduce` removes all movement.
+- The page does not animate when it opens. `prefers-reduced-motion: reduce` removes all movement, and the view then changes without preparing a transition.
 
 ## Access
 
@@ -132,8 +133,8 @@ Baseline: Safari 16.4, Chrome 111, Firefox 128. CSS nesting is not used, because
 
 ## Code
 
-- `app/styles/`: `tokens.css`, `base.css` for elements, `frame.css` for bar, head and strip, `cycle-parts.css` for what a cycle looks like everywhere, then one file per view.
+- `app/styles/`: `tokens.css`, `base.css` for elements and the few browser defaults that are taken away, `frame.css` for bar, head and strip, `cycle-parts.css` for what a cycle looks like everywhere, then one file per view.
 - `lib/calendar/place.ts` reads and writes the address (`?year=2027&cycle=3&view=month&month=5`), `lib/calendar/selection.ts` decides which cycle and month it means, `hooks/usePlace.ts` keeps both in the history: another view adds an entry, another place in the same view replaces it. The year of today stays out of the address, so the calendar moves on by itself at New Year.
 - Saved data keeps its keys and formats, see `.claude/rules/stored-data.md`.
-- Dates come only from `lib/calendar/cycle-logic.ts`. The interface never calculates cycles itself.
+- Dates come only from `lib/calendar/cycle-logic.ts`. The interface never calculates cycles itself. The names of months and weekdays come from the browser (`lib/i18n/dateFormats.ts`).
 - An inline script in the document head sets the theme and language before the first paint.

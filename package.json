@@ -2,6 +2,7 @@
   "name": "6week-calendar",
   "version": "0.1.0",
   "private": true,
+  "description": "A calendar that divides a year into 8 cycles: six weeks of work, then one week of rest",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

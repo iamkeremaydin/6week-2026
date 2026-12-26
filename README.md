@@ -1,35 +1,49 @@
 # 6+1 Week Cycle Calendar
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.5-black)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.3-blue)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.3-38bdf8)](https://tailwindcss.com/)
-
-A year in 8 cycles: six weeks of work, one week of rest, and a goal for each cycle. In Turkish and English.
+A calendar that divides a year into 8 cycles: six weeks of work, then one week of rest. You give each cycle the name of what you want to get done. In English and Turkish.
 
 **Live:** https://6week-2026.vercel.app/
 
-![The year 2027 in eight cycles with their goals and dates](docs/year.png)
+![The year 2027: eight cycles with their names, dates and weeks](docs/year.png)
 
-| One cycle, day by day | A month and its goals |
+## Who it helps
+
+People who want to plan a year in a few large parts, with the rest planned in from the start. It answers two questions: what is this part of the year for, and when is the next rest week? It is not a task list or an appointment calendar.
+
+## The method
+
+Work 6 weeks, rest 1, repeat. Weeks begin on Monday, and the first and last week are cut at the edges of the year. In 2026 and 2027 this gives seven cycles of seven weeks and a closing one of four, which ends with the year.
+
+## How to use it
+
+1. **Year** shows the 8 cycles. Type a name into a row: Enter saves it, Escape cancels.
+2. The dates of a cycle open **Cycle**: its weeks day by day, or on a phone as a list.
+3. **Month** shows which cycle the days of a month belong to.
+4. **Agenda** lists the coming weeks. Open one to see how far away it is.
+
+The cycle you select goes along from view to view, and its name can be changed in all of them. An empty field removes the name, and for 8 seconds you can undo that. Month and Agenda can show only work or only rest weeks. The buttons at the top change the language and the light or dark theme.
+
+In the last cycle of 2026 the calendar opens on 2027, unless 2026 has names.
+
+| One cycle | One month |
 | --- | --- |
-| ![Cycle 5 with its seven weeks](docs/cycle.png) | ![July 2027, shared by two goals](docs/month.png) |
+| ![Cycle 5 with its seven weeks](docs/cycle.png) | ![July 2027, shared by two cycles](docs/month.png) |
 
-## What it does
+## Where your data is
 
-- **Year:** the 8 cycles with their goals and dates, each as six weeks of work and one of rest.
-- **Cycle:** the days of one cycle, week by week. A week opens its month.
-- **Month:** the weeks of a month, grouped by goal, and how many days each goal gets.
-- **Agenda:** the coming weeks as a list, each with its details.
-- **One selection:** the cycle you open stays selected in every view. On larger screens a small strip of the year shows where it is, and leads to the others.
-- **Goals:** type one into a cycle in any view. Enter saves, Escape cancels. An empty field removes the goal, and for a few seconds you can undo that.
-- **Filter:** only work or only rest weeks, in the month and the agenda.
-- 2026 and 2027, each planned on its own. In the last cycle of 2026 the calendar opens on 2027, unless you have goals in 2026. Light and dark (default).
-- Made for phones and desktops, and for use with a keyboard.
+Names, language and theme are kept in the `localStorage` of your browser. There is no account, and the app sends them nowhere. If the browser does not save data, the page says so.
 
-Goals, language and theme stay in your browser; there is no account and no server that stores them. The address holds only the place, so a link such as `?year=2027&cycle=3` can be saved or shared without the goals.
+The address holds only the place, such as `?year=2027&cycle=3`, so a link can be shared without the names.
 
-## Run it
+## Limits
+
+- Only 2026 and 2027.
+- Names stay in one browser: no sync, no export. Clearing the browser's data deletes them.
+- One name of up to 80 characters per cycle.
+- The rhythm is always 6 + 1.
+- Tested in Chromium, WebKit and Firefox on a desktop computer, not yet on real phones or with screen readers.
+
+## Run and test it
 
 Requires Node.js 26.
 
@@ -44,45 +58,26 @@ Then open http://localhost:3000.
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Development server |
 | `npm run build`, `npm start` | Production build, and serving it |
-| `npm test` | Unit tests and tests of the whole page (Vitest) |
-| `npm run test:ui`, `npm run test:coverage` | The same with an interface, or with a coverage report |
+| `npm test` | Tests of the calculation and of the whole page (Vitest). Add `-- --run` to run them once |
 | `npm run lint` | ESLint |
 | `npm run knip` | Finds unused files, exports and dependencies |
-| `npm run analyze` | Shows what is in the bundle |
+
+There are no browser tests in the repository.
 
 ## Structure
 
 ```
-app/                  The page, its layout and the tests of the whole page
-  styles/             Design tokens, and one file per area
-components/
-  calendar/           The frame (CalendarView, MainNav, PlaceHead, YearStrip) and the views:
-                      YearView, CycleView, MonthView, AgendaView
-  icons/
-hooks/                Cycles of each year, the place in the address, theme
-i18n/locales/         All texts, one file per language
-lib/
-  calendar/           The calculation (cycle-logic.ts), the selection, helpers for weeks, years on offer
-  context/, i18n/     Goals, language and date formats
-  storage.ts, preferences.ts   What is kept in the browser
-test/                 Helpers for tests that render the page
-instrumentation.ts    Tracing with OpenTelemetry on Vercel
+app/              The page, its styles, and the tests of the whole page
+components/       The frame, the four views and the icons
+hooks/            The place in the address, today, theme, cycles of a year
+i18n/locales/     All texts, one file per language
+lib/calendar/     The calculation of the cycles, names, selection and years
+lib/              Storage, preferences, language and date formats
+test/             Helpers for the tests of the page
 ```
 
-## Change it
+Built with Next.js, React and TypeScript. The page is static.
 
-- **Colors:** roles in `app/styles/tokens.css`, one value per theme and for rest weeks. [DESIGN.md](./DESIGN.md) explains them.
-- **Texts:** `i18n/locales/en.json` and `tr.json`. A missing key is a type error.
-- **Years:** `lib/calendar/years.ts`. The calculation works for any year.
-- **Rhythm:** `workWeeks` and `restWeeks` in `app/page.tsx`.
-
-## More
-
-- [DESIGN.md](./DESIGN.md): the idea behind the interface, and its rules
+- [DESIGN.md](./DESIGN.md): the decisions behind the interface, and its rules
 - [CONTRIBUTING.md](./CONTRIBUTING.md): how to work on the code
-
-## License
-
-MIT

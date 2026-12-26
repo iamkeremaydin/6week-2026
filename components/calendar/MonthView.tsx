@@ -130,7 +130,7 @@ export function MonthView({
                 data-cycle={cycleNumber}
                 data-selected={isSelected || undefined}
               >
-                <div role="row" className="cycle-group-head">
+                <div role="row">
                   <div role="rowheader" aria-colspan={8}>
                     <CycleHead
                       cycle={cycle}
