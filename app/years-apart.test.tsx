@@ -114,6 +114,30 @@ describe("changing the year while writing", () => {
     expect(names()[4]).toBe("Before the reload");
     expect(stored(2026)).toBe(STORED[2026]);
   });
+
+  // A screen reader presses a button without moving the focus
+  it("keeps the text when the field never loses the focus", async () => {
+    store({ 2026: STORED[2026] });
+    await openApp();
+    draft(2, "Written in 2027");
+    click("2026");
+    expect(names()[2]).toBe("Yaz planı");
+    expect(stored(2027)).toBe('{"3":"Written in 2027"}');
+    expect(stored(2026)).toBe(STORED[2026]);
+  });
+
+  it("keeps the text for 2026 when 2027 begins", async () => {
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 59));
+    store(STORED);
+    await openApp();
+    expect(title()).toBe("2026");
+    draft(6, "Last hours");
+    vi.setSystemTime(new Date(2027, 0, 1, 0, 1));
+    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    await waitFor(() => expect(title()).toBe("2027"));
+    expect(JSON.parse(stored(2026)!)).toEqual({ ...JSON.parse(STORED[2026]), 7: "Last hours" });
+    expect(stored(2027)).toBe(STORED[2027]);
+  });
 });
 
 describe("two tabs", () => {

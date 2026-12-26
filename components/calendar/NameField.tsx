@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import { PencilIcon } from "@/components/icons";
@@ -18,7 +18,7 @@ interface NameFieldProps {
 
 /**
  * The name of a cycle: a text field that looks like text.
- * Enter and leaving the field save, Escape cancels, and an empty field removes the name.
+ * Enter and leaving the field save, and so does taking the field away. Escape cancels, and an empty field removes the name.
  * In a list of cycles, a first name moves on to the next cycle without one.
  */
 export function NameField({ cycleNumber, isOver, onSelect }: NameFieldProps) {
@@ -37,6 +37,11 @@ export function NameField({ cycleNumber, isOver, onSelect }: NameFieldProps) {
     setCycleName(cycleNumber, draft);
     setDraft(null);
   };
+
+  // The field can go without losing the focus first: at New Year, or when a screen reader presses another year.
+  // This still sees the year that the text was written in.
+  const saveBeforeLeaving = useEffectEvent(save);
+  useLayoutEffect(() => () => saveBeforeLeaving(), []);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.nativeEvent.isComposing) return;
