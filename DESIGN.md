@@ -6,7 +6,7 @@ The decisions behind the interface. How to run and build the app is in [README.m
 
 A whole year is overwhelming; eight short cycles are not. The page works like a zoom, from far to near:
 
-1. **Year.** The number of the year, cut by its rest weeks. "This is 2027, and it is mine to plan."
+1. **Year.** One shape, divided into its cycles. "This is your plan for 2027."
 2. **Cycle.** One of these parts, divided into its weeks.
 3. **Days.** Month and agenda, for people who need a date.
 
@@ -18,7 +18,7 @@ Each level shows only what belongs to it. A detail that is not needed to underst
 
 **Two years.** The calendar offers 2026 and 2027 (`lib/calendar/years.ts`). It opens on the current year, or on the nearest one outside that range. Each year is independent: cycles belong only to their own year, and no text presents a rest week of one year as part of another. Stored names of other years are never touched.
 
-**Palette of the cycle and days levels: indigo and apricot,** ranked by readability, work/rest with color blindness, long use and distinctiveness.
+**Palette: indigo and apricot,** ranked by readability, work/rest with color blindness, long use and distinctiveness.
 
 - *Division comes from space, not hue.* Grouping by space makes items count as one unit; color similarity does not ([study](https://journals.sagepub.com/doi/full/10.1177/0956797618822798)). Seven category colors is a [common maximum](https://data.europa.eu/apps/data-visualisation-guide/colour-for-categories); we have eight cycles. So all cycles share one hue.
 - *Blue against warm survives red-green color blindness,* the [most common kind](https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/color-blindness).
@@ -30,27 +30,19 @@ Rejected palettes: **yellow** (reads as a warning, brown in the dark theme); **p
 
 These are design judgments. They have not been tested with people.
 
-## Decision, 26 December 2026: the year is the picture
-
-The first screen used to be eight plates under a title. They were equal, so they read as a dashboard, and the year was only a heading. Now the number of the year is the picture and the timeline at once: four digits, two cycles each, on the true scale of the days. Seven rest weeks cut through it. The rhythm of 6 + 1 is visible before anything is read.
-
-**Its colors stand apart from the other levels.** Land seen from above: straw-colored ground, the green of what grows on it, and rest as light. Work is not heavy and rest is not an accent; the rest week is what is left open. The cycle and days levels still have indigo and apricot, so opening a cycle changes the palette. That is a known break, to be settled when those levels are redesigned.
-
-Rejected forms: a strip on the scale of the days (a chart); a field with eight rows (a list); a ring (wastes the width); a score (needs to be explained); a grid of all days (crowded); a path that turns at each rest week (time runs backwards in every second row).
-
 ## Principles
 
-1. **One shape, cut into parts.** On the year level the cuts are the rest weeks themselves. On the other levels only the outer corners of the whole are round. Inner corners are square and the cuts are thin, so parts read as one year and not as separate cards.
-2. **Work is square, rest is round,** below the year level. There, rest is an opening in the number. Shape and position carry the meaning; color and words repeat it.
-3. **One place in ink.** Where you are today has the only ink outline, ink fill or, on the year level, ink line across the drawing. It is also named in words.
-4. **The plan is the largest text** after the number of the year. Goals are set larger than dates, dates larger than controls.
-5. **In a rest week the page changes color,** below the year level. The apricot spreads over the whole page. Besides the introduction, this is the only theatrical moment.
+1. **One shape, cut into parts.** Only the outer corners of the whole are round. Inner corners are square and the cuts are thin, so parts read as one year and not as separate cards.
+2. **Work is square, rest is round.** Shape and position carry the meaning; color and words repeat it.
+3. **One place in ink.** Where you are today has the only ink outline or ink fill, and it is also named in words.
+4. **The plan is the largest text.** Goals are set larger than dates, dates larger than controls.
+5. **In a rest week the page changes color.** The apricot spreads over the whole page. Besides the introduction, this is the only theatrical moment.
 6. **Full sentences.** Every label is a complete pattern per language. Never join translated fragments, and never attach a Turkish suffix to a name or a number that can change. Turkish addresses the reader as "sen".
 7. **Nothing is cut off.** Names wrap. There are no ellipses. On phones scrolling is better than squeezing.
 
 ## Color
 
-OKLCH tokens in `app/styles/tokens.css`, switched by two attributes on `<html>`: `data-theme` (`dark` by default, or `light`) and `data-week` (`rest` only during a rest week). Components use roles, never raw values. The year level has its own values, see below.
+OKLCH tokens in `app/styles/tokens.css`, switched by two attributes on `<html>`: `data-theme` (`dark` by default, or `light`) and `data-week` (`rest` only during a rest week). Components use roles, never raw values.
 
 | Role | Used for | Light | Dark | Light, rest week | Dark, rest week |
 | --- | --- | --- | --- | --- | --- |
@@ -69,48 +61,32 @@ OKLCH tokens in `app/styles/tokens.css`, switched by two attributes on `<html>`:
 - What has passed is its own color mixed half into the paper, with `--ink-2` text. No opacity, so the text keeps its contrast.
 - In a rest week the ink of the light theme stays indigo. The dark page is then a deep brown; that is the price of a dark warm color and lasts one week at a time.
 
-**Year level.** The values apply while no other level is on the page, so also before the first one has loaded. They are the same in a rest week.
-
-| Role | Used for | Light | Dark |
-| --- | --- | --- | --- |
-| `--paper` | Page | `.966 .009 104` | `.262 .016 178` |
-| `--ink` | Names, sentences, today | `.28 .035 185` | `.955 .014 96` |
-| `--ink-2` | Dates, months, names of finished cycles | `.45 .03 180` | `.82 .02 115` |
-| `--line` | Lines to write on, ticks of the months | `.59 .03 175` | `.66 .024 150` |
-| `--land` | Work weeks | `.92 .036 94` | `.32 .02 160` |
-| `--figure` | The number, where a cycle has no name | `.8 .056 161` | `.485 .05 164` |
-| `--figure-named` | The number, where a cycle has a name | `.67 .078 167` | `.625 .075 165` |
-| `--rest-light` | Rest weeks and the lines between weeks | `.998 .002 96` | `.212 .014 184` |
-
-- Text pairs meet 4.5:1, `--line` meets 3:1 on the paper, and the line of today meets 3:1 on every part of the drawing.
-- The drawing is separated by lightness, so it stays readable with every kind of color blindness and in gray. The tones of the drawing are quieter than 3:1 against each other (rest to land 1.3, number to land 1.4, named part 2.3 in the light theme), so nothing depends on them alone: the sentence above says the rhythm, and names and dates stand in words.
-
 ## Type
 
 | Face | Role |
 | --- | --- |
-| **Hepta Slab** (variable 1–900) | Titles, cycle numbers, goals, and the dates of weeks and days, all below the year level |
-| **Hanken Grotesk** (variable) | Everything else, and all text of the year level: a slab next to the drawn digits would be a second voice |
+| **Hepta Slab** (variable 1–900) | Titles, cycle numbers, goals, and the dates of weeks and days |
+| **Hanken Grotesk** (variable) | Everything else |
 
 Both are self-hosted through `next/font` with the `latin` and `latin-ext` subsets, which cover Turkish. `<html lang>` follows the chosen language, so CSS and screen readers treat i/İ and ı/I correctly. No text is set in capitals.
 
 | Step | Size | Use |
 | --- | --- | --- |
-| Title | 1.25–3.75rem, weight 600 | Days level, the `h1`. On the year level the drawing shows it and the `h1` is for screen readers |
-| Goal | 1.0625–1.625rem, weight 650 on the year level; 1.1875–2.25rem, weight 600 below it, up to 3.5rem on the cycle level; one step smaller above 36 characters | Every level; the largest text in its cycle |
-| Cycle number | Light, with the word ("Cycle 5"), as the `h1` above the goal | Cycle level |
-| Lead | 1.125–1.625rem | The sentence above the year |
+| Title | 2.25–5.25rem, weight 600; 1.25–3.75rem above month and agenda | Year and Days level, the `h1` |
+| Goal | 1.1875–2.25rem, weight 600, up to 3.5rem on the cycle level; one step smaller above 36 characters | Every level; the largest text in its cycle |
+| Cycle number | 1.25–1.75rem, weight 400 on the year level; light, with the word ("Cycle 5"), as the `h1` above the goal of the cycle level | Year and Cycle level |
+| Lead | 1–1.5rem | The lines under the title |
 | Body | 1rem | Also controls and labels of weeks |
-| Small | .875–.9375rem | Months, notes and marks such as "Today" |
+| Small | .875–.9375rem | Notes and marks such as "You are here" |
 
 ## Space and shape
 
-- 4px base. Page gutter 1rem on phones, 1.5rem from 48rem, then `clamp(2.5rem, 4.5vw, 6rem)` from 64rem, on the year level `clamp(2.5rem, 2.8vw, 4rem)`, because its width is its scale. Everything on a page shares its left and right edge.
+- 4px base. Page gutter 1rem on phones, 1.5rem from 48rem, then `clamp(2.5rem, 4.5vw, 6rem)` from 64rem. Everything on a page shares its left and right edge.
 - Separate groups stand at least 24px apart, 16px on phones. Text stays at least 12px from the edge of the shape it stands in. A page rather scrolls than squeezes.
-- Dates, goals, sentences and buttons are at least 16px, labels and notes at least 14px. Only the dates under the horizontal year grow with the window from 14 to 16px, so that a range fits under six weeks. Running text stays under 70 characters per line.
+- Dates, goals, sentences and buttons are at least 16px, labels and notes at least 14px. Running text stays under 70 characters per line.
 - Everything is said once per screen. What is needed only sometimes stands one level deeper: in the details of a week, behind "Filter", or at the end of the page.
-- Below the year level, cuts are 6px on phones and 8px from 40rem. The outer corners are 1.5rem and 2rem.
-- Controls are pills. The years in the top line are words, the chosen one underlined. Notices have a radius of 8px.
+- Cuts are 6px on phones and 8px from 40rem. The outer corners are 1.5rem and 2rem.
+- Controls are pills. Notices have a radius of 8px.
 - No shadows except under popovers. No gradients.
 - Touch targets are at least 44 × 44px on phones and 40px high with a mouse.
 
@@ -119,32 +95,28 @@ Both are self-hosted through `next/font` with the `latin` and `latin-ext` subset
 The question behind every view is how much time goes to which goal. So a goal never stands alone: its dates are next to it, the cycle says its length in calendar days, and a month says how it is shared.
 
 - Counts are calendar days, split into work and rest. They come from `lib/calendar/weeks.ts`; the goals of a month always add up to the whole month.
-- The name of a goal is edited the same way in every view (`GoalField.tsx`). Below the year level a cycle without a goal shows its number and "Write a goal" in the place of the name, or "No goal" once it is over; the field stays open. The year level says less, see there.
-- An empty goal is an open field on a thin line, a line to write on (`--ink-2` at 75%, at least 3:1). A named goal is one button: the name with a small pencil after its last word, visible without hovering. On the year level the pencil waits for the pointer, where there is one, because eight at once are louder than the names. A line under names was tried first, but it can also be read as a divider. The button is called "Edit the goal of cycle 3: …" and is only as wide as the name, at least 44px high, so that the free part of a plate opens the cycle.
+- The name of a goal is edited the same way in every view (`GoalField.tsx`). A cycle without a goal shows its number and "Write a goal" in the place of the name. Once it is over it says "No goal", so that only cycles that can still be planned ask for one; the field stays open.
+- An empty goal is an open field on a thin line, a line to write on (`--ink-2` at 75%, at least 3:1). A named goal is one button: the name with a small pencil after its last word, visible without hovering. A line under names was tried first, but it can also be read as a divider. The button is called "Edit the goal of cycle 3: …" and is only as wide as the name, at least 44px high, so that the free part of a plate opens the cycle.
 
 ## Year level
 
-Order: brand, years, language and theme in one line; one sentence; the year; the status, and two quiet links to the months and the introduction. The sentence explains the rhythm, gives the date of the first rest week if the year has not begun, and says what to do. In a running year that already has a goal, and in a year that is over, the status takes its place: someone who comes back first needs to know where they are and what comes next. This is decided on arrival, so nothing moves while the first goal is being written.
+Order: title, one inviting line, the key of the bars, the year switch, the year, the status, and two quiet links to the days and the introduction. In a running year that already has a goal, the status takes the place of the invitation: someone who comes back first needs to know where they are and what comes next. This is decided on arrival, so nothing moves while the first goal is being written.
 
-**The number.** Drawn strokes and not a font (`YearDigit.tsx`), because a stroke keeps its width when a digit is stretched. Two cycles make up one digit, so a rest week falls through the middle of each digit and between two of them. Every length comes from the days of the cycles. A new year needs its digits in `DIGITS`; a test checks this.
+**From 64rem** the year is 4 × 2 and fills the rest of the window, so that it fits without scrolling at 1440 × 900 and 1920 × 1080. **From 40rem** it is 2 × 4. **On phones** it is one column.
 
-**From 75rem** time runs from left to right, with the months above, and the number takes the height that is left, so that the page fits without scrolling at 1440 × 900 and 1920 × 1080. **Below that** it runs from top to bottom: the digits stand under each other at a fixed height per day, and the names stand beside them. There the months are left out, because the dates say the same.
+**Plate.** Number, goal, date range and bar. Nothing else: no length, because seven of eight cycles have the same and the bar shows the one that differs, and no week cells, day numbers, legend or filters. The whole plate opens the cycle; the goal is a field on top of it.
 
-**Slice.** The part of a cycle: its land with a line between the weeks, its name and its dates. The whole slice opens the cycle; the name is a field on top of it. No cycle number: the position and the dates say it, and screen readers hear it.
+**Goal.** An empty goal is a text field that is always open; a named one opens in its place with the name selected, so there is no dialog. Enter saves. After a first name it moves on to the next cycle without one, after a changed name it returns to the button. Leaving the field saves, Escape cancels, and an empty field changes nothing. The goal is stored as the name of the cycle.
 
-**Rest week.** An opening in the land that runs past the names to the edge. The next one says so with its dates, inside the opening, from 75rem. On phones the sentence above says it.
+**Bar.** A long square part for work and a short round part for rest, in the proportion of their weeks. It is a hint and hidden from screen readers. The key under the title says once what the two colors mean.
 
-**Name.** A name gives its part of the number the full color, so the year fills up as it is planned. Only one field speaks: the first open cycle without a name says "Write here" on a stronger line, the others are empty lines. A finished cycle without a name shows only its dates; its field appears with the pointer or the keyboard. An empty name is a text field that is always open; a named one opens in its place with the name selected, so there is no dialog. Enter saves. After a first name it moves on to the next cycle without one, after a changed name it returns to the button. Leaving the field saves, Escape cancels, and an empty field changes nothing. The goal is stored as the name of the cycle.
+**The closing cycle.** The calendar calculation cuts the last cycle off at 31 December, before its rest week. Its bar is as short as its days, and the free place says "Closes the year". It is never shown as an error or as missing something.
 
-**The last cycle.** The calendar calculation cuts it off at 31 December, before its rest week. Its land is as short as its days. It is never shown as an error or as missing something.
+**Today.** The current cycle has an ink outline, the words "You are here", and a bar filled up to today. While the year is running, finished cycles have a lighter plate and `--ink-2` text; their bar is full in a quiet ink, and on phones it is left out, so that the current cycle comes sooner. In a year that is over or has not begun, all cycles look the same.
 
-**Today.** One thin ink line at its day with the word "Today", on the side that has room. While the year is running, the names of finished cycles have `--ink-2` text. In a year that is over or has not begun, all cycles look the same.
+**Status.** Two short lines, only about the displayed year: today and the next rest week. The words about today open the current cycle. They name its number and not its goal, because the goal stands in the plate that says "You are here". If no rest week is left in 2026, it says so and offers to plan 2027. Before the year starts it counts the days.
 
-**Status.** Only about the displayed year: today, and the next rest week or, after the last one, the days until the year ends. The words about today open the current cycle. They name its number and not its goal, because the goal stands next to the line of today. At the end of 2026 it offers to plan 2027. Before the year starts it counts the days.
-
-**Text.** Each sentence gives a fact, a date or an action. No slogans, and nothing about what is missing. The Turkish text is written first; the English says the same things on its own terms.
-
-**Introduction.** On the first visit the number appears whole, the rest weeks open through it one after the other, and then the words come: three steps, 1.65 seconds. The page is complete and usable from the start; only `clip-path` and opacity change. Escape, a press on the year, or a skip button that shows itself when it gets the focus ends it. It is stored as seen when it starts (`hasSeenIntro`). Anyone with stored names, theme, language or the old naming hint never sees it unasked. A link under the year replays it. If the browser cannot store that it was seen, it does not play.
+**Introduction.** On the first visit the year appears as one shape, parts into its cycles, and settles: three steps, 1.65 seconds. The page is complete and usable from the start; only `translate` and opacity change. "Skip", Escape or a press on the year ends it. It is stored as seen when it starts (`hasSeenIntro`). Anyone with stored names, theme, language or the old naming hint never sees it unasked. A link under the year replays it. If the browser cannot store that it was seen, it does not play.
 
 ## Cycle level
 
@@ -152,11 +124,11 @@ The product name, the language and the theme lead only the year. On the levels b
 
 The parts of the year become parts of a cycle. Order: way back, name of the cycle with arrows to its neighbors, goal, dates and length, the weeks, a link to the agenda. The arrows stand beside the name, as in the month, so they need no words. How many days of a month the goal gets is said in that month.
 
-**Weeks.** From 64rem the weeks stand side by side: up to six square parts, then a round one. A closing cycle keeps the width of its weeks and leaves the rest free. The dates of all weeks break at the same place. Below 64rem each week is a row. A week opens its month. Every week keeps its number: without it, a week had to be counted. From 64rem the weeks fill the rest of the window.
+**Weeks.** From 64rem the weeks stand side by side, like the bar of the year level grown large: up to six square parts, then a round one. A closing cycle keeps the width of its weeks and leaves the rest free. The dates of all weeks break at the same place. Below 64rem each week is a row. A week opens its month. Every week keeps its number: without it, a week had to be counted. From 64rem the weeks fill the rest of the window.
 
 **Rest week.** Round on all corners, `--band`, last, and named in words.
 
-**Today.** An ink outline, "Week 3: this week, 4 days left", and quieter finished weeks while the cycle is running.
+**Today.** As on the year level: ink outline, "Week 3: this week, 4 days left", and quieter finished weeks while the cycle is running.
 
 **Goal.** The same as on the year level. Enter saves and returns to the button.
 
@@ -182,7 +154,7 @@ For people who need a date. Reached from a cycle (then filtered to that cycle), 
 
 - Motion explains a change and lasts 150–300ms. There are no entrance animations on load, with two exceptions below.
 - **Introduction:** once, see the Year level.
-- **Rest week:** when a level below the year opens in a rest week, the apricot spreads over the page once (900ms). It waits for no one and does not run together with the introduction.
+- **Rest week:** when the page opens in a rest week, the apricot spreads over the page once (900ms). It waits for no one and does not run together with the introduction.
 - Changing the level grows or shrinks the opened cycle, see the Cycle level. Changing between month and agenda cross-fades the calendar only.
 - `prefers-reduced-motion: reduce` removes all movement. The introduction is then skipped and the finished year is shown.
 
@@ -198,14 +170,13 @@ Baseline: Safari 16.4, Chrome 111, Firefox 128. Versions are from MDN browser co
 | Popover | 114 / 125 / 17 | Same element, positioned with CSS; the script handles Escape and outside clicks |
 | Anchor positioning (`position-area`) | 129 / 147 / 26 | Phones: a sheet at the bottom, always. Desktop: a centered card |
 | `@starting-style` | 117 / 129 / 17.5 | Opens without a transition |
-| Subgrid | 117 / 71 / 16 | A very long name makes only its own part of the number shorter |
 | `text-wrap: balance` | 114 / 121 / 17.5 | Normal wrapping |
 
 CSS nesting is not used, because it is newer than the baseline.
 
 ## Code
 
-- `app/styles/tokens.css` holds the tokens and gives the two fonts to Tailwind; `base.css` the element defaults; `shell.css` the frame of the page; `controls.css` the switches, links and the field for a goal; `plan.css`, `cycle.css` and `days.css` hold one level each, `month.css` and `agenda.css` the two forms of the last; `parts.css` holds popovers and the explanation. Calendar parts use named classes, because state, theme and container queries meet there. Tailwind utilities are for one-off layout.
+- `app/styles/tokens.css` holds the tokens and gives the two fonts to Tailwind; `base.css` the element defaults; `shell.css` the frame of the page; `plan.css`, `cycle.css` and `days.css` hold one level each, `month.css` and `agenda.css` the two forms of the last; `parts.css` holds popovers and the explanation. Calendar parts use named classes, because state, theme and container queries meet there. Tailwind utilities are for one-off layout.
 - Saved data keeps its keys and formats: `cycle-names-<year>`, `preferred-locale`, `hasSeenCycleNamingHint`, `preferred-theme` (`light` or `dark`, stored only after someone picks one). The introduction uses the key `hasSeenIntro`. The place of the visitor is only in the address, not in storage.
 - The calendar sets `data-week` on `<html>` and gives the browser bar on phones (`theme-color`) the color of the paper.
 - An inline script in the document head sets the theme and language before the first paint.

@@ -9,13 +9,13 @@ import { agendaReady, click, goalNames, goals, inCalendar, monthWeeks, openApp, 
 setUpApp(new Date(2026, 11, 24, 12));
 
 describe("the first message", () => {
-  it("explains the rhythm of the displayed year, in both languages", async () => {
+  it("divides the displayed year into cycles, in both languages", async () => {
     await openApp();
     expect(title()).toBe("Your 2026 plan");
-    expect(screen.getByText("Through 2026 you work for 6 weeks, then rest for 1. Write what each stretch of work is for.")).toBeInTheDocument();
+    expect(screen.getByText("One year, 8 cycles. Give each one a goal.")).toBeInTheDocument();
     click("Türkçe");
     expect(title()).toBe("2026 planın");
-    expect(screen.getByText("2026 yılında 6 hafta çalışıp 1 hafta dinleniyorsun. Her 6 haftalık dönem için ne yapacağını yaz.")).toBeInTheDocument();
+    expect(screen.getByText("Bir yıl, 8 döngü. Her birine bir hedef ver.")).toBeInTheDocument();
   });
 
   it("follows other cycle lengths", async () => {
@@ -287,7 +287,7 @@ describe("settings", () => {
     expect(document.title).toBe("6+1 Haftalık Döngü Takvimi");
     expect(localStorage.getItem("preferred-locale")).toBe("tr");
     expect(screen.getByRole("button", { name: "Açık temayı kullan" })).toBeInTheDocument();
-    click("Ay ay gör");
+    click("Günleri gör");
     expect(await screen.findByRole("button", { name: "Önceki ay, Kasım 2026" })).toBeInTheDocument();
   });
 });

@@ -98,7 +98,7 @@
     color: HighlightText;
   }
 
-  .slice-land,
+  .plate,
   .week-plate,
   .agenda-week,
   .month-goal {
@@ -106,20 +106,9 @@
   }
 
   .shape,
+  .rhythm i,
   .legend-shape {
     forced-color-adjust: none;
-  }
-
-  .slice-land path {
-    stroke: GrayText;
-  }
-
-  .slice[data-named] path {
-    stroke: CanvasText;
-  }
-
-  .today {
-    background: Highlight;
   }
 }
 

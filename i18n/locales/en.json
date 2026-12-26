@@ -8,16 +8,14 @@
   },
   "plan": {
     "title": "Your {year} plan",
-    "ahead": "Through {year} you work for {workWeeks} weeks, then rest for {restWeeks}. The first rest week is {range}. Write what each stretch of work is for.",
-    "running": "Through {year} you work for {workWeeks} weeks, then rest for {restWeeks}. Write what each stretch of work is for.",
+    "invitation": "One year, {count} cycles. Give each one a goal.",
     "cycles": "Cycles of {year}",
-    "today": "Today",
-    "past": "Past",
-    "write": "Write here",
-    "restWeek": "Rest week, {range}",
+    "now": "You are here",
     "closing": "Closes the year",
     "open": "Open the weeks of cycle {number}",
-    "days": "See it month by month"
+    "rhythm": "<work>{workWeeks, plural, one {# week} other {# weeks}} of work</work>, <rest>{restWeeks, plural, one {# week} other {# weeks}} of rest</rest>",
+    "done": "Completed",
+    "days": "See the days"
   },
   "cycleLevel": {
     "back": "Back:",
@@ -29,11 +27,12 @@
     "agenda": "Open in agenda"
   },
   "status": {
-    "today": "Today is {date}. <open>{type, select, rest {You’re in the rest week of cycle {cycle}} other {You’re in week {week} of cycle {cycle}}}.</open>",
+    "today": "Today, {date}: <open>{position}.</open>",
     "nextRest": "The next rest week is {range}.",
-    "yearEnds": "{days, plural, =0 {{year} ends today.} =1 {{year} ends tomorrow.} other {{year} ends in # days.}}",
+    "noRestLeft": "{year} has no rest weeks left.",
     "planYear": "Plan {year}",
     "starts": "{days, plural, =1 {{year} starts tomorrow.} other {{year} starts in # days.}}",
+    "firstRest": "The first rest week is {range}.",
     "over": "{year} is over."
   },
   "views": {
@@ -122,7 +121,7 @@
     "repeatTitle": "Start again",
     "repeatText": "Every year starts with cycle 1. The goals you write are stored only in this browser.",
     "legend": "What the shapes mean",
-    "replay": "Replay the opening",
+    "replay": "Watch the year divide",
     "skip": "Skip animation",
     "shapes": {
       "work": "Work",
