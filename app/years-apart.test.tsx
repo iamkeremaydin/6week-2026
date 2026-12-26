@@ -158,4 +158,15 @@ describe("two tabs", () => {
     press("Enter");
     expect(stored(2027)).toBe('{"1":"Here","2":"There"}');
   });
+
+  it("do not bring back an older name that was typed but not changed", async () => {
+    store({ 2027: '{"1":"Older"}' });
+    await openApp();
+    draft(0, "Older!");
+    draft(0, "Older");
+    storeInOtherTab(2027, '{"1":"Newer"}');
+    act(() => fields()[0].blur());
+    expect(names()[0]).toBe("Newer");
+    expect(stored(2027)).toBe('{"1":"Newer"}');
+  });
 });
