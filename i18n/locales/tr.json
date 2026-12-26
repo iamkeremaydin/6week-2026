@@ -1,7 +1,9 @@
 {
   "app": {
     "title": "6+1 Haftalık Döngü Takvimi",
+    "title2027": "6+1 Haftalık Döngü Takvimi 2027",
     "name": "6+1 Takvim",
+    "name2027": "6+1 Takvim 2027",
     "skipToCalendar": "Takvime geç",
     "useLightTheme": "Açık temaya geç",
     "useDarkTheme": "Koyu temaya geç"
@@ -61,8 +63,10 @@
     "unsaved": "Tarayıcın veri kaydetmiyor. Yazacağın adlar, sayfayı kapattığında silinir.",
     "storage": "Yazdıkların yalnızca bu tarayıcıda saklanır. Hesap gerekmez, yazdıkların bize gönderilmez. Başka bir tarayıcıda ya da cihazda görünmez. Tarayıcı verilerini silersen onlar da silinir.",
     "reset": "{year} adlarını sıfırla",
-    "resetAsk": "{year} için yazdığın {count} ad silinecek. {other} adları olduğu gibi kalacak.",
-    "resetAskDamaged": "{year} yılının kayıtlı adları bozulmuş, kurtarılamıyor. {count, plural, =0 {Sıfırlarsan silinecekler.} other {Sıfırlarsan, sonradan yazdığın # adla birlikte silinecekler.}} {other} adları olduğu gibi kalacak.",
+    "resetAsk": "{year} için yazdığın {count} ad silinecek.{other, select, none {} other { {other} adları olduğu gibi kalacak.}}",
+    "resetAskDamaged": "{year} yılının kayıtlı adları bozulmuş, kurtarılamıyor. {count, plural, =0 {Sıfırlarsan silinecekler.} other {Sıfırlarsan, sonradan yazdığın # adla birlikte silinecekler.}}{other, select, none {} other { {other} adları olduğu gibi kalacak.}}",
+    "otherYear": "{year} takvimi",
+    "broughtOver": "Eski adresteki {count} ad buraya getirildi.",
     "resetCancel": "Vazgeç",
     "resetConfirm": "Sıfırla",
     "resetDone": "{count, plural, =0 {{year} yılının bozuk kayıtları silindi.} other {{year} için yazdığın # ad silindi.}}"

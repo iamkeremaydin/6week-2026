@@ -326,6 +326,10 @@
     pointer-events: auto;
   }
 
+  .undo-line:not(:has(button)) {
+    padding: 0.875rem 1.25rem;
+  }
+
   .undo-line > span {
     min-inline-size: 0;
     overflow-wrap: anywhere;

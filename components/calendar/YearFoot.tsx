@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
-import { SUPPORTED_YEARS } from "@/lib/calendar/years";
+import { ARCHIVE_URL, getEdition } from "@/lib/address";
+import { getYears } from "@/lib/calendar/years";
 import { useCycleNaming } from "@/lib/context/CycleNamingContext";
 
 interface YearFootProps {
@@ -12,7 +13,10 @@ interface YearFootProps {
   onReset: () => void;
 }
 
-/** Below the year: where its names are kept, and the way to remove them all. The question takes the place of the note. */
+/**
+ * Below the year: where its names are kept, and the way to remove them all. The question takes the place of the note.
+ * Where the calendar shows a single year, a link leads to the other one.
+ */
 export function YearFoot({ year, onReset }: YearFootProps) {
   const t = useTranslations("naming");
   const { nameCount, status, resetNames } = useCycleNaming();
@@ -30,9 +34,11 @@ export function YearFoot({ year, onReset }: YearFootProps) {
   };
 
   if (isAsking) {
-    const other = SUPPORTED_YEARS.find((option) => option !== year)!;
+    const other = String(getYears().find((option) => option !== year) ?? "none");
     return (
       <div
+        // Not the note in another form, or "Cancel" would be the button that was pressed, and get no focus of its own
+        key="question"
         role="group"
         aria-labelledby="reset-question"
         className="year-foot"
@@ -62,15 +68,22 @@ export function YearFoot({ year, onReset }: YearFootProps) {
     );
   }
 
+  const edition = getEdition();
+
   return (
-    <div className="year-foot">
+    <div key="note" className="year-foot">
       {/* While names cannot be stored, a notice says so, and this would not be true */}
       {status === "saved" && <p>{t("storage")}</p>}
-      {canReset && (
-        <button ref={resetRef} type="button" className="year-reset" onClick={() => setIsAsking(true)}>
-          {t("reset", { year })}
-        </button>
-      )}
+      <div className="year-foot-links">
+        {canReset && (
+          <button ref={resetRef} type="button" onClick={() => setIsAsking(true)}>
+            {t("reset", { year })}
+          </button>
+        )}
+        {edition === "2027" && <a href={ARCHIVE_URL}>{t("otherYear", { year: "2026" })}</a>}
+        {/* The front page of the old address knows whether to move on, and takes the names along */}
+        {edition === "archive" && <a href={window.location.pathname}>{t("otherYear", { year: "2027" })}</a>}
+      </div>
     </div>
   );
 }

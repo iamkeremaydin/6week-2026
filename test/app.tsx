@@ -1,6 +1,8 @@
 import { act, configure, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
+import { AddressGate } from "@/components/AddressGate";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
+import { receiveNames } from "@/lib/transfer";
 import Home from "@/app/page";
 import { localePreference } from "@/lib/preferences";
 
@@ -33,14 +35,22 @@ export function setUpApp(now: Date) {
   });
 }
 
+/** Renders the page the way the layout and `instrumentation-client.ts` do. */
+export function renderApp() {
+  receiveNames();
+  return render(
+    <AddressGate>
+      <LanguageProvider>
+        <Home />
+      </LanguageProvider>
+    </AddressGate>
+  );
+}
+
 /** Opens the page, at an address such as "?year=2027&cycle=3" if one is given. */
 export async function openApp(search?: string) {
   if (search) window.history.replaceState(null, "", `/${search}`);
-  const app = render(
-    <LanguageProvider>
-      <Home />
-    </LanguageProvider>
-  );
+  const app = renderApp();
   await screen.findByRole("heading", { level: 1 });
   return app;
 }

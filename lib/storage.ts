@@ -12,6 +12,15 @@ export function readStorage(key: string): string | null {
   }
 }
 
+/** The names of all stored values. */
+export function listStorage(): string[] {
+  try {
+    return Object.keys(window.localStorage);
+  } catch {
+    return [];
+  }
+}
+
 export function removeStorage(key: string): void {
   try {
     window.localStorage.removeItem(key);
