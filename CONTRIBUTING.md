@@ -32,17 +32,17 @@ npm run knip
 
 **Styles:** read [DESIGN.md](./DESIGN.md) first.
 
-- Use the color roles from `app/styles/tokens.css` (`--ink`, `--rest`, …), never raw values. They switch with the theme and in rest weeks, so there are no `dark:` variants.
+- Use the color roles from `app/styles/tokens.css` (`--ink`, `--rest`, …), never raw values. They switch with the theme and in rest weeks, so no rule needs a version for the dark theme.
 - Styles for calendar parts belong to the file of their area in `app/styles/`, inside `@layer components`.
 - Tell work and rest apart by shape as well as color.
 
 **Texts:** add every text to both files in `i18n/locales/`. Write full sentence patterns per language. Do not join fragments, and do not add Turkish suffixes to names or numbers that can change.
 
-**Motion:** CSS for simple changes of state, Motion when an element enters or leaves. Use `m` instead of `motion`, because `LazyMotion` in `app/layout.tsx` loads the features. Respect reduced motion.
+**Motion:** CSS for changes of state, React's `ViewTransition` when a cycle changes its form between views. Respect reduced motion, and also test with normal motion in WebKit.
 
 ## Tests
 
-Tests of the calculation stand next to the code in `lib/` and `hooks/`. Tests of the page are in `app/` and use the helpers in `test/app.tsx`:
+Tests of the calculation stand next to the code in `lib/`. Tests of the page are in `app/` and use the helpers in `test/app.tsx`:
 
 ```tsx
 import { screen } from "@testing-library/react";
@@ -57,6 +57,4 @@ it("names the current cycle", async () => {
 });
 ```
 
-Changes to the interface also need a look in a browser: 360, 768, 1440 and 1920 px, both languages, both themes and a rest week.
-
-By contributing, you agree that your contributions are licensed under the MIT License.
+There are no browser tests in the repository, so changes to the interface also need a look in Chromium and WebKit. `.claude/rules/ui-checks.md` lists the sizes and states.

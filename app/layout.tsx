@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Hepta_Slab } from "next/font/google";
-import { LazyMotion, domAnimation } from "motion/react";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
 import { BOOT_SCRIPT } from "@/lib/preferences";
 import "./globals.css";
@@ -10,8 +9,8 @@ export const metadata: Metadata = {
   description: "Six weeks of work, one week of rest. See where you are in the year and when the next rest week starts.",
 };
 
-/** `--paper` of the default theme; CalendarView keeps it in step with the theme and the week. */
-export const viewport: Viewport = { themeColor: "#101526" };
+/** `--sheet` of the default theme; CalendarView keeps it in step with the theme. Phones show the frame up to their edges. */
+export const viewport: Viewport = { themeColor: "#17181a", viewportFit: "cover" };
 
 // latin-ext holds ğ, ı, İ and ş
 const heptaSlab = Hepta_Slab({ subsets: ["latin", "latin-ext"], variable: "--font-hepta" });
@@ -34,9 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body suppressHydrationWarning>
         <LanguageProvider>
-          <LazyMotion features={domAnimation} strict>
-            {children}
-          </LazyMotion>
+          {children}
         </LanguageProvider>
       </body>
     </html>

@@ -7,8 +7,8 @@ const PATHS = {
 
 export function ChevronIcon({ direction }: { direction: keyof typeof PATHS }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-      <path d={PATHS[direction]} strokeLinecap="square" />
+    <svg className="icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d={PATHS[direction]} />
     </svg>
   );
 }

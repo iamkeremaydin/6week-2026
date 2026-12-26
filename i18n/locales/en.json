@@ -6,128 +6,79 @@
     "useLightTheme": "Use light theme",
     "useDarkTheme": "Use dark theme"
   },
-  "plan": {
-    "title": "Your {year} plan",
-    "invitation": "One year, {count} cycles. Give each one a goal.",
-    "cycles": "Cycles of {year}",
-    "now": "You are here",
-    "closing": "Closes the year",
-    "open": "Open the weeks of cycle {number}",
-    "rhythm": "<work>{workWeeks, plural, one {# week} other {# weeks}} of work</work>, <rest>{restWeeks, plural, one {# week} other {# weeks}} of rest</rest>",
-    "done": "Completed",
-    "days": "See the days"
-  },
-  "cycleLevel": {
-    "back": "Back:",
-    "steps": "Other cycles",
-    "previous": "Previous:",
-    "next": "Next:",
-    "weeks": "Weeks of cycle {number}",
-    "facts": "{range}, {length}",
-    "agenda": "Open in agenda"
-  },
-  "status": {
-    "today": "Today, {date}: <open>{position}.</open>",
-    "nextRest": "The next rest week is {range}.",
-    "noRestLeft": "{year} has no rest weeks left.",
-    "planYear": "Plan {year}",
-    "starts": "{days, plural, =1 {{year} starts tomorrow.} other {{year} starts in # days.}}",
-    "firstRest": "The first rest week is {range}.",
-    "over": "{year} is over."
-  },
   "views": {
     "label": "View",
+    "year": "Year",
     "month": "Month",
     "agenda": "Agenda"
   },
   "yearNavigation": {
-    "label": "Year"
+    "label": "Choose a year"
   },
-  "filters": {
-    "toggle": "{count, plural, =0 {Filter} other {Filter (#)}}",
-    "type": "Show weeks",
-    "all": "All",
-    "work": "Work",
-    "rest": "Rest",
-    "cycle": "Cycle",
-    "allCycles": "All cycles",
-    "reset": "Clear filter"
+  "steps": {
+    "today": "Today",
+    "previousCycle": "{target, select, none {Previous cycle} other {Previous cycle: {target}}}",
+    "nextCycle": "{target, select, none {Next cycle} other {Next cycle: {target}}}",
+    "previousMonth": "{target, select, none {Previous month} other {Previous month: {target}}}",
+    "nextMonth": "{target, select, none {Next month} other {Next month: {target}}}"
+  },
+  "year": {
+    "hint": "Give each cycle the name of what you want to get done.",
+    "cycles": "Cycles of {year}",
+    "method": "<part>Work {work, plural, one {# week} other {# weeks}},</part> <part>rest {rest}, repeat.</part>",
+    "rhythm": "{work, plural, one {# week} other {# weeks}} of work{rest, plural, =0 {} one {, # week of rest} other {, # weeks of rest}}.{current, select, work { This week is week {week}.} rest { This week is the rest week.} other {}}"
   },
   "cycle": {
     "name": "Cycle {number}",
     "option": "Cycle {number}: {name}",
     "span": "Cycle {number}, {range}",
-    "spanWithRest": "{span}. Rest\u00a0week:\u00a0{rest}"
+    "ofYear": "cycle {number} of {year}",
+    "open": "Open cycle {number}, {range}",
+    "rest": "Rest week {range}",
+    "closing": "Ends with the year.",
+    "weeks": "Weeks of cycle {number}"
   },
   "week": {
-    "rest": "Rest week",
+    "week": "Week",
     "number": "Week {week}",
-    "inCycle": "Week {week} of cycle {cycle}",
-    "inNamedCycle": "Week {week} of “{name}”",
-    "restOfCycle": "Rest week of cycle {cycle}",
-    "restOfNamedCycle": "Rest week of “{name}”",
-    "ended": "{days, plural, =1 {Ended yesterday} other {Ended # days ago}}",
-    "past": "Past",
+    "rest": "Rest",
     "current": "This week",
-    "currentNumber": "Week {week}, this week",
-    "daysLeft": "{days, plural, =0 {This week, last day} one {This week, # day left} other {This week, # days left}}",
-    "numberLeft": "{days, plural, =0 {Week {week}: this\u00a0week, last\u00a0day} one {Week {week}: this\u00a0week, #\u00a0day\u00a0left} other {Week {week}: this\u00a0week, #\u00a0days\u00a0left}}",
-    "restLeft": "{days, plural, =0 {Rest week: this\u00a0week, last\u00a0day} one {Rest week: this\u00a0week, #\u00a0day\u00a0left} other {Rest week: this\u00a0week, #\u00a0days\u00a0left}}",
-    "starts": "{days, plural, =1 {Starts tomorrow} other {Starts in # days}}",
-    "start": "Starts",
-    "end": "Ends",
-    "position": "Position",
-    "status": "Status",
-    "close": "Close"
+    "past": "Past",
+    "ended": "{days, plural, =1 {Ended yesterday.} other {Ended # days ago.}}",
+    "ends": "{days, plural, =0 {Ends today.} =1 {Ends tomorrow.} other {Ends in # days.}}",
+    "starts": "{days, plural, =1 {Starts tomorrow.} other {Starts in # days.}}",
+    "showInMonth": "Show in month"
   },
   "days": {
-    "length": "{days, plural, one {#\u00a0day} other {#\u00a0days}}",
-    "split": "{kind, select, work {{work, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0work} rest {{rest, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0rest} other {{work, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0work, {rest, plural, one {#\u00a0day} other {#\u00a0days}}\u00a0of\u00a0rest}}"
+    "split": "{kind, select, work {{work, plural, one {#\u00a0day} other {#\u00a0days}} of\u00a0work} rest {{rest, plural, one {#\u00a0day} other {#\u00a0days}} of\u00a0rest} other {{work, plural, one {#\u00a0day} other {#\u00a0days}} of\u00a0work, {rest, plural, one {#\u00a0day} other {#\u00a0days}} of\u00a0rest}}"
   },
   "naming": {
-    "label": "Name for cycle {number}",
-    "edit": "Edit the goal of cycle {number}: {name}",
+    "label": "Name of cycle {number}",
+    "ask": "Name cycle {number}",
+    "removed": "The name of cycle {number}{year, select, shown {} other { of {year}}} was removed: {name}",
+    "undo": "Undo",
     "unreadable": "The saved cycle names for {year} can’t be read. Names you add for this year will be lost when you close the page.",
-    "unsaved": "Your browser isn’t saving data. Names you add will be lost when you close the page.",
-    "goal": "Write a goal",
-    "noGoal": "No goal"
+    "unsaved": "Your browser isn’t saving data. Names you add will be lost when you close the page."
+  },
+  "filters": {
+    "label": "Weeks shown",
+    "toggle": "{type, select, work {Filter: work} rest {Filter: rest} other {Filter}}",
+    "all": "All",
+    "work": "Work",
+    "rest": "Rest",
+    "reset": "Clear filter"
   },
   "month": {
-    "previous": "Previous month, {month}",
-    "next": "Next month, {month}",
-    "week": "Week",
-    "share": "{split} in\u00a0{month}",
-    "today": "today",
-    "goToToday": "Today",
+    "share": "{month}: {split}",
     "open": "Open {month}"
   },
   "agenda": {
-    "heading": "Weeks of {year}",
+    "heading": "{year} agenda",
     "showPastWeeks": "Show past weeks",
-    "strikePastWeeks": "Cross out past weeks",
-    "endOfYear": "{year} ends here."
+    "planYear": "Plan {year}"
   },
   "empty": {
     "month": "No weeks in {month} match the filter.",
-    "year": "No weeks in {year} match the filter.",
-    "past": "All weeks that match the filter have passed."
-  },
-  "how": {
-    "title": "How it works",
-    "workTitle": "Work for six weeks",
-    "workText": "Each cycle starts with six work weeks. They are square in the calendar.",
-    "restTitle": "Rest for one week",
-    "restText": "The seventh week is always a rest week. It is round and apricot in the calendar.",
-    "repeatTitle": "Start again",
-    "repeatText": "Every year starts with cycle 1. The goals you write are stored only in this browser.",
-    "legend": "What the shapes mean",
-    "replay": "Watch the year divide",
-    "skip": "Skip animation",
-    "shapes": {
-      "work": "Work",
-      "rest": "Rest",
-      "past": "Past",
-      "current": "Today"
-    }
+    "past": "No weeks left. You can show the past ones."
   }
 }

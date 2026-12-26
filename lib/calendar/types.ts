@@ -32,11 +32,5 @@ export type CycleConfig = {
 /** Day that weeks start on: 0 = Sunday, 1 = Monday. */
 type WeekStartDay = 0 | 1;
 
-/** Criteria for filtering visible blocks. */
-export type FilterOptions = {
-  blockType?: BlockType | "all";
-  cycleNumber?: number;
-};
-
 /** User-defined labels for cycles, keyed by cycle number. */
 export type CycleLabels = Record<number, string>;

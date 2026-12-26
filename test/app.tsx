@@ -1,13 +1,12 @@
-import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { LazyMotion, domAnimation } from "motion/react";
-import { afterEach, beforeEach, expect, vi } from "vitest";
+import { act, configure, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, vi } from "vitest";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
 import Home from "@/app/page";
 import { localePreference } from "@/lib/preferences";
 
 /** Sets the clock and storage for tests that render the whole page. Only the date is faked. */
 export function setUpApp(now: Date) {
-  // Month and agenda load lazily, which can take over the default second on a busy machine
+  // The default second can be too short on a busy machine
   configure({ asyncUtilTimeout: 10_000 });
   vi.setConfig({ testTimeout: 30_000 });
 
@@ -24,8 +23,6 @@ export function setUpApp(now: Date) {
     // The address holds the place in the calendar
     window.history.replaceState(null, "", "/");
     localStorage.clear();
-    // Tests of the first visit clear this again
-    localStorage.setItem("hasSeenIntro", "true");
     // Also forgets a choice that a test with blocked storage kept in memory
     localePreference.set("en");
   });
@@ -41,9 +38,7 @@ export async function openApp(search?: string) {
   if (search) window.history.replaceState(null, "", `/${search}`);
   const app = render(
     <LanguageProvider>
-      <LazyMotion features={domAnimation} strict>
-        <Home />
-      </LazyMotion>
+      <Home />
     </LanguageProvider>
   );
   await screen.findByRole("heading", { level: 1 });
@@ -56,30 +51,27 @@ export const plain = (element: Element | null) => element?.textContent?.replace(
 export const title = () => plain(screen.getByRole("heading", { level: 1 }));
 export const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 
-/** The goals on screen, in the order of the cycles. A goal is stored as the name of its cycle. */
-export const goals = () => [...document.querySelectorAll<HTMLElement>(".goal > textarea, .goal > button")];
-/** What they say: the name on the button, or the text in the field. */
-export const goalNames = () => goals().map((goal) => (goal instanceof HTMLTextAreaElement ? goal.value : goal.textContent));
+/** The name fields on screen, in the order of the cycles. */
+export const fields = () => screen.getAllByRole<HTMLTextAreaElement>("textbox");
+export const names = () => fields().map(({ value }) => value);
 export const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
 
-/** Types a goal and presses Enter. A named goal is opened first. */
-export function writeGoal(index: number, text: string) {
-  if (goals()[index] instanceof HTMLButtonElement) fireEvent.click(goals()[index]);
-  else act(() => goals()[index].focus());
-  fireEvent.change(goals()[index], { target: { value: text } });
+/** Types a name into the field at this position and presses Enter. */
+export function writeName(index: number, text: string) {
+  act(() => fields()[index].focus());
+  fireEvent.change(fields()[index], { target: { value: text } });
   press("Enter");
 }
 
-/** Waits for the agenda, which loads when it is first opened. */
-export const agendaReady = () => waitFor(() => expect(document.querySelector(".agenda")).toBeInTheDocument());
+/** Queries for the content below the head and the year strip. */
+export const inCalendar = () => within(screen.getByRole("region", { name: plain(screen.getByRole("heading", { level: 1 }))! }));
 
-/** Opens the panel that holds all filters, unless it is open. */
-export function openFilters() {
-  if (!screen.queryByRole("dialog")) click(/^(Filter|Filtre)/);
-}
+/** The parts of the year strip. */
+export const strip = () => within(screen.getByRole("group", { name: /^Cycles of/ })).getAllByRole("button");
+/** The number of the cycle that is selected in the content. */
+export const selected = () => document.querySelector<HTMLElement>("[data-selected]")?.dataset.cycle;
 
-/** The rows of the month that stand for a week, without the names of days and goals. */
+/** The rows of the month that stand for a week. */
 export const monthWeeks = () => screen.getAllByRole("row").filter((row) => within(row).queryAllByRole("cell").length === 7);
-
-/** Queries for the displayed view only; the explanation below it uses the same words. */
-export const inCalendar = () => within(document.querySelector<HTMLElement>("#calendar")!);
+/** The weeks that a list of the cycle or the agenda shows. */
+export const weeks = () => [...document.querySelectorAll<HTMLElement>(".board-week, .agenda-week")];

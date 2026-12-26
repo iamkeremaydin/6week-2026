@@ -11,10 +11,10 @@ interface PopoverProps {
 }
 
 /**
- * A small panel next to its button, or a sheet at the bottom of a phone.
+ * A sheet at the bottom of a phone.
  *
- * The Popover API puts it above everything else, and CSS anchor positioning places it (see parts.css).
- * Closing is handled here for every browser, so those without the API behave the same.
+ * The Popover API puts it above everything else. Closing is handled here for every browser,
+ * so those without the API behave the same.
  */
 export function Popover({ label, anchor, onClose, children }: PopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -40,7 +40,6 @@ export function Popover({ label, anchor, onClose, children }: PopoverProps) {
       if (event.relatedTarget && !isInside(event.relatedTarget)) close();
     };
 
-    anchor.style.setProperty("anchor-name", "--popover-anchor");
     popover.showPopover?.();
     popover.focus();
     document.addEventListener("keydown", handleKeyDown);
@@ -52,7 +51,6 @@ export function Popover({ label, anchor, onClose, children }: PopoverProps) {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
       popover.hidePopover?.();
-      anchor.style.removeProperty("anchor-name");
     };
   }, [anchor]);
 

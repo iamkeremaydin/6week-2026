@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "project": [
-    "**/*.{ts,tsx,mts,mjs,js,css}"
+    "**/*.{ts,tsx,mts,mjs,js}"
   ]
 }

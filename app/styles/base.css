@@ -1,27 +1,83 @@
+/* What the browser adds on its own is taken away first, so that every distance and text size is one of ours */
 @layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+
+  h1,
+  h2 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  small {
+    font-size: 80%;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  ol,
+  ul {
+    list-style: none;
+  }
+
+  svg {
+    display: block;
+    vertical-align: middle;
+  }
+
+  button,
+  input,
+  textarea {
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  button {
+    appearance: button;
+  }
+
+  html,
+  body {
+    block-size: 100%;
+    overflow: hidden;
+  }
+
   html {
-    background: var(--paper);
+    background: var(--ground);
     color: var(--ink);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    tab-size: 4;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     font-family: var(--font-sans);
     line-height: 1.45;
-    font-variant-numeric: lining-nums tabular-nums;
     -webkit-font-smoothing: antialiased;
-    overflow-x: clip;
   }
 
   button:not(:disabled),
-  select,
+  summary,
   label:has(input) {
     cursor: pointer;
   }
 
   button,
-  select,
+  summary,
   input {
     touch-action: manipulation;
   }
@@ -33,88 +89,166 @@
 
   /* These only receive the focus from a script */
   h1:focus-visible,
-  h2:focus-visible,
-  .popover:focus-visible,
-  .calendar:focus-visible {
+  .popover:focus-visible {
     outline: none;
   }
 }
 
 @layer components {
-  .button {
+  .icon {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .quiet-button {
     display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
     min-block-size: var(--tap);
-    padding-inline: 0.9rem;
-    border: 1.5px solid var(--line);
-    border-radius: 999px;
-    font-size: 0.9375rem;
+    padding-inline: 1.125rem;
+    border-radius: 99px;
+    background: var(--lit);
     font-weight: 600;
-    line-height: 1.2;
   }
 
-  .button-solid {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
-  }
-
-  .icon-button {
+  .round-button {
     display: grid;
-    place-items: center;
     flex: none;
+    place-items: center;
     inline-size: var(--tap);
     block-size: var(--tap);
-    border-radius: 8px;
+    border-radius: 50%;
+    background: var(--lit);
   }
 
-  .button:active,
-  .icon-button:active {
-    transform: translateY(1px);
+  .round-button:disabled {
+    color: var(--line);
+  }
+
+  .quiet-button:active,
+  .round-button:active:not(:disabled) {
+    background: var(--press);
+  }
+
+  /* A choice between a few options in one pill */
+  .switch {
+    display: flex;
+    padding: 0.1875rem;
+    border-radius: 99px;
+    background: var(--lit);
+  }
+
+  .switch button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.375rem;
+    padding-inline: 1.125rem;
+    border-radius: 99px;
+    color: var(--ink-2);
+  }
+
+  .switch :is([aria-current], [aria-pressed="true"]) {
+    background: var(--sheet);
+    box-shadow: 0 0 0 1px var(--line);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: var(--tap);
+  }
+
+  .check input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--ink);
+  }
+
+  .notice,
+  .empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-block-end: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    background: var(--lit);
+  }
+
+  .notice p,
+  .empty p {
+    max-inline-size: 44rem;
+  }
+
+  .empty .quiet-button {
+    background: var(--sheet);
   }
 
   @media (hover: hover) {
-    .button:not(.button-solid):hover,
-    .icon-button:hover {
-      background: color-mix(in oklab, currentColor 12%, transparent);
+    .quiet-button:hover,
+    .round-button:not(:disabled):hover {
+      background: var(--press);
     }
 
-    .button-solid:hover {
-      background: color-mix(in oklab, var(--ink) 88%, var(--paper));
+    .switch button:not([aria-current], [aria-pressed="true"]):hover {
+      color: var(--ink);
+    }
+  }
+
+  @media (max-width: 42rem) {
+    .switch button {
+      min-block-size: var(--tap);
     }
   }
 }
 
-/* High contrast modes drop backgrounds, which would hide what is current or selected */
+@layer utilities {
+  /* Only for screen readers */
+  .sr-only {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* High contrast modes drop backgrounds, which would hide what is selected, today or rest */
 @media (forced-colors: active) {
-  .button-solid,
-  .filters-toggle[data-active],
-  .pill-switch button[aria-pressed="true"],
-  .day[aria-current] {
+  .switch :is([aria-current], [aria-pressed="true"]),
+  .week-filter-button[data-active],
+  .day[data-today] {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
   }
 
-  .plate,
-  .week-plate,
-  .agenda-week,
-  .month-goal {
-    border: 1px solid CanvasText;
-  }
-
-  .shape,
   .rhythm i,
-  .legend-shape {
+  .strip-track i,
+  .rest-dot {
     forced-color-adjust: none;
   }
-}
 
-@media (min-width: 48rem) and (pointer: fine) {
-  :root {
-    --tap: 2.5rem;
+  .cycle-group[data-selected],
+  .year-row[data-selected],
+  [data-type="rest"] {
+    border: 1px solid CanvasText;
   }
 }
 

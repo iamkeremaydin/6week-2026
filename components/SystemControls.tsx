@@ -15,12 +15,11 @@ export function SystemControls() {
   return (
     <div className="system-controls">
       {/* Named in the language it leads to, for people who cannot read the current one */}
-      <button type="button" className="language-button" lang={otherLocale} onClick={() => setLocale(otherLocale)}>
+      <button type="button" lang={otherLocale} onClick={() => setLocale(otherLocale)}>
         {otherLocale === "tr" ? "Türkçe" : "English"}
       </button>
       <button
         type="button"
-        className="icon-button"
         aria-label={theme === "dark" ? t("useLightTheme") : t("useDarkTheme")}
         onClick={toggleTheme}
       >
