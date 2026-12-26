@@ -12,6 +12,14 @@ export function readStorage(key: string): string | null {
   }
 }
 
+export function removeStorage(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Then nothing could be stored either
+  }
+}
+
 /** Returns whether the value was stored. */
 export function writeStorage(key: string, value: string): boolean {
   try {

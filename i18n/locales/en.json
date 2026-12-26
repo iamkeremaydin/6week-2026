@@ -57,8 +57,15 @@
     "ask": "Name cycle {number}",
     "removed": "The name of cycle {number}{year, select, shown {} other { of {year}}} was removed: {name}",
     "undo": "Undo",
-    "unreadable": "The saved cycle names for {year} can’t be read. Names you add for this year will be lost when you close the page.",
-    "unsaved": "Your browser isn’t saving data. Names you add will be lost when you close the page."
+    "unreadable": "The saved cycle names for {year} can’t be read. Names you add for this year will be lost when you close the page. To start over, reset the {year} names in the Year view.",
+    "unsaved": "Your browser isn’t saving data. Names you add will be lost when you close the page.",
+    "storage": "What you write is stored only in this browser. There is no account, and nothing you write is sent to us. It won’t appear in another browser or on another device. Clearing your browser data deletes it.",
+    "reset": "Reset {year} names",
+    "resetAsk": "{count, plural, one {# name for {year} will be removed.} other {# names for {year} will be removed.}} The names for {other} stay.",
+    "resetAskDamaged": "The saved names for {year} are damaged and can’t be recovered. {count, plural, =0 {Resetting deletes them.} one {Resetting deletes them, and the name you added since.} other {Resetting deletes them, and the # names you added since.}} The names for {other} stay.",
+    "resetCancel": "Cancel",
+    "resetConfirm": "Reset",
+    "resetDone": "{count, plural, =0 {The damaged names for {year} were deleted.} one {# name for {year} was removed.} other {# names for {year} were removed.}}"
   },
   "filters": {
     "label": "Weeks shown",
