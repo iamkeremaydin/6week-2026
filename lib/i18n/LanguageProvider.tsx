@@ -38,8 +38,20 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     if (locale) {
       document.documentElement.lang = locale;
-      document.title = MESSAGES[locale].app.title;
     }
+  }, [locale]);
+
+  // Next.js writes the prerendered English title again when it gets to that part of the page, so once is not enough
+  useLayoutEffect(() => {
+    if (!locale) return;
+    const title = MESSAGES[locale].app.title;
+    const keepTitle = () => {
+      if (document.title !== title) document.title = title;
+    };
+    keepTitle();
+    const observer = new MutationObserver(keepTitle);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
   }, [locale]);
 
   // Keep the detected language, so it stays the same if the browser language changes
