@@ -1,4 +1,54 @@
+/* What the browser adds on its own is taken away first, so that every distance and text size is one of ours */
 @layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+
+  h1,
+  h2 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  small {
+    font-size: 80%;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  ol,
+  ul {
+    list-style: none;
+  }
+
+  svg {
+    display: block;
+    vertical-align: middle;
+  }
+
+  button,
+  input,
+  textarea {
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  button {
+    appearance: button;
+  }
+
   html,
   body {
     block-size: 100%;
@@ -10,6 +60,8 @@
     color: var(--ink);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    tab-size: 4;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -160,6 +212,20 @@
     .switch button {
       min-block-size: var(--tap);
     }
+  }
+}
+
+@layer utilities {
+  /* Only for screen readers */
+  .sr-only {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

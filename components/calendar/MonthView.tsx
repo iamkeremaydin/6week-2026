@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCycleText } from "@/hooks/useCycleText";
 import type { Block } from "@/lib/calendar/types";
 import { countDays, isShown, type Cycle, type WeekFilter } from "@/lib/calendar/weeks";
-import { formatDate, formatMonthYear, getShortWeekdayNames } from "@/lib/i18n/dateFormats";
+import { formatMonth, formatMonthYear, getShortWeekdayNames } from "@/lib/i18n/dateFormats";
 import { CycleHead } from "./CycleHead";
 import { EmptyState } from "./EmptyState";
 
@@ -95,7 +95,7 @@ export function MonthView({
         <EmptyState message={tEmpty("month", { month: formatMonthYear(month, locale) })} onResetFilter={onResetFilter}>
           {closestMatch && (
             <button type="button" className="quiet-button" onClick={() => onOpenMonth(closestMatch.start.getMonth())}>
-              {t("open", { month: formatDate(closestMatch.start, "LLLL", locale) })}
+              {t("open", { month: formatMonth(closestMatch.start, locale) })}
             </button>
           )}
         </EmptyState>
@@ -139,7 +139,7 @@ export function MonthView({
                       onSelect={() => onSelect(cycleNumber)}
                     >
                       <span className="month-share">
-                        {t("share", { month: formatDate(month, "LLLL", locale), split: getSplit(countDays(cycle.weeks, month)) })}
+                        {t("share", { month: formatMonth(month, locale), split: getSplit(countDays(cycle.weeks, month)) })}
                       </span>
                     </CycleHead>
                   </div>

@@ -69,7 +69,7 @@
   }
 }
 
-@theme inline {
+:root {
   --font-sans: var(--font-hanken), system-ui, sans-serif;
   --font-slab: var(--font-hepta), Rockwell, Georgia, serif;
 }

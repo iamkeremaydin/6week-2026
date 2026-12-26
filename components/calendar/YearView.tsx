@@ -4,7 +4,7 @@ import { ViewTransition, type CSSProperties } from "react";
 import { addMonths, differenceInCalendarDays, startOfMonth } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { getCycleRange, getWeekState, isCycleOver, type Cycle } from "@/lib/calendar/weeks";
-import { formatDate } from "@/lib/i18n/dateFormats";
+import { formatShortMonth } from "@/lib/i18n/dateFormats";
 import { CycleDates } from "./CycleHead";
 import { NameField } from "./NameField";
 
@@ -50,7 +50,7 @@ function MonthScale({ cycle }: { cycle: Cycle }) {
     <span className="year-scale" aria-hidden="true">
       {months.map((month) => (
         <span key={month.getMonth()} style={{ insetBlockStart: `${getPlace(month) * 100}%` }}>
-          {formatDate(month, "LLL", locale)}
+          {formatShortMonth(month, locale)}
         </span>
       ))}
     </span>

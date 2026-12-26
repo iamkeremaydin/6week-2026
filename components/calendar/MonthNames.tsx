@@ -5,7 +5,7 @@ import { addDays, addMonths, differenceInCalendarDays, max, startOfMonth } from 
 import { useLocale } from "next-intl";
 import { getCycleMonday } from "@/lib/calendar/selection";
 import { getCycleRange, type Cycle } from "@/lib/calendar/weeks";
-import { formatDate, type Locale } from "@/lib/i18n/dateFormats";
+import { formatMonth, formatShortMonth, type Locale } from "@/lib/i18n/dateFormats";
 
 interface MonthPart {
   /** First day of the month. */
@@ -31,8 +31,8 @@ function getMonthParts(cycle: Cycle): MonthPart[] {
  * where the room is too small (see cycle-parts.css), so that it never runs into the next one or the rest week.
  */
 function MonthName({ month, offset, room, locale }: { month: Date; offset: number; room: number; locale: Locale }) {
-  const name = formatDate(month, "LLLL", locale);
-  const short = formatDate(month, "LLL", locale);
+  const name = formatMonth(month, locale);
+  const short = formatShortMonth(month, locale);
   return (
     <span className="month-name" style={{ "--offset": offset, "--room": room } as CSSProperties}>
       <span>{short}</span>

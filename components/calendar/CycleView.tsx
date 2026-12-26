@@ -5,7 +5,7 @@ import { addDays, isSameDay, startOfWeek } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import type { Block } from "@/lib/calendar/types";
 import { getLastDay, getWeekState, type Cycle } from "@/lib/calendar/weeks";
-import { formatDate, formatDateRange, getShortWeekdayNames } from "@/lib/i18n/dateFormats";
+import { formatShortMonth, formatDateRange, getShortWeekdayNames } from "@/lib/i18n/dateFormats";
 import { MonthNames } from "./MonthNames";
 
 interface CycleViewProps {
@@ -75,7 +75,7 @@ export function CycleView({ today, cycle, workWeeks, restWeeks, onOpenWeek }: Cy
                         data-past={day < today || undefined}
                       >
                         {day.getDate()}
-                        {day.getDate() === 1 && <small>{formatDate(day, "LLL", locale)}</small>}
+                        {day.getDate() === 1 && <small>{formatShortMonth(day, locale)}</small>}
                       </span>
                     );
                   })}

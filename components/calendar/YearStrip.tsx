@@ -5,7 +5,7 @@ import { differenceInCalendarDays, endOfMonth } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { useCycleText } from "@/hooks/useCycleText";
 import { countDays, getCycleRange, type Cycle } from "@/lib/calendar/weeks";
-import { formatDate, formatDateRange } from "@/lib/i18n/dateFormats";
+import { formatShortMonth, formatDateRange } from "@/lib/i18n/dateFormats";
 
 interface YearStripProps {
   year: number;
@@ -31,7 +31,7 @@ export function YearStrip({ year, today, cycles, selected, monthIndex, onSelect 
           const month = new Date(year, index, 1);
           return (
             <span key={index} data-current={index === monthIndex || undefined} style={share(endOfMonth(month).getDate())}>
-              {formatDate(month, "LLL", locale)}
+              {formatShortMonth(month, locale)}
             </span>
           );
         })}

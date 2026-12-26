@@ -2,6 +2,7 @@
 
 import { startTransition, useCallback, useEffect, useState } from "react";
 import { formatPlace, parsePlace, type Place } from "@/lib/calendar/place";
+import { prefersReducedMotion } from "@/lib/motion";
 
 /** Where the visitor last asked to go. The page can still be on its way there. */
 const getLatest = () => parsePlace(window.location.search);
@@ -12,6 +13,9 @@ const getUrl = (place: Place) => window.location.pathname + formatPlace(place);
 const saveWriting = () => {
   if (document.activeElement instanceof HTMLTextAreaElement) document.activeElement.blur();
 };
+
+/** Changes the view with its animation. Who asked for less movement sees none, so their browser need not prepare it. */
+const animate = (change: () => void) => (prefersReducedMotion() ? change() : startTransition(change));
 
 /**
  * The visitor's place in the calendar, in step with the address.
@@ -29,7 +33,7 @@ export function usePlace() {
   useEffect(() => {
     const handlePopState = () => {
       saveWriting();
-      startTransition(() => show(getLatest()));
+      animate(() => show(getLatest()));
     };
     window.addEventListener("popstate", handlePopState);
     window.addEventListener("pagehide", saveWriting);
@@ -42,7 +46,7 @@ export function usePlace() {
   /** Another view, with the animation that leads there. The back button returns. */
   const open = (next: Place) => {
     window.history.pushState(null, "", getUrl(next));
-    startTransition(() => show(next));
+    animate(() => show(next));
   };
 
   /**
