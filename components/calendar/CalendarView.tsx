@@ -115,11 +115,21 @@ export function CalendarView({
   const showSelected = (behavior: ScrollBehavior) => {
     const content = contentRef.current!;
     const group = content.querySelector<HTMLElement>(`[data-cycle="${selected}"]`);
-    if (!group || view === "cycle" || (view === "agenda" && group === content.querySelector("[data-cycle]"))) {
+    const isOutOfSight = () => {
+      if (!group || view === "cycle") return false;
+      if (view === "agenda") return group !== content.querySelector("[data-cycle]");
+      const { top } = content.getBoundingClientRect();
+      const offset = group.getBoundingClientRect().top - top + content.scrollTop;
+      // In a low window the page scrolls instead of the content
+      const height = Math.min(content.clientHeight, window.innerHeight - top - window.scrollY);
+      return offset + Math.min(group.offsetHeight, height * 0.4) > height;
+    };
+
+    if (isOutOfSight()) {
+      group!.scrollIntoView({ block: view === "agenda" ? "start" : "nearest", behavior });
+    } else {
       content.scrollTo?.({ top: 0, behavior });
       window.scrollTo({ top: 0, behavior });
-    } else {
-      group.scrollIntoView({ block: view === "agenda" ? "start" : "nearest", behavior });
     }
   };
 

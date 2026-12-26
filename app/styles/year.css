@@ -283,4 +283,10 @@
       line-height: 1.125rem;
     }
   }
+
+  @media (max-width: 22rem) {
+    .year-rest {
+      font-size: 0.75rem;
+    }
+  }
 }

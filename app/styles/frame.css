@@ -542,6 +542,24 @@
     }
   }
 
+  /* The smallest phones, and 400% zoom */
+  @media (max-width: 22rem) {
+    .main-nav {
+      gap: 0.25rem;
+      padding-inline: 0.5rem;
+    }
+
+    .view-tabs button {
+      min-inline-size: 3.5rem;
+      padding-inline: 0.25rem;
+    }
+
+    .year-switch button {
+      min-inline-size: 3rem;
+      padding-inline: 0.25rem;
+    }
+  }
+
   /* A phone on its side, or strong zoom: fixed rows would leave no room for the content */
   @media (max-height: 32rem) {
     .frame {
