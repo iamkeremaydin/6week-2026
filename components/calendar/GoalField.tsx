@@ -6,13 +6,21 @@ import { useTranslations } from "next-intl";
 import { PencilIcon } from "@/components/icons";
 import { useCycleNaming } from "@/lib/context/CycleNamingContext";
 
+interface GoalFieldProps {
+  cycleNumber: number;
+  isLast: boolean;
+  isOver: boolean;
+  /** What the empty field says instead of its usual text. */
+  prompt?: string;
+}
+
 /**
  * The name of a cycle. Without one it is an open field, with one it is a button that opens the field.
  * Enter saves: a first name moves on to the next cycle without one, a changed name returns to its button.
  * Leaving the field saves, Escape cancels, and an empty field changes nothing.
  * A cycle that is over no longer asks for a goal, but still takes one.
  */
-export function GoalField({ cycleNumber, isLast, isOver }: { cycleNumber: number; isLast: boolean; isOver: boolean }) {
+export function GoalField({ cycleNumber, isLast, isOver, prompt }: GoalFieldProps) {
   const t = useTranslations("naming");
   const { getCycleName, setCycleName } = useCycleNaming();
   const [draft, setDraft] = useState<string | null>(null);
@@ -21,7 +29,7 @@ export function GoalField({ cycleNumber, isLast, isOver }: { cycleNumber: number
   const name = getCycleName(cycleNumber);
   const isOpen = !name || draft !== null;
   const value = draft ?? "";
-  const placeholder = t(isOver ? "noGoal" : "goal");
+  const placeholder = prompt ?? t(isOver ? "noGoal" : "goal");
   // The last letters share a line with the pencil. Not the whole last word, because that can be longer than the line.
   const [, start, end] = /^([\s\S]*?)(\S{0,8})$/u.exec(name ?? "")!;
 
