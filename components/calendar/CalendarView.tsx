@@ -17,7 +17,6 @@ import { CycleLevel } from "./CycleLevel";
 import { DaysLevel } from "./DaysLevel";
 import { HowItWorks } from "./HowItWorks";
 import { YearPlan, type ReturnPoint } from "./YearPlan";
-import { YearSwitch } from "./YearSwitch";
 
 export interface CalendarViewProps {
   today: Date;
@@ -97,12 +96,12 @@ export function CalendarView({
     };
   }, [weekType]);
 
-  // Phones draw their own bar around the page, so it gets the color of the paper. The year has a paper of its own.
+  // Phones draw their own bar around the page, so it gets the color of the paper
   useEffect(() => {
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--paper").trim());
-  }, [theme, weekType, level]);
+  }, [theme, weekType]);
 
   const arrive = () => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -161,7 +160,6 @@ export function CalendarView({
                 <CycleMark />
                 {t("name")}
               </p>
-              <YearSwitch year={year} onYearChange={changeYear} />
               <SystemControls />
             </header>
           )}
@@ -179,6 +177,7 @@ export function CalendarView({
                   setArrivals((count) => count + 1);
                   intro.replay();
                 }}
+                onYearChange={changeYear}
                 onPlanYear={planYear}
                 onOpenCycle={(cycleNumber) => goDeeper({ cycle: cycleNumber })}
                 onOpenDays={() => goDeeper({ view: "month" })}
