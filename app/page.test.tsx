@@ -112,7 +112,7 @@ describe("settings", () => {
     expect(document.documentElement.lang).toBe("tr");
     expect(document.title).toBe("6+1 Haftalık Döngü Takvimi");
     // Next.js does this after the first render
-    document.title = "6+1 Week Cycle Calendar";
+    document.title = "6+1 Week Cycle Calendar 2026 and 2027: 8 Cycles a Year";
     await waitFor(() => expect(document.title).toBe("6+1 Haftalık Döngü Takvimi"));
     expect(localStorage.getItem("preferred-locale")).toBe("tr");
     expect(screen.getByRole("button", { name: "Açık temaya geç" })).toBeInTheDocument();

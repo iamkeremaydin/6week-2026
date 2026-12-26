@@ -1,14 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Hepta_Slab } from "next/font/google";
-import { AddressGate } from "@/components/AddressGate";
-import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
 import { BOOT_SCRIPT } from "@/lib/preferences";
+import { APP_NAME, OLD_SITE } from "@/lib/seo";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "6+1 Week Cycle Calendar",
-  description: "Six weeks of work, one week of rest. See where you are in the year and when the next rest week starts.",
-};
+/** For the page that says an address does not exist. The others bring their own, see `lib/seo.ts`. */
+export const metadata: Metadata = { metadataBase: new URL(OLD_SITE.url), title: APP_NAME };
 
 /** `--sheet` of the default theme; CalendarView keeps it in step with the theme. Phones show the frame up to their edges. */
 export const viewport: Viewport = { themeColor: "#17181a", viewportFit: "cover" };
@@ -32,11 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
-      <body suppressHydrationWarning>
-        <AddressGate>
-          <LanguageProvider>{children}</LanguageProvider>
-        </AddressGate>
-      </body>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }
