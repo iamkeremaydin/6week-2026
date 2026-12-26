@@ -18,10 +18,12 @@ Four views answer one question each:
 ## Decisions, 26 December 2026
 
 - **One product instead of three levels.** The earlier app zoomed from the year to the days, and each level had its own page, width and controls. Now every view shares one frame, and the way between them is always in the same place.
-- **The Year view is the shortest summary of the Agenda.** Eight rows, one per cycle, with three things each: the name, the dates, and the weeks as marks. Someone new sees within five seconds that a year is six weeks of work and one of rest, again and again, and that each part can have a name. Months, days and rest dates stand in the other views.
+- **The Year view is the shortest summary of the Agenda.** Eight rows, one per cycle, with three things each: the name, the dates, and the weeks as marks. Someone new sees within five seconds that a year is six weeks of work and one of rest, again and again, and that each part can have a name. Days and rest dates stand in the other views.
+- **The method is one sentence at the marks.** "Work 6 weeks, rest 1, repeat." stands above them: the first half over the squares, the second ends over the circle, and the rows repeat it.
+- **The time of year is one slim scale beside the rows**, from January to December, on a phone too. Rejected: a stepped line across the year in every row, which needs an explanation, and month names under the marks, which scatter twelve labels.
 - **The names lead.** In the Year view a cycle's name is its largest and darkest text, close to its dates.
 - **Neutral, with one color.** Surfaces are grey, and blue means rest, nothing else. Rejected: yellow with black, indigo with apricot, navy with sand, dark green, graphite with coral, a hue per cycle, giant digits, eight cards, a multicolored band.
-- **No introduction and no explanation.** The columns "6 weeks of work" and "Rest" say how the year works, so the animation and "How it works" are gone.
+- **No introduction and no explanation.** The sentence at the marks says how the year works, so the animation and "How it works" are gone.
 - **Two years.** 2026 and 2027 (`lib/calendar/years.ts`). Each is independent: cycles belong only to their own year.
 
 These are design judgments. They have not been tested with people.
@@ -55,12 +57,12 @@ One cycle is selected, and every view shows it on the same grey ground.
 - **Name:** always a text field that looks like text, with a pencil after its last word, except in the Year view. Without a name it is a line to write on: "Name cycle 3". A cycle that is over shows its number instead of asking.
 - **Saving:** Enter and leaving the field save. In the Year view a first name moves on to the next cycle without one. Escape cancels.
 - **Clearing** the field removes the name. A line at the bottom says so and offers to undo it for eight seconds, longer while it has the pointer or the focus.
-- **Dates:** full month names with a chevron. They open the cycle.
-- **Rest:** a blue dot and the dates of the rest week. The last cycle has none and says "This cycle ends with the year."
+- **Dates:** full month names, then a chevron on a round ground of its own, so that it reads as a button. They open the cycle, and say so on hover.
+- **Rest:** a blue dot and the dates of the rest week. The last cycle has none and says why: "Ends with the year."
 
 ## Views
 
-**Year.** The number of the year, one sentence that says what to do, and eight rows. A row is the head of the agenda with its weeks folded into the marks of the logo: a grey square per week of work, a blue circle for rest. The circles line up, and "6 weeks of work, 1 week of rest" stands once above the first row. The last cycle has as many squares as it has weeks, and no circle. The current week is in ink, a week of rest gets a ring. Nothing else belongs here. At 1440 × 900 and above the year fits without scrolling.
+**Year.** The number of the year, one sentence that says what to do, and eight rows. A row is the head of the agenda with its weeks folded into the marks of the logo: a grey square per week of work, a blue circle for rest. The circles line up, and the method stands once above the first row. The last cycle has as many squares as it has weeks, and in place of the circle the words "Ends with the year." The current week is in ink, a week of rest gets a ring. Beside the rows runs the scale of the months: each name stands where its month begins, at the height of the row and of the day in it. The scale is no control, and the ground of a selected row ends before it. Nothing else belongs here. At 1440 × 900 and above the year fits without scrolling.
 
 **Cycle.** Its weeks from left to right, rest last and blue, days downwards. A month name stands over the week in which the month begins. The title is the name field. A week opens its month. On phones the weeks are a list with their dates; the month shows the days.
 
@@ -98,7 +100,7 @@ OKLCH roles in `app/styles/tokens.css`. The neutrals have a chroma below .01.
 | Name | 1.75rem in the Year view (1.5rem on tablets and phones), 1.375rem in Month and Agenda, weight 600; smaller above 36 characters, on phones never below 1.25rem |
 | Month names | Up to 3rem in the Cycle view, weight 300 |
 | Body | 1rem |
-| Small | .875rem, only in the year strip |
+| Small | .875rem, only for the months and names of the year strip and the scale of the Year view; 1rem on phones |
 
 Names take up to 80 characters.
 

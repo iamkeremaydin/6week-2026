@@ -25,8 +25,7 @@
   "year": {
     "hint": "Give each cycle the name of what you want to get done.",
     "cycles": "Cycles of {year}",
-    "work": "{count, plural, one {# week} other {# weeks}} of work",
-    "rest": "{count, plural, one {# week} other {# weeks}} of rest",
+    "method": "<part>Work {work, plural, one {# week} other {# weeks}},</part> <part>rest {rest}, repeat.</part>",
     "rhythm": "{work, plural, one {# week} other {# weeks}} of work{rest, plural, =0 {} one {, # week of rest} other {, # weeks of rest}}.{current, select, work { This week is week {week}.} rest { This week is the rest week.} other {}}"
   },
   "cycle": {
@@ -36,7 +35,7 @@
     "ofYear": "cycle {number} of {year}",
     "open": "Open cycle {number}, {range}",
     "rest": "Rest week {range}",
-    "closing": "This cycle ends with the year.",
+    "closing": "Ends with the year.",
     "weeks": "Weeks of cycle {number}"
   },
   "week": {

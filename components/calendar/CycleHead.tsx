@@ -18,9 +18,10 @@ export function CycleDates({ cycle, onOpen }: OpenCycleProps) {
   const t = useTranslations("cycle");
   const locale = useLocale();
   const range = formatDateRange(...getCycleRange(cycle), locale);
+  const label = t("open", { number: cycle.cycleNumber, range });
 
   return (
-    <button type="button" className="cycle-dates" aria-label={t("open", { number: cycle.cycleNumber, range })} onClick={onOpen}>
+    <button type="button" className="cycle-dates" aria-label={label} title={label} onClick={onOpen}>
       <span>{range}</span>
       <ChevronIcon direction="right" />
     </button>

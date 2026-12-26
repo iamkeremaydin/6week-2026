@@ -42,19 +42,32 @@ describe("the year", () => {
     const marks = rows.map((row) => [...row.querySelectorAll<HTMLElement>(".rhythm i")].map(({ dataset }) => dataset.type));
     expect(marks).toEqual([...Array(7).fill([...Array(6).fill("work"), "rest"]), Array(4).fill("work")]);
     expect(within(rows[0]).getByRole("img")).toHaveAccessibleName("6 weeks of work, 1 week of rest.");
-    expect(within(rows[7]).getByRole("img")).toHaveAccessibleName("4 weeks of work.");
+    expect(within(rows[7]).getByRole("img")).toHaveAccessibleName("4 weeks of work. Ends with the year.");
   });
 
-  it("says once how a cycle is divided, and nothing but names and dates in the rows", async () => {
+  it("says the method once, and nothing but names, dates and the months of the scale in the rows", async () => {
     localStorage.setItem("cycle-names-2027", '{"1":"Kitap yazımı"}');
     localStorage.setItem("preferred-locale", "tr");
     await openApp();
     expect(facts()).toBe("Her döngüye, yapmak istediğin işin adını ver.");
-    expect(plain(document.querySelector(".year-key"))).toBe("6 hafta çalışma 1 hafta dinlenme");
+    expect(plain(document.querySelector(".year-key"))).toBe("6 hafta çalış, 1 hafta dinlen, tekrarla.");
     const [first, second] = inCalendar().getAllByRole("listitem");
-    // The hidden heading, the name in its field and in the copy that sizes the field, and the dates
-    expect(plain(first)).toBe("1. döngüKitap yazımıKitap yazımı1 Ocak – 14 Şubat");
-    expect(plain(second)).toBe("2. döngü2. döngü15 Şubat – 4 Nisan");
+    // The hidden heading, the name in its field and in the copy that sizes the field, the dates, and the months
+    expect(plain(first)).toBe("1. döngüKitap yazımıKitap yazımı1 Ocak – 14 ŞubatOcaŞub");
+    expect(plain(second)).toBe("2. döngü2. döngü15 Şubat – 4 NisanMarNis");
+  });
+
+  it.each([2026, 2027])("shows the months of %i beside the rows, each where it begins", async (year) => {
+    await openApp(`?year=${year}`);
+    const rows = inCalendar().getAllByRole("listitem");
+    const months = rows.flatMap((row, index) =>
+      [...row.querySelectorAll<HTMLElement>(".year-scale span")].map((month) => ({ name: month.textContent, at: index + parseFloat(month.style.insetBlockStart) / 100 }))
+    );
+    expect(months.map(({ name }) => name)).toEqual(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]);
+    expect(months[0].at).toBe(0);
+    months.slice(1).forEach(({ at }, index) => expect(at).toBeGreaterThan(months[index].at));
+    // 1 May 2027 is day 27 of the 49 days that begin on 5 April
+    if (year === 2027) expect(months[4].at).toBeCloseTo(2 + 26 / 49);
   });
 
   it.each([
@@ -105,7 +118,7 @@ describe("the cycle", () => {
     await openApp("?cycle=8");
     expect(weeks()).toHaveLength(4);
     expect(week(3)).toBe("Week 4, December 27–31. Show in month");
-    expect(facts()).toBe("Cycle 8, December 6–31This cycle ends with the year.");
+    expect(facts()).toBe("Cycle 8, December 6–31Ends with the year.");
   });
 
   it("follows other cycle lengths", async () => {
