@@ -25,6 +25,7 @@ Four views answer one question each:
 - **Neutral, with one color.** Surfaces are grey, and blue means rest, nothing else. Rejected: yellow with black, indigo with apricot, navy with sand, dark green, graphite with coral, a hue per cycle, giant digits, eight cards, a multicolored band.
 - **No introduction and no explanation.** The sentence at the marks says how the year works, so the animation and "How it works" are gone.
 - **Two years.** 2026 and 2027 (`lib/calendar/years.ts`). Each is independent: cycles belong only to their own year.
+- **One address per year, from 2027 on.** The new address shows only 2027. The old one shows both years until the visitor's own 1 January 2027, then leads there with the names. 2026 stays readable in an archive at the old address. Rejected: a redirect by the server, because it leaves the names behind.
 
 These are design judgments. They have not been tested with people.
 
@@ -32,9 +33,9 @@ These are design judgments. They have not been tested with people.
 
 - One sheet on a quiet ground: at most 90rem wide and 66rem high, with a margin of 2rem at the sides and a radius of 1.5rem. Inner padding 3rem, and 1.75rem up to 67.5rem.
 - Fixed rows: bar, head, year strip, content. **Only the content scrolls.** Head and strip have a fixed height, so no control moves between views.
-- **Bar:** product name, navigation (Year, Month, Agenda and the two years), then language and theme together in one quiet place.
+- **Bar:** product name, navigation (Year, Month, Agenda and the two years), then language and theme together in one quiet place. Where there is only one year, at the new address and in the archive, the switch of the years is absent. The new address has the year in its name: "6+1 Calendar 2027".
 - **Head:** the title, one line of facts where there is something to add, and on the right "Today" and the arrows. The arrows are always last. Month and Agenda add the filter.
-- **Phones** (up to 42rem): one column across the whole screen, with a margin of 1rem and no frame. Things follow each other: name, dates, then weeks. Nothing stands beside them, and a ground runs to the edges instead of adding a box. Text is at least 1rem, names 1.25rem, targets 3rem. The bar at the bottom holds Year, Month and Agenda; the two years stand beside the title of the Year view. The content starts in the top quarter of the screen. The insets of the device are respected.
+- **Phones** (up to 42rem): one column across the whole screen, with a margin of 1rem and no frame. Things follow each other: name, dates, then weeks. Nothing stands beside them, and a ground runs to the edges instead of adding a box. Text is at least 1rem, names 1.25rem, targets 3rem. The bar at the bottom holds Year, Month and Agenda; the two years, where there are two, stand beside the title of the Year view. The content starts in the top quarter of the screen. The insets of the device are respected.
 - **Low windows** (up to 32rem high: a phone on its side, or strong zoom): the page scrolls as a whole, because fixed rows would leave no room.
 - In a rest week the ground, and on phones the bottom bar, take the color of rest.
 
@@ -62,19 +63,21 @@ One cycle is selected, and every view shows it on the same grey ground.
 
 ## Views
 
-**Year.** The number of the year, one sentence that says what to do, and eight rows. A row is the head of the agenda with its weeks folded into the marks of the logo: a grey square per week of work, a blue circle for rest. The circles line up, and the method stands once above the first row. The last cycle has as many squares as it has weeks, and in place of the circle the words "Ends with the year." The current week is in ink, a week of rest gets a ring. Beside the rows runs the scale of the months: each name stands where its month begins, at the height of the row and of the day in it. The scale is no control, and the ground of a selected row ends before it. Below the rows, on their two columns, stand a note on where the names are kept and the button that resets them. Nothing else belongs here. At 1440 × 900 and above the year fits without scrolling.
+**Year.** The number of the year, one sentence that says what to do, and eight rows. A row is the head of the agenda with its weeks folded into the marks of the logo: a grey square per week of work, a blue circle for rest. The circles line up, and the method stands once above the first row. The last cycle has as many squares as it has weeks, and in place of the circle the words "Ends with the year." The current week is in ink, a week of rest gets a ring. Beside the rows runs the scale of the months: each name stands where its month begins, at the height of the row and of the day in it. The scale is no control, and the ground of a selected row ends before it. Below the rows, on their two columns, stand a note on where the names are kept and the button that resets them. Beside that button the new address and the archive have one quiet link to each other. Nothing else belongs here. At 1440 × 900 and above the year fits without scrolling.
 
-**The note and the reset.** The note is the only place that explains where the data lives. It claims what the app does and nothing about the hosting, and it is absent while the browser does not store names, because it would be wrong then. The reset is underlined text that names its year, and is there only while that year has names or damaged data. Its question takes the place of the note, so that nothing above it moves: how many names go, and that the other year stays. It has no layer of its own, because undo follows. "Cancel" has the focus, and Escape cancels too. After a reset the focus is on "Undo", which brings back every name. Damaged data cannot come back, so there the question says so, and undo is offered only for names written since.
+**The note and the reset.** The note is the only place that explains where the data lives. It claims what the app does and nothing about the hosting, and it is absent while the browser does not store names, because it would be wrong then. The reset is underlined text that names its year, and is there only while that year has names or damaged data. Its question takes the place of the note, so that nothing above it moves: how many names go, and that the other year stays, where the page has another year. It has no layer of its own, because undo follows. "Cancel" has the focus, and Escape cancels too. After a reset the focus is on "Undo", which brings back every name. Damaged data cannot come back, so there the question says so, and undo is offered only for names written since.
 
 **Cycle.** Its weeks from left to right, rest last and blue, days downwards. A month name stands over the week in which the month begins. The title is the name field. A week opens its month. On phones the weeks are a list with their dates; the month shows the days.
 
 **Month.** Per cycle: name, dates, rest week, and how many days of this month it gets. Beside it its weeks as rows, rest as a blue pill. With a filter the other weeks step back but keep their place. On phones the seven days take the whole width, and the numbers of the weeks are left to screen readers.
 
-**Agenda.** The same head per cycle, beside the list of its weeks. A week opens how far away it is, and the way to its month. Past weeks are hidden until asked for, or until a past cycle is selected; they are crossed out. 2026 ends with an offer to plan 2027.
+**Agenda.** The same head per cycle, beside the list of its weeks. A week opens how far away it is, and the way to its month. Past weeks are hidden until asked for, or until a past cycle is selected; they are crossed out. 2026 ends with an offer to plan 2027, but not in the archive.
 
 **Filter.** All, work or rest, in Month and Agenda. On phones one button opens it, filled with ink while a filter is on.
 
-**First year.** The calendar opens on the year of today. In the last cycle of 2026 it opens on 2027 for people without saved names for 2026. An address that names a year always wins.
+**First year.** The calendar opens on the year of today. In the last cycle of 2026 it opens on 2027 for people without saved names for 2026. An address that names a year always wins, except where there is only one year.
+
+**The move.** The old address goes away before anything of it is drawn, or, in a tab that stayed open, when it gets the focus back. While a name is being written it waits until the field is left. The new address shows the names from the first moment, and one line at the bottom says for eight seconds how many came along. It uses the place and the look of the undo line, without a button, and never comes back.
 
 ## Color
 
@@ -136,7 +139,9 @@ Baseline: Safari 16.4, Chrome 111, Firefox 128. CSS nesting is not used, because
 ## Code
 
 - `app/styles/`: `tokens.css`, `base.css` for elements and the few browser defaults that are taken away, `frame.css` for bar, head and strip, `cycle-parts.css` for what a cycle looks like everywhere, then one file per view.
-- `lib/calendar/place.ts` reads and writes the address (`?year=2027&cycle=3&view=month&month=5`), `lib/calendar/selection.ts` decides which cycle and month it means, `hooks/usePlace.ts` keeps both in the history: another view adds an entry, another place in the same view replaces it. The year of today stays out of the address, so the calendar moves on by itself at New Year.
+- `lib/calendar/place.ts` reads and writes the address (`?year=2027&cycle=3&view=month&month=5`), `lib/calendar/selection.ts` decides which cycle and month it means, `hooks/usePlace.ts` keeps both in the history: another view adds an entry, another place in the same view replaces it. The year of today stays out of the address, so the calendar moves on by itself at New Year. A new day waits while a name is being written.
+- `lib/address.ts` decides from the host what an address shows, in the browser, because both addresses get the same static pages. `app/2027/` exists for the title and the share preview of the new address; `next.config.ts` leads its host there.
+- `lib/transfer.ts` writes and reads the fragment that takes the names along. `components/AddressGate.tsx` leaves the old address, `instrumentation-client.ts` receives before the page renders. The new address treats the fragment as untrusted.
 - Saved data keeps its keys and formats, see `.claude/rules/stored-data.md`.
 - Dates come only from `lib/calendar/cycle-logic.ts`. The interface never calculates cycles itself. The names of months and weekdays come from the browser (`lib/i18n/dateFormats.ts`).
-- An inline script in the document head sets the theme and language before the first paint.
+- An inline script in the document head sets the theme and language before the first paint, also those that come along from the old address.
