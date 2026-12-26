@@ -1,0 +1,151 @@
+/* Controls that more than one level uses: the switch of the years, links in a line of text, and the name of a cycle */
+@layer components {
+  .pill-switch {
+    display: flex;
+    border-radius: 999px;
+    background: var(--field);
+  }
+
+  .pill-switch button {
+    min-block-size: var(--tap);
+    padding-inline: 0.875rem;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .pill-switch button[aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .text-button {
+    min-block-size: var(--tap);
+    border-radius: 8px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+  }
+
+  /* The field and an invisible copy of its text share one place; the copy sets the height */
+  .goal {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-column: 2;
+    min-inline-size: 0;
+    margin: -0.375rem -0.5rem 0;
+    border-radius: 8px;
+    font-family: var(--font-slab);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  /* Long names get smaller letters, so that long words stay whole on phones */
+  .goal[data-long] {
+    font-size: 1.1875rem;
+  }
+
+  /* An empty goal is a line to write on, at least 3:1 */
+  .goal[data-text]::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0.5rem;
+    inset-block-end: 0.25rem;
+    border-block-end: 1px solid color-mix(in oklab, var(--ink-2) 75%, transparent);
+    pointer-events: none;
+  }
+
+  /* While writing, the ring around the field takes over */
+  .goal[data-text]:focus-within::before {
+    content: none;
+  }
+
+  /* The spaces at the end stand for the pencil, so that opening the field moves nothing */
+  .goal[data-text]::after {
+    content: attr(data-text) "\a0\a0\a0\a0\a0";
+    visibility: hidden;
+    white-space: pre-wrap;
+  }
+
+  .goal[data-text]::after,
+  .goal > * {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .goal textarea {
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    background: none;
+    letter-spacing: inherit;
+    resize: none;
+  }
+
+  .goal textarea::placeholder {
+    color: var(--ink-2);
+    font-weight: 400;
+    opacity: 1;
+  }
+
+  .goal textarea:focus {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  /* A named goal is one button: the name and a pencil after its last word, never alone on a line */
+  .goal > button {
+    --pencil: max(1rem, 0.7em);
+    justify-self: start;
+    min-inline-size: var(--tap);
+    border-radius: inherit;
+    text-align: start;
+  }
+
+  .goal-end {
+    white-space: nowrap;
+  }
+
+  .goal-end svg {
+    display: inline-block;
+    inline-size: var(--pencil);
+    block-size: var(--pencil);
+    margin-inline-start: 0.4em;
+    color: var(--ink-2);
+    vertical-align: -0.08em;
+  }
+
+  @media (hover: hover) {
+    .goal:hover textarea:not(:focus),
+    .goal > button:hover {
+      background: color-mix(in oklab, var(--paper) 55%, transparent);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .goal {
+      grid-column: 1;
+      margin-block-start: 0.25rem;
+      font-size: clamp(1.5rem, 0.95rem + 0.95vw, 2.25rem);
+      line-height: 1.2;
+    }
+
+    .goal[data-long] {
+      font-size: clamp(1.125rem, 0.85rem + 0.45vw, 1.5rem);
+    }
+  }
+}

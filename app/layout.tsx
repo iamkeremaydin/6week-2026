@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   description: "Six weeks of work, one week of rest. See where you are in the year and when the next rest week starts.",
 };
 
-/** `--paper` of the default theme; CalendarView keeps it in step with the theme and the week. */
-export const viewport: Viewport = { themeColor: "#101526" };
+/** `--paper` of the year in the default theme; CalendarView keeps it in step with the level, the theme and the week. */
+export const viewport: Viewport = { themeColor: "#1c2724" };
 
 // latin-ext holds ğ, ı, İ and ş
 const heptaSlab = Hepta_Slab({ subsets: ["latin", "latin-ext"], variable: "--font-hepta" });
