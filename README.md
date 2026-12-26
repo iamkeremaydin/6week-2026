@@ -31,14 +31,16 @@ In the last cycle of 2026 the calendar opens on 2027, unless 2026 has names.
 
 ## Where your data is
 
-Names, language and theme are kept in the `localStorage` of your browser. There is no account, and the app sends them nowhere. If the browser does not save data, the page says so.
+What you write is stored only in the `localStorage` of your browser, and so are the language and the theme. There is no account, and nothing you write is sent to us. It does not appear in another browser or on another device, and clearing your browser data deletes it. The Year view says this below its rows. If the browser does not save data, the page says that instead.
+
+Each year has its own entry, so the names of 2026 and 2027 never mix. **Reset 2027 names**, below the same rows, removes the names of the year on screen after one question, and for 8 seconds you can undo it. The other year, the language and the theme stay. If the stored names of a year are damaged, the page says so, and the reset is the way to start over. Damaged names cannot be recovered.
 
 The address holds only the place, such as `?year=2027&cycle=3`, so a link can be shared without the names.
 
 ## Limits
 
 - Only 2026 and 2027.
-- Names stay in one browser: no sync, no export. Clearing the browser's data deletes them.
+- No sync between browsers and no export.
 - One name of up to 80 characters per cycle.
 - The rhythm is always 6 + 1.
 - Tested in Chromium, WebKit and Firefox on a desktop computer, not yet on real phones or with screen readers.

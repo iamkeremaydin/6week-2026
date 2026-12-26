@@ -222,6 +222,7 @@ export function CalendarView({
     return others && { year: year + offset, cycle: offset === 1 ? 1 : others.length };
   };
 
+  const focusTitle = () => headingRef.current?.focus({ preventScroll: true });
   const cycleOfToday = getCycleOn(cyclesByYear.get(today.getFullYear()) ?? [], today);
   const openCycle = (cycleNumber: number) => go({ view: "cycle", cycle: cycleNumber });
   const hasFilter = view === "month" || view === "agenda";
@@ -301,6 +302,7 @@ export function CalendarView({
                   restWeeks={restWeeks}
                   onSelect={select}
                   onOpenCycle={openCycle}
+                  onReset={focusTitle}
                 />
               )}
               {view === "cycle" && (
@@ -345,7 +347,7 @@ export function CalendarView({
             </div>
           </div>
         </main>
-        <UndoLine year={year} />
+        <UndoLine year={year} onUndone={focusTitle} />
       </div>
     </CycleNamingProvider>
   );

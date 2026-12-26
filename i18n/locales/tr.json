@@ -57,8 +57,15 @@
     "ask": "{number}. döngüye bir ad yaz",
     "removed": "{year, select, shown {{number}. döngünün} other {{year} yılının {number}. döngüsünün}} adı silindi: {name}",
     "undo": "Geri al",
-    "unreadable": "{year} yılının kayıtlı döngü adları okunamıyor. Bu yıl için yazacağın adlar, sayfayı kapattığında silinir.",
-    "unsaved": "Tarayıcın veri kaydetmiyor. Yazacağın adlar, sayfayı kapattığında silinir."
+    "unreadable": "{year} yılının kayıtlı döngü adları okunamıyor. Bu yıl için yazacağın adlar, sayfayı kapattığında silinir. Yeniden başlamak için Yıl görünümünde {year} adlarını sıfırla.",
+    "unsaved": "Tarayıcın veri kaydetmiyor. Yazacağın adlar, sayfayı kapattığında silinir.",
+    "storage": "Yazdıkların yalnızca bu tarayıcıda saklanır. Hesap gerekmez, yazdıkların bize gönderilmez. Başka bir tarayıcıda ya da cihazda görünmez. Tarayıcı verilerini silersen onlar da silinir.",
+    "reset": "{year} adlarını sıfırla",
+    "resetAsk": "{year} için yazdığın {count} ad silinecek. {other} adları olduğu gibi kalacak.",
+    "resetAskDamaged": "{year} yılının kayıtlı adları bozulmuş, kurtarılamıyor. {count, plural, =0 {Sıfırlarsan silinecekler.} other {Sıfırlarsan, sonradan yazdığın # adla birlikte silinecekler.}} {other} adları olduğu gibi kalacak.",
+    "resetCancel": "Vazgeç",
+    "resetConfirm": "Sıfırla",
+    "resetDone": "{count, plural, =0 {{year} yılının bozuk kayıtları silindi.} other {{year} için yazdığın # ad silindi.}}"
   },
   "filters": {
     "label": "Gösterilen haftalar",

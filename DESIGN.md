@@ -55,14 +55,16 @@ One cycle is selected, and every view shows it on the same grey ground.
 ## A cycle, wherever it appears
 
 - **Name:** always a text field that looks like text, with a pencil after its last word, except in the Year view. Without a name it is a line to write on: "Name cycle 3". A cycle that is over shows its number instead of asking.
-- **Saving:** Enter and leaving the field save, and so does closing or reloading the page. In the Year view a first name moves on to the next cycle without one. Escape cancels.
-- **Clearing** the field removes the name. A line at the bottom says so and offers to undo it for eight seconds, longer while it has the pointer or the focus. After a change of the year it also names the year.
+- **Saving:** Enter and leaving the field save, and so does closing or reloading the page, or anything that takes the field away. The text belongs to the year it was written in. In the Year view a first name moves on to the next cycle without one. Escape cancels.
+- **Clearing** the field removes the name. A line at the bottom says so and offers to undo it for eight seconds, longer while it has the pointer or the focus. After a change of the year it also names the year. Undoing never replaces a name that was written since, here or in another tab.
 - **Dates:** full month names, then a chevron on a round ground of its own, so that it reads as a button. They open the cycle, and say so on hover.
 - **Rest:** a blue dot and the dates of the rest week, only in Month, because in Cycle and Agenda the week itself stands right beside it. The last cycle has none and says why in every view: "Ends with the year."
 
 ## Views
 
-**Year.** The number of the year, one sentence that says what to do, and eight rows. A row is the head of the agenda with its weeks folded into the marks of the logo: a grey square per week of work, a blue circle for rest. The circles line up, and the method stands once above the first row. The last cycle has as many squares as it has weeks, and in place of the circle the words "Ends with the year." The current week is in ink, a week of rest gets a ring. Beside the rows runs the scale of the months: each name stands where its month begins, at the height of the row and of the day in it. The scale is no control, and the ground of a selected row ends before it. Nothing else belongs here. At 1440 × 900 and above the year fits without scrolling.
+**Year.** The number of the year, one sentence that says what to do, and eight rows. A row is the head of the agenda with its weeks folded into the marks of the logo: a grey square per week of work, a blue circle for rest. The circles line up, and the method stands once above the first row. The last cycle has as many squares as it has weeks, and in place of the circle the words "Ends with the year." The current week is in ink, a week of rest gets a ring. Beside the rows runs the scale of the months: each name stands where its month begins, at the height of the row and of the day in it. The scale is no control, and the ground of a selected row ends before it. Below the rows, on their two columns, stand a note on where the names are kept and the button that resets them. Nothing else belongs here. At 1440 × 900 and above the year fits without scrolling.
+
+**The note and the reset.** The note is the only place that explains where the data lives. It claims what the app does and nothing about the hosting, and it is absent while the browser does not store names, because it would be wrong then. The reset is underlined text that names its year, and is there only while that year has names or damaged data. Its question takes the place of the note, so that nothing above it moves: how many names go, and that the other year stays. It has no layer of its own, because undo follows. "Cancel" has the focus, and Escape cancels too. After a reset the focus is on "Undo", which brings back every name. Damaged data cannot come back, so there the question says so, and undo is offered only for names written since.
 
 **Cycle.** Its weeks from left to right, rest last and blue, days downwards. A month name stands over the week in which the month begins. The title is the name field. A week opens its month. On phones the weeks are a list with their dates; the month shows the days.
 
@@ -118,7 +120,7 @@ Plain sentences that state a fact or an action. Turkish is written, not translat
 ## Access
 
 - Every control works with the keyboard and has a 3px outline on focus. Targets are at least 48px on phones and 24px in the strip.
-- When the control that was used is gone, the focus moves to the title, or in the Year view to the cycle that was open.
+- When the control that was used is gone, the focus moves to the title, in the Year view to the cycle that was open, and after a reset to "Undo".
 - The content is a focusable region, so that it scrolls with the keyboard. A skip link leads to it.
 
 ## Browser support

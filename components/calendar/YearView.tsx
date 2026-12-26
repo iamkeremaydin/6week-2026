@@ -7,6 +7,7 @@ import { getCycleRange, getWeekState, isCycleOver, type Cycle } from "@/lib/cale
 import { formatShortMonth } from "@/lib/i18n/dateFormats";
 import { CycleDates } from "./CycleHead";
 import { NameField } from "./NameField";
+import { YearFoot } from "./YearFoot";
 
 interface YearViewProps {
   year: number;
@@ -17,6 +18,7 @@ interface YearViewProps {
   restWeeks: number;
   onSelect: (cycleNumber: number) => void;
   onOpenCycle: (cycleNumber: number) => void;
+  onReset: () => void;
 }
 
 /** The weeks of a cycle as the logo draws them: a square for each week of work, a circle for rest, or why there is none. */
@@ -58,7 +60,7 @@ function MonthScale({ cycle }: { cycle: Cycle }) {
 }
 
 /** The whole year in one look: the list of the agenda with one row per cycle, its weeks folded into marks. */
-export function YearView({ year, today, cycles, selected, workWeeks, restWeeks, onSelect, onOpenCycle }: YearViewProps) {
+export function YearView({ year, today, cycles, selected, workWeeks, restWeeks, onSelect, onOpenCycle, onReset }: YearViewProps) {
   const t = useTranslations("year");
   const tCycle = useTranslations("cycle");
 
@@ -83,6 +85,7 @@ export function YearView({ year, today, cycles, selected, workWeeks, restWeeks, 
           );
         })}
       </ol>
+      <YearFoot year={year} onReset={onReset} />
     </div>
   );
 }
