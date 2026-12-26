@@ -26,6 +26,33 @@ const answer = (name: string) => fireEvent.click(within(question()).getByRole("b
 const status = () => plain(screen.getByRole("status"));
 const note = () => screen.queryByText(/^What you write is stored only in this browser\./);
 
+describe("the link to the code", () => {
+  const expectLink = (name: string) => {
+    const link = screen.getByRole("link", { name });
+    expect(link).toHaveAttribute("href", "https://github.com/iamkeremaydin/6week-2026");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener");
+  };
+
+  it("opens a new tab and says so, in both languages", async () => {
+    await openApp();
+    expectLink("Open source, code on GitHub (opens in a new tab)");
+    click(/Türkçe/);
+    await waitFor(() => expectLink("Açık kaynak, kodu GitHub'da (yeni sekmede açılır)"));
+  });
+
+  it("stands in the year view only, also beside the reset", async () => {
+    storeAll(NAMES);
+    await openApp();
+    expect(resetButton()).toBeInTheDocument();
+    expectLink("Open source, code on GitHub (opens in a new tab)");
+    for (const view of ["Month", "Agenda"]) {
+      click(view);
+      expect(screen.queryByRole("link", { name: /GitHub/ })).not.toBeInTheDocument();
+    }
+  });
+});
+
 describe("the note about the data", () => {
   it("stands in the year view only", async () => {
     await openApp();

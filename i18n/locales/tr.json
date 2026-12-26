@@ -67,6 +67,8 @@
     "resetAsk": "{year} için yazdığın {count} ad silinecek.{other, select, none {} other { {other} adları olduğu gibi kalacak.}}",
     "resetAskDamaged": "{year} yılının kayıtlı adları bozulmuş, kurtarılamıyor. {count, plural, =0 {Sıfırlarsan silinecekler.} other {Sıfırlarsan, sonradan yazdığın # adla birlikte silinecekler.}}{other, select, none {} other { {other} adları olduğu gibi kalacak.}}",
     "otherYear": "{year} takvimi",
+    "source": "Açık kaynak, kodu GitHub'da",
+    "newTab": "(yeni sekmede açılır)",
     "broughtOver": "Eski adresteki {count} ad buraya getirildi.",
     "resetCancel": "Vazgeç",
     "resetConfirm": "Sıfırla",

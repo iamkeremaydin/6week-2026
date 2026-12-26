@@ -108,3 +108,5 @@ Built with Next.js, React and TypeScript. Every page and image is static.
 
 - [DESIGN.md](./DESIGN.md): the decisions behind the interface, and its rules
 - [CONTRIBUTING.md](./CONTRIBUTING.md): how to work on the code
+
+The code is open source under the [MIT License](./LICENSE). The typefaces, Hepta Slab and Hanken Grotesk, are under the SIL Open Font License 1.1 and are not part of this repository.

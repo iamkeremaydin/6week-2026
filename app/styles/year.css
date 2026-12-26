@@ -201,6 +201,13 @@
     text-underline-offset: 0.25em;
   }
 
+  /* Two lines of links are as high as the foot is anyway, so that they take nothing from the rows */
+  @media (min-width: 42.0625rem) and (pointer: fine) {
+    .year-foot-links > * {
+      min-block-size: 1.75rem;
+    }
+  }
+
   @media (hover: hover) {
     .year-foot-links > :hover {
       color: var(--ink);
