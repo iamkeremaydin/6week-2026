@@ -11,7 +11,7 @@ import {
   startOfMonth,
   subDays,
 } from "date-fns";
-import type { Block, FilterOptions } from "./types";
+import type { Block } from "./types";
 
 export type WeekState = "past" | "current" | "future";
 
@@ -32,14 +32,6 @@ export function getLastDay(block: Block): Date {
 export function getWeekState(block: Block, today: Date): WeekState {
   if (block.end <= today) return "past";
   return block.start <= today ? "current" : "future";
-}
-
-export function matchesFilter(block: Block, { blockType = "all", cycleNumber }: FilterOptions): boolean {
-  return (blockType === "all" || block.type === blockType) && (!cycleNumber || block.cycleNumber === cycleNumber);
-}
-
-export function hasFilter({ blockType = "all", cycleNumber }: FilterOptions): boolean {
-  return blockType !== "all" || cycleNumber !== undefined;
 }
 
 export function isShown({ type }: Block, filter: WeekFilter): boolean {
@@ -65,11 +57,7 @@ export interface Days {
   rest: number;
 }
 
-export interface GoalShare extends Days {
-  cycleNumber: number;
-}
-
-/** Counts the days of these weeks that lie in one month, or all of them. */
+/** Counts the days of these weeks that lie in one month, or all of them. In a month the cycles add up to all of its days. */
 export function countDays(weeks: Block[], month?: Date): Days {
   const days = { work: 0, rest: 0 };
   weeks.forEach(({ type, start, end }) => {
@@ -78,13 +66,6 @@ export function countDays(weeks: Block[], month?: Date): Days {
     days[type] += Math.max(differenceInCalendarDays(to, from), 0);
   });
   return days;
-}
-
-/** How a month is divided between the cycles. In a year of the calendar the days add up to the whole month. */
-export function getSharesOfMonth(blocks: Block[], month: Date): GoalShare[] {
-  return groupByCycle(blocks)
-    .map(({ cycleNumber, weeks }) => ({ cycleNumber, ...countDays(weeks, month) }))
-    .filter(({ work, rest }) => work + rest > 0);
 }
 
 /** From the first to the last day of a cycle. */

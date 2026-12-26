@@ -1,13 +1,13 @@
 @import "tailwindcss" source(none);
 @import "./styles/tokens.css";
 @import "./styles/base.css";
-@import "./styles/shell.css";
-@import "./styles/plan.css";
+@import "./styles/frame.css";
+@import "./styles/cycle-parts.css";
+@import "./styles/year.css";
 @import "./styles/cycle.css";
-@import "./styles/days.css";
 @import "./styles/month.css";
 @import "./styles/agenda.css";
-@import "./styles/parts.css";
+@import "./styles/popover.css";
 
 @source "../app";
 @source "../components";

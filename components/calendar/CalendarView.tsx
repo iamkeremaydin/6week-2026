@@ -1,93 +1,102 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { MotionConfig } from "motion/react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, ViewTransition } from "react";
+import { addMonths } from "date-fns";
 import { useTranslations } from "next-intl";
 import { CycleMark } from "@/components/icons";
 import { SystemControls } from "@/components/SystemControls";
-import { useCycleLogic } from "@/hooks/useCycleLogic";
-import { useIntro } from "@/hooks/useIntro";
+import { useCycles } from "@/hooks/useCycles";
+import { useScrollbarWidth } from "@/hooks/useScrollbarWidth";
 import { useTheme } from "@/hooks/useTheme";
-import { buildSixPlusOneBlocks } from "@/lib/calendar/cycle-logic";
-import { getLevel, type Place } from "@/lib/calendar/place";
-import { getWeekState, groupByCycle } from "@/lib/calendar/weeks";
-import { isSupportedYear } from "@/lib/calendar/years";
+import { formatPlace, getView, type Place, type View } from "@/lib/calendar/place";
+import { getCycleOn, resolveSelection } from "@/lib/calendar/selection";
+import { getWeekState, isCycleOver, type WeekFilter as Filter } from "@/lib/calendar/weeks";
+import { getNearestSupportedYear, isSupportedYear } from "@/lib/calendar/years";
 import { CycleNamingProvider } from "@/lib/context/CycleNamingContext";
-import { CycleLevel } from "./CycleLevel";
-import { DaysLevel } from "./DaysLevel";
-import { HowItWorks } from "./HowItWorks";
-import { YearPlan, type ReturnPoint } from "./YearPlan";
+import { prefersReducedMotion } from "@/lib/motion";
+import { AgendaView } from "./AgendaView";
+import { CycleView } from "./CycleView";
+import { MainNav } from "./MainNav";
+import { MonthView } from "./MonthView";
+import { NamesNotice } from "./NamesNotice";
+import { PlaceHead, type Step } from "./PlaceHead";
+import { UndoLine } from "./UndoLine";
+import { WeekFilter, WeekFilterButton } from "./WeekFilter";
+import { YearStrip } from "./YearStrip";
+import { YearView } from "./YearView";
 
 export interface CalendarViewProps {
   today: Date;
   /** Shown until the visitor picks a year. */
   defaultYear: number;
   place: Place;
-  /** One level deeper. */
+  /** Another view. */
   onOpen: (place: Place) => void;
-  /** Another place on the same level. */
+  /** Another place in the same view. */
   onChange: (place: Place) => void;
-  /** One level up. */
-  onGoUp: (parent: Place) => void;
   workWeeks?: number;
   restWeeks?: number;
   weekStartsOn?: 0 | 1;
 }
 
-/**
- * The whole page, from far to near: the year, one of its cycles, or its days as months or a list.
- */
+/** Where to go. What is left out stays as it is. */
+interface Destination {
+  view?: View;
+  year?: number;
+  cycle?: number;
+  /** 0-11 */
+  month?: number;
+}
+
+/** The whole page: one frame, and in it the year, a cycle, a month or the agenda. */
 export function CalendarView({
   today,
   defaultYear,
   place,
   onOpen,
   onChange,
-  onGoUp,
   workWeeks = 6,
   restWeeks = 1,
   weekStartsOn = 1,
 }: CalendarViewProps) {
-  const [arrivals, setArrivals] = useState(0);
-  const mainRef = useRef<HTMLElement>(null);
-  const intro = useIntro();
-  const { theme } = useTheme();
   const t = useTranslations("app");
+  const { theme } = useTheme();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  useScrollbarWidth(contentRef);
 
+  const cyclesByYear = useCycles({ workWeeks, restWeeks, weekStartsOn });
   const year = place.year ?? defaultYear;
-  const { blocks, filteredBlocks, totalCycles, filterOptions, setFilterOptions } = useCycleLogic({
-    year,
-    cycleStartDate: useMemo(() => new Date(year, 0, 1), [year]),
-    workWeeks,
-    restWeeks,
-    weekStartsOn,
-  });
-  const cycles = groupByCycle(blocks);
-  const cycle = cycles.find(({ cycleNumber }) => cycleNumber === place.cycle);
-  const level = getLevel({ ...place, cycle: cycle?.cycleNumber });
-  const isDays = level === "days";
+  const cycles = cyclesByYear.get(year)!;
+  const view = getView(place);
+  const { cycle, month } = resolveSelection({ view, cycle: place.cycle, month: place.month }, { year, cycles, today });
 
-  // Opened from a cycle, the days show that cycle; opened from the year, they show everything
-  const [wasDays, setWasDays] = useState(false);
-  if (isDays !== wasDays) {
-    setWasDays(isDays);
-    if (isDays) setFilterOptions({ blockType: "all", cycleNumber: cycle?.cycleNumber });
+  // The address of the year names no cycle, so the last one is remembered here
+  const [remembered, setRemembered] = useState<{ year: number; cycle: number }>();
+  if (view !== "year" && (remembered?.year !== year || remembered.cycle !== cycle.cycleNumber)) {
+    setRemembered({ year, cycle: cycle.cycleNumber });
+  }
+  const selected = view !== "year" ? cycle.cycleNumber : remembered?.year === year ? remembered.cycle : undefined;
+
+  const [filter, setFilter] = useState<Filter>("all");
+  const [past, setPast] = useState({ isShown: false, isStruck: true });
+  // A selected cycle that is over would otherwise be missing in the agenda
+  const [seen, setSeen] = useState<string>();
+  const selection = view === "agenda" ? `${year}-${selected}` : undefined;
+  if (selection !== seen) {
+    setSeen(selection);
+    if (selection && isCycleOver(cycle, today)) setPast({ ...past, isShown: true });
   }
 
-  // Where to return to in the year. The cycle can change on the way.
-  const [returnPoint, setReturnPoint] = useState<ReturnPoint>();
-  if (cycle && cycle.cycleNumber !== returnPoint?.cycle) {
-    setReturnPoint({ scrollTop: returnPoint?.scrollTop ?? 0, cycle: cycle.cycleNumber });
-  }
-
-  // In a rest week the whole page takes the color of rest
-  const weekType = useMemo(() => {
-    const ofYear = today.getFullYear();
-    if (!isSupportedYear(ofYear)) return undefined;
-    return buildSixPlusOneBlocks({ cycleStartDate: new Date(ofYear, 0, 1), workWeeks, restWeeks, weekStartsOn }, ofYear).find(
-      (block) => getWeekState(block, today) === "current"
-    )?.type;
-  }, [today, workWeeks, restWeeks, weekStartsOn]);
+  // In a rest week the ground behind the frame takes the color of rest
+  const weekType = useMemo(
+    () =>
+      cyclesByYear
+        .get(today.getFullYear())
+        ?.flatMap(({ weeks }) => weeks)
+        .find((week) => getWeekState(week, today) === "current")?.type,
+    [cyclesByYear, today]
+  );
   useLayoutEffect(() => {
     const { dataset } = document.documentElement;
     if (weekType) dataset.week = weekType;
@@ -96,138 +105,219 @@ export function CalendarView({
     };
   }, [weekType]);
 
-  // Phones draw their own bar around the page, so it gets the color of the paper
+  // Phones draw their own bar above the page, so it gets the color of the frame
   useEffect(() => {
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--paper").trim());
-  }, [theme, weekType]);
+      ?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--sheet").trim());
+  }, [theme]);
 
-  const arrive = () => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-    mainRef.current?.querySelector("h1")?.focus({ preventScroll: true });
+  const showSelected = (behavior: ScrollBehavior) => {
+    const content = contentRef.current!;
+    const group = content.querySelector<HTMLElement>(`[data-cycle="${selected}"]`);
+    if (!group || view === "cycle" || (view === "agenda" && group === content.querySelector("[data-cycle]"))) {
+      content.scrollTo?.({ top: 0, behavior });
+      window.scrollTo({ top: 0, behavior });
+    } else {
+      group.scrollIntoView({ block: view === "agenda" ? "start" : "nearest", behavior });
+    }
   };
 
-  // For buttons at the end of the page that lead back to its start
-  useEffect(() => {
-    if (arrivals > 0) arrive();
-  }, [arrivals]);
-
-  // A new level starts at its top, with the focus on its title. The year instead returns to where it was.
-  const previousLevel = useRef(level);
+  // A view opens at the selected cycle. Selecting by writing a name moves nothing.
+  const address = formatPlace({ ...place, year });
+  const previous = useRef<{ address: string; view: View; year: number }>(null);
+  const isWriting = useRef(false);
   useLayoutEffect(() => {
-    if (previousLevel.current !== level && (level !== "year" || !returnPoint)) arrive();
-    previousLevel.current = level;
-  }, [level, returnPoint]);
+    const from = previous.current;
+    if (from?.address === address) return;
+    previous.current = { address, view, year };
+    if (isWriting.current) {
+      isWriting.current = false;
+      return;
+    }
+    const isSameList = view === "agenda" && from?.view === view && from.year === year;
+    showSelected(isSameList && !prefersReducedMotion() ? "smooth" : "instant");
 
-  // The default year stays out of the address, so that the calendar keeps following the date
-  const pickedYear = (picked: number) => (picked === defaultYear ? undefined : picked);
-  const yearPlace: Place = { year: place.year };
-  const parent: Place = cycle && isDays ? { ...yearPlace, cycle: cycle.cycleNumber } : yearPlace;
-  const goDeeper = (next: Place) => {
-    if (level === "year") setReturnPoint({ scrollTop: window.scrollY, cycle: next.cycle });
-    onOpen({ ...yearPlace, ...next });
+    // What was pressed can be gone, or an arrow at the end of its way.
+    // The title got the focus when a cycle opened, and gives it back to that cycle in the year.
+    const { activeElement } = document;
+    const isLost = !activeElement || activeElement === document.body || activeElement.matches(":disabled");
+    if (from && (isLost || (view === "year" && from.view !== "year" && activeElement === headingRef.current))) {
+      const opened = view === "year" && contentRef.current!.querySelector<HTMLElement>(`[data-cycle="${selected}"] .cycle-dates`);
+      (opened || headingRef.current)?.focus({ preventScroll: true });
+    }
+  });
+
+  // The year of today stays out of the address, so that the calendar keeps following the date
+  const isYearOfToday = (other: number) => other === defaultYear && other === getNearestSupportedYear(today.getFullYear());
+
+  const seenMonth = useRef<{ year: number; cycle: number; month: number }>(null);
+  const go = ({ view: nextView = view, year: nextYear = year, cycle: nextCycle = selected, month: nextMonth }: Destination) => {
+    if (view === "month") seenMonth.current = { year, cycle: cycle.cycleNumber, month };
+    const next: Place = { year: isYearOfToday(nextYear) ? undefined : nextYear };
+    if (nextView !== "year") {
+      const last = seenMonth.current;
+      const target = resolveSelection(
+        {
+          view: nextView,
+          cycle: nextCycle,
+          month: nextMonth ?? (last?.year === nextYear && last.cycle === nextCycle ? last.month : undefined),
+        },
+        { year: nextYear, cycles: cyclesByYear.get(nextYear)!, today }
+      );
+      // Without a selection the address stays open, and the view follows the date
+      if (nextCycle !== undefined || nextView === "cycle") next.cycle = target.cycle.cycleNumber;
+      if (nextView !== "cycle") next.view = nextView;
+      if (nextView === "month" && next.cycle !== undefined) next.month = target.month;
+    }
+
+    if (nextView !== view) onOpen(next);
+    else if (formatPlace({ ...next, year: nextYear }) !== address) onChange(next);
+    else showSelected(prefersReducedMotion() ? "instant" : "smooth");
   };
-  // Years are independent, so the cycle of one is not carried over to the other
-  const changeYear = (picked: number, month = place.month) => {
-    if (filterOptions.cycleNumber) setFilterOptions({ ...filterOptions, cycleNumber: undefined });
-    onChange({ year: pickedYear(picked), view: place.view, month });
+
+  const select = (cycleNumber: number) => {
+    if (cycleNumber === selected) return;
+    if (view === "year") {
+      setRemembered({ year, cycle: cycleNumber });
+    } else {
+      isWriting.current = true;
+      onChange({ ...place, cycle: cycleNumber, month: view === "month" ? month : undefined });
+    }
   };
-  const planYear = (picked: number) => {
-    changeYear(picked);
-    setArrivals((count) => count + 1);
+
+  const getStep = (offset: -1 | 1): Step | undefined => {
+    if (view === "month") {
+      const target = addMonths(new Date(year, month, 1), offset);
+      return isSupportedYear(target.getFullYear()) ? { year: target.getFullYear(), month: target.getMonth() } : undefined;
+    }
+    const target = cycle.cycleNumber + offset;
+    if (target >= 1 && target <= cycles.length) return { year, cycle: target };
+    const others = cyclesByYear.get(year + offset);
+    return others && { year: year + offset, cycle: offset === 1 ? 1 : others.length };
   };
+
+  const cycleOfToday = getCycleOn(cyclesByYear.get(today.getFullYear()) ?? [], today);
+  const openCycle = (cycleNumber: number) => go({ view: "cycle", cycle: cycleNumber });
+  const hasFilter = view === "month" || view === "agenda";
 
   return (
-    <MotionConfig reducedMotion="user">
-      <CycleNamingProvider year={year}>
-        {weekType === "rest" && !intro.isNew && <div className="rest-spread" aria-hidden="true" />}
-        <a
-          href="#calendar"
-          className="skip-link"
-          onClick={(event) => {
-            // An address with a fragment would take the focus again on every way back
-            event.preventDefault();
-            document.getElementById("calendar")?.focus();
-          }}
-        >
-          {t("skipToCalendar")}
-        </a>
-        <div className="stage" data-view={level}>
-          {level === "year" && (
-            <header className="topbar">
-              <p className="brand">
-                <CycleMark />
-                {t("name")}
-              </p>
-              <SystemControls />
-            </header>
-          )}
-          <main ref={mainRef}>
-            {level === "year" && (
-              <YearPlan
+    <CycleNamingProvider year={year}>
+      <a
+        href="#calendar"
+        className="skip-link"
+        onClick={(event) => {
+          // An address with a fragment would take the focus again on every way back
+          event.preventDefault();
+          contentRef.current?.focus();
+        }}
+      >
+        {t("skipToCalendar")}
+      </a>
+      <div className="frame" data-view={view}>
+        <header className="bar">
+          <p className="brand">
+            <CycleMark />
+            <span>{t("name")}</span>
+          </p>
+          <SystemControls />
+        </header>
+        <MainNav view={view} year={year} onViewChange={(next) => go({ view: next })} onYearChange={(next) => go({ year: next, month: view === "month" ? month : undefined })} />
+        <main className="place">
+          <div className="head">
+            <PlaceHead
+              headingRef={headingRef}
+              view={view}
+              year={year}
+              monthIndex={month}
+              today={today}
+              cycles={cycles}
+              cycle={cycle}
+              previous={getStep(-1)}
+              next={getStep(1)}
+              onStep={go}
+              onToday={cycleOfToday && (() => go({ year: today.getFullYear(), cycle: cycleOfToday.cycleNumber, month: today.getMonth() }))}
+            >
+              {hasFilter && <WeekFilterButton filter={filter} onFilterChange={setFilter} />}
+            </PlaceHead>
+            {hasFilter && <WeekFilter filter={filter} onFilterChange={setFilter} />}
+            {view !== "year" && (
+              <YearStrip
                 year={year}
                 today={today}
-                blocks={blocks}
-                workWeeks={workWeeks}
-                restWeeks={restWeeks}
-                introStep={intro.step}
-                onSkipIntro={intro.skip}
-                onReplayIntro={() => {
-                  setArrivals((count) => count + 1);
-                  intro.replay();
-                }}
-                onYearChange={changeYear}
-                onPlanYear={planYear}
-                onOpenCycle={(cycleNumber) => goDeeper({ cycle: cycleNumber })}
-                onOpenDays={() => goDeeper({ view: "month" })}
-                returnFrom={returnPoint}
+                cycles={cycles}
+                selected={cycle.cycleNumber}
+                monthIndex={view === "month" ? month : undefined}
+                onSelect={(cycleNumber) => go({ cycle: cycleNumber })}
               />
             )}
-            {level === "cycle" && cycle && (
-              <CycleLevel
-                year={year}
-                today={today}
-                cycle={cycle}
-                cycleCount={totalCycles}
-                fullWeeks={workWeeks + restWeeks}
-                onBack={() => onGoUp(yearPlace)}
-                onChangeCycle={(cycleNumber) => onChange({ ...yearPlace, cycle: cycleNumber })}
-                onOpenMonth={(month) => goDeeper({ cycle: cycle.cycleNumber, view: "month", month })}
-                onOpenAgenda={() => goDeeper({ cycle: cycle.cycleNumber, view: "agenda" })}
-              />
-            )}
-            {isDays && (
-              <DaysLevel
-                view={place.view ?? "month"}
-                year={year}
-                monthIndex={place.month ?? (year === today.getFullYear() ? today.getMonth() : 0)}
-                today={today}
-                blocks={blocks}
-                matches={filteredBlocks}
-                cycleNumbers={cycles.map(({ cycleNumber }) => cycleNumber)}
-                filterOptions={filterOptions}
-                onFilterChange={setFilterOptions}
-                parentCycle={cycle?.cycleNumber}
-                onBack={() => onGoUp(parent)}
-                onViewChange={(view) => onChange({ ...place, view })}
-                onYearChange={changeYear}
-                onMonthChange={(month, ofYear) =>
-                  ofYear === year ? onChange({ ...place, view: "month", month }) : changeYear(ofYear, month)
-                }
-                onPlanYear={planYear}
-              />
-            )}
-          </main>
-        </div>
-        {/* The levels below the year begin with their own content; language and theme wait at the end */}
-        {level !== "year" && (
-          <footer className="page-foot">
-            {isDays && <HowItWorks />}
-            <SystemControls />
-          </footer>
-        )}
-      </CycleNamingProvider>
-    </MotionConfig>
+          </div>
+          <div ref={contentRef} id="calendar" className="content" role="region" aria-labelledby="calendar-title" tabIndex={0}>
+            <NamesNotice year={year} />
+            <ViewTransition
+              key={view === "month" ? `month-${year}-${month}` : view === "cycle" ? `cycle-${year}-${cycle.cycleNumber}` : `${view}-${year}`}
+              enter="view-change"
+              exit="view-change"
+              default="none"
+            >
+              <div className="view">
+                {view === "year" && (
+                  <YearView
+                    year={year}
+                    today={today}
+                    cycles={cycles}
+                    selected={selected}
+                    workWeeks={workWeeks}
+                    restWeeks={restWeeks}
+                    onSelect={select}
+                    onOpenCycle={openCycle}
+                  />
+                )}
+                {view === "cycle" && (
+                  <CycleView
+                    today={today}
+                    cycle={cycle}
+                    workWeeks={workWeeks}
+                    restWeeks={restWeeks}
+                    onOpenWeek={(week) => go({ view: "month", month: week.start.getMonth() })}
+                  />
+                )}
+                {view === "month" && (
+                  <MonthView
+                    year={year}
+                    monthIndex={month}
+                    today={today}
+                    cycles={cycles}
+                    selected={cycle.cycleNumber}
+                    filter={filter}
+                    onResetFilter={() => setFilter("all")}
+                    onSelect={select}
+                    onOpenCycle={openCycle}
+                    onOpenMonth={(next) => go({ month: next })}
+                  />
+                )}
+                {view === "agenda" && (
+                  <AgendaView
+                    year={year}
+                    today={today}
+                    cycles={cycles}
+                    selected={cycle.cycleNumber}
+                    filter={filter}
+                    past={past}
+                    onPastChange={setPast}
+                    onResetFilter={() => setFilter("all")}
+                    onSelect={select}
+                    onOpenCycle={openCycle}
+                    onOpenWeek={(week) => go({ view: "month", cycle: week.cycleNumber, month: week.start.getMonth() })}
+                    onPlanYear={(next) => go({ view: "year", year: next })}
+                  />
+                )}
+              </div>
+            </ViewTransition>
+          </div>
+        </main>
+        <UndoLine />
+      </div>
+    </CycleNamingProvider>
   );
 }

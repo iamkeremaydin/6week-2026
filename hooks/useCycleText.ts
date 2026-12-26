@@ -2,13 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { useCycleNaming } from "@/lib/context/CycleNamingContext";
-import type { Block } from "@/lib/calendar/types";
 import type { Days } from "@/lib/calendar/weeks";
 
-/** Names and positions as complete phrases, with the user's cycle names where they exist. */
+/** Names and day counts as complete phrases, with the user's cycle names where they exist. */
 export function useCycleText() {
   const tCycle = useTranslations("cycle");
-  const tWeek = useTranslations("week");
   const tDays = useTranslations("days");
   const { getCycleName } = useCycleNaming();
 
@@ -22,20 +20,6 @@ export function useCycleText() {
       const name = getCycleName(cycleNumber);
       return name ? tCycle("option", { number: cycleNumber, name }) : tCycle("name", { number: cycleNumber });
     },
-
-    /** "Week 3 of cycle 8", "Rest week of “Website launch”" */
-    getPosition: ({ type, cycleNumber, weekInCycle }: Block): string => {
-      const name = getCycleName(cycleNumber);
-      if (type === "rest") {
-        return name ? tWeek("restOfNamedCycle", { name }) : tWeek("restOfCycle", { cycle: cycleNumber });
-      }
-      return name
-        ? tWeek("inNamedCycle", { week: weekInCycle, name })
-        : tWeek("inCycle", { week: weekInCycle, cycle: cycleNumber });
-    },
-
-    /** "49 days" */
-    getLength: ({ work, rest }: Days): string => tDays("length", { days: work + rest }),
 
     /** "7 days of work, 7 days of rest", or only one of them */
     getSplit: ({ work, rest }: Days): string =>

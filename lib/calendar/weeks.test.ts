@@ -1,26 +1,28 @@
 import { getDaysInMonth } from "date-fns";
 import { describe, expect, it } from "vitest";
 import { buildSixPlusOneBlocks } from "./cycle-logic";
-import { countDays, getSharesOfMonth, groupByCycle } from "./weeks";
+import { countDays, groupByCycle } from "./weeks";
 
 const buildYear = (year: number) =>
   buildSixPlusOneBlocks({ cycleStartDate: new Date(year, 0, 1), workWeeks: 6, restWeeks: 1, weekStartsOn: 1 }, year);
 
 const sum = (shares: { work: number; rest: number }[]) => shares.reduce((days, { work, rest }) => days + work + rest, 0);
 
-describe("the share of each goal", () => {
+const getShares = (year: number, month: number) =>
+  groupByCycle(buildYear(year)).map(({ weeks }) => countDays(weeks, new Date(year, month, 1)));
+
+describe("the days of a cycle in a month", () => {
   it("splits February 2027 between the first two cycles", () => {
-    expect(getSharesOfMonth(buildYear(2027), new Date(2027, 1, 1))).toEqual([
-      { cycleNumber: 1, work: 7, rest: 7 },
-      { cycleNumber: 2, work: 14, rest: 0 },
+    expect(getShares(2027, 1).slice(0, 3)).toEqual([
+      { work: 7, rest: 7 },
+      { work: 14, rest: 0 },
+      { work: 0, rest: 0 },
     ]);
   });
 
   it.each([2026, 2027])("adds up to the full length of every month of %i", (year) => {
-    const blocks = buildYear(year);
-    for (let index = 0; index < 12; index++) {
-      const month = new Date(year, index, 1);
-      expect(sum(getSharesOfMonth(blocks, month))).toBe(getDaysInMonth(month));
+    for (let month = 0; month < 12; month++) {
+      expect(sum(getShares(year, month))).toBe(getDaysInMonth(new Date(year, month, 1)));
     }
   });
 

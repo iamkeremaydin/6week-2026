@@ -83,18 +83,6 @@ export function splitRange(range: string): string[] {
 }
 
 /**
- * Format a date with day of week
- * English: "Monday, January 1, 2026"
- * Turkish: "1 Ocak 2026 Pazartesi"
- */
-export function formatFullDateWithWeekday(
-  date: Date,
-  locale: Locale = 'en'
-): string {
-  return formatDate(date, locale === 'tr' ? 'd MMMM yyyy EEEE' : 'EEEE, MMMM d, yyyy', locale);
-}
-
-/**
  * Format month and year
  * English: "January 2026"
  * Turkish: "Ocak 2026"

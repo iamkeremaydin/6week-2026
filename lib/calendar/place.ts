@@ -5,7 +5,7 @@
 
 import { isSupportedYear } from "./years";
 
-export type DaysView = "month" | "agenda";
+type DaysView = "month" | "agenda";
 
 export interface Place {
   /** Missing while the visitor has not picked a year. The calendar then follows today. */
@@ -23,12 +23,6 @@ export function getView({ view, cycle }: Place): View {
   return view ?? (cycle ? "cycle" : "year");
 }
 
-export type Level = "year" | "cycle" | "days";
-
-export function getLevel({ view, cycle }: Place): Level {
-  if (view) return "days";
-  return cycle ? "cycle" : "year";
-}
 
 /** Reads an address. Anything it does not know is left out. */
 export function parsePlace(search: string): Place {

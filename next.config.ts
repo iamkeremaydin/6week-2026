@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   compress: true,
 
   experimental: {
-    optimizePackageImports: ["motion", "date-fns"],
+    optimizePackageImports: ["date-fns"],
   },
 };
 

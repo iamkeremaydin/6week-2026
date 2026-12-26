@@ -1,14 +1,8 @@
 "use client";
 
-import { startTransition, useCallback, useEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useState } from "react";
 import { formatPlace, parsePlace, type Place } from "@/lib/calendar/place";
 
-/** Stored with each entry of the browser history: the address of the level above, if the visitor came from there. */
-interface EntryState {
-  parent?: string;
-}
-
-const getEntry = () => (window.history.state ?? {}) as EntryState;
 const getUrl = (place: Place) => window.location.pathname + formatPlace(place);
 
 /**
@@ -25,43 +19,27 @@ export function usePlace() {
     []
   );
 
-  const isGoingUp = useRef(false);
-
   useEffect(() => {
-    const update = () => show(parsePlace(window.location.search));
     const handlePopState = () => {
-      // React shows changes made during this event at once, without a transition. That is right for the buttons
-      // and gestures of the browser, which can have an animation of their own, but not for the way up on the page.
-      if (isGoingUp.current) setTimeout(update);
-      else update();
-      isGoingUp.current = false;
+      // A name that is being written is saved when its field loses the focus, and the field is about to go
+      if (document.activeElement instanceof HTMLTextAreaElement) document.activeElement.blur();
+      show(parsePlace(window.location.search));
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, [show]);
 
-  /** One level deeper. The back button returns. */
+  /** Another view. The back button returns. */
   const open = (next: Place) => {
-    window.history.pushState({ parent: formatPlace(place) } satisfies EntryState, "", getUrl(next));
+    window.history.pushState(null, "", getUrl(next));
     show(next);
   };
 
-  /** Another place on the same level. It takes the entry of this one, so that the back button still leads up. */
+  /** Another place in the same view. It takes the entry of this one, so that the back button leads to the previous view. */
   const change = (next: Place) => {
-    window.history.replaceState({ parent: getEntry().parent } satisfies EntryState, "", getUrl(next));
+    window.history.replaceState(null, "", getUrl(next));
     show(next);
   };
 
-  /** One level up: the previous entry if the visitor came from there, or else a new address for this one. */
-  const goUp = (parent: Place) => {
-    if (getEntry().parent === formatPlace(parent)) {
-      isGoingUp.current = true;
-      window.history.back();
-    } else {
-      window.history.replaceState({}, "", getUrl(parent));
-      show(parent);
-    }
-  };
-
-  return { place, open, change, goUp };
+  return { place, open, change };
 }

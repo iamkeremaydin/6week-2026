@@ -12,7 +12,7 @@ import { formatDateRange } from "@/lib/i18n/dateFormats";
 import { CycleHead } from "./CycleHead";
 import { EmptyState } from "./EmptyState";
 
-export interface PastWeeks {
+interface PastWeeks {
   isShown: boolean;
   isStruck: boolean;
 }
