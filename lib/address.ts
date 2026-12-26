@@ -9,6 +9,8 @@ export const NEW_HOST = "6week-2027.vercel.app";
 /** Where the names of 2026 stay readable after the move. */
 export const ARCHIVE_URL = `https://${OLD_HOST}/?archive=1`;
 
+export const SOURCE_URL = "https://github.com/iamkeremaydin/6week-2026";
+
 /** The page of the new address. Its host leads there, see `next.config.ts`. Elsewhere it shows what the new address looks like. */
 export const NEW_PATH = "/2027";
 

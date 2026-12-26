@@ -67,6 +67,8 @@
     "resetAsk": "{count, plural, one {# name for {year} will be removed.} other {# names for {year} will be removed.}}{other, select, none {} other { The names for {other} stay.}}",
     "resetAskDamaged": "The saved names for {year} are damaged and can’t be recovered. {count, plural, =0 {Resetting deletes them.} one {Resetting deletes them, and the name you added since.} other {Resetting deletes them, and the # names you added since.}}{other, select, none {} other { The names for {other} stay.}}",
     "otherYear": "{year} calendar",
+    "source": "Open source, code on GitHub",
+    "newTab": "(opens in a new tab)",
     "broughtOver": "{count, plural, one {# name was brought over from the old address.} other {# names were brought over from the old address.}}",
     "resetCancel": "Cancel",
     "resetConfirm": "Reset",

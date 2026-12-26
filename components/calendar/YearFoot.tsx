@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
-import { ARCHIVE_URL, getEdition } from "@/lib/address";
+import { ARCHIVE_URL, getEdition, SOURCE_URL } from "@/lib/address";
 import { getYears } from "@/lib/calendar/years";
 import { useCycleNaming } from "@/lib/context/CycleNamingContext";
 
@@ -15,7 +15,7 @@ interface YearFootProps {
 
 /**
  * Below the year: where its names are kept, and the way to remove them all. The question takes the place of the note.
- * Where the calendar shows a single year, a link leads to the other one.
+ * Where the calendar shows a single year, a link leads to the other one. The last link leads to the code.
  */
 export function YearFoot({ year, onReset }: YearFootProps) {
   const t = useTranslations("naming");
@@ -83,6 +83,10 @@ export function YearFoot({ year, onReset }: YearFootProps) {
         {edition === "2027" && <a href={ARCHIVE_URL}>{t("otherYear", { year: "2026" })}</a>}
         {/* The front page of the old address knows whether to move on, and takes the names along */}
         {edition === "archive" && <a href={window.location.pathname}>{t("otherYear", { year: "2027" })}</a>}
+        <a href={SOURCE_URL} target="_blank" rel="noopener">
+          {t("source")}{" "}
+          <span className="sr-only">{t("newTab")}</span>
+        </a>
       </div>
     </div>
   );
