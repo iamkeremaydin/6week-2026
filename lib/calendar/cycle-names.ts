@@ -14,8 +14,12 @@ const NO_NAMES: CycleLabels = {};
 /** Last parsed value per year, so unchanged data keeps the same object identity between renders. */
 const parsedByYear = new Map<number, { raw: string | null; names: CycleLabels | null }>();
 
-/** Edits that could not be stored. They last until the page is reloaded. */
-const unsavedByYear = new Map<number, CycleLabels>();
+/** Edits that could not be stored, each with the stored name it replaces. They last until the page is reloaded. */
+type Edits = Record<number, { name: string | undefined; over: string | undefined }>;
+const unsavedByYear = new Map<number, Edits>();
+
+/** Last result per year of the stored names with the unsaved edits, for the same reason. */
+const editedByYear = new Map<number, { stored: CycleLabels; edits: Edits; names: CycleLabels }>();
 
 const listeners = new Set<() => void>();
 
@@ -51,9 +55,26 @@ function readStoredNames(year: number): CycleLabels | null {
   return names;
 }
 
+/** An edit gives way to a name that was stored after it, for example in another tab. A removed name stays as undefined. */
+function applyEdits(stored: CycleLabels, edits: Edits): CycleLabels {
+  const names: Record<string, string | undefined> = { ...stored };
+  for (const [cycleNumber, { name, over }] of Object.entries(edits)) {
+    if (names[cycleNumber] === over) names[cycleNumber] = name;
+  }
+  return names as CycleLabels;
+}
+
 /** Current names for a year. Returns the same object until they change. */
 export function getCycleNames(year: number): CycleLabels {
-  return unsavedByYear.get(year) ?? readStoredNames(year) ?? NO_NAMES;
+  const stored = readStoredNames(year) ?? NO_NAMES;
+  const edits = unsavedByYear.get(year);
+  if (!edits) return stored;
+
+  const last = editedByYear.get(year);
+  if (last?.stored === stored && last.edits === edits) return last.names;
+  const names = applyEdits(stored, edits);
+  editedByYear.set(year, { stored, edits, names });
+  return names;
 }
 
 /** Whether someone has named a cycle of this year. A value that cannot be read counts, because it held names. */
@@ -72,13 +93,13 @@ export function saveCycleName(year: number, cycleNumber: number, name: string): 
   }
 
   const stored = readStoredNames(year);
-  // JSON leaves out what is undefined
-  const names = { ...stored, ...unsavedByYear.get(year), [cycleNumber]: trimmed || undefined } as CycleLabels;
+  const edits: Edits = { ...unsavedByYear.get(year), [cycleNumber]: { name: trimmed || undefined, over: stored?.[cycleNumber] } };
 
-  if (stored !== null && writeStorage(getCycleNamesKey(year), JSON.stringify(names))) {
+  // JSON leaves out what is undefined
+  if (stored !== null && writeStorage(getCycleNamesKey(year), JSON.stringify(applyEdits(stored, edits)))) {
     unsavedByYear.delete(year);
   } else {
-    unsavedByYear.set(year, names);
+    unsavedByYear.set(year, edits);
   }
   listeners.forEach((listener) => listener());
 }

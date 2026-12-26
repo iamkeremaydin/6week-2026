@@ -179,4 +179,19 @@ describe("two tabs", () => {
     expect(names()[0]).toBe("Newer");
     expect(stored(2027)).toBe('{"1":"Newer"}');
   });
+
+  it("do not replace newer names after the browser refused to store", async () => {
+    store({ 2027: '{"1":"Older","2":"Older"}' });
+    await openApp();
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    writeName(2, "Not stored yet");
+    writeName(3, "Mine");
+    full.mockRestore();
+    storeInOtherTab(2027, '{"1":"Newer","4":"Newer"}');
+    expect(names().slice(0, 4)).toEqual(["Newer", "", "Not stored yet", "Newer"]);
+    writeName(4, "Stored");
+    expect(JSON.parse(stored(2027)!)).toEqual({ 1: "Newer", 3: "Not stored yet", 4: "Newer", 5: "Stored" });
+  });
 });
