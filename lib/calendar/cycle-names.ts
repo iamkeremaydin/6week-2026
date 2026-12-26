@@ -83,6 +83,11 @@ export function saveCycleName(year: number, cycleNumber: number, name: string): 
   listeners.forEach((listener) => listener());
 }
 
+/** Brings back a name that was removed, unless the cycle has a new one by now, for example from another tab. */
+export function restoreCycleName(year: number, cycleNumber: number, name: string): void {
+  if (!getCycleNames(year)[cycleNumber]) saveCycleName(year, cycleNumber, name);
+}
+
 /** Notifies about edits made here and in other tabs. */
 export function subscribeToCycleNames(listener: () => void): () => void {
   listeners.add(listener);

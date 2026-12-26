@@ -169,4 +169,14 @@ describe("two tabs", () => {
     expect(names()[0]).toBe("Newer");
     expect(stored(2027)).toBe('{"1":"Newer"}');
   });
+
+  it("do not replace a newer name by undoing", async () => {
+    store({ 2027: '{"1":"Older"}' });
+    await openApp();
+    writeName(0, "");
+    storeInOtherTab(2027, '{"1":"Newer"}');
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(names()[0]).toBe("Newer");
+    expect(stored(2027)).toBe('{"1":"Newer"}');
+  });
 });

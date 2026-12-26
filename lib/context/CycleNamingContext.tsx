@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore } from 'react';
-import { getCycleNames, getCycleNamesStatus, saveCycleName, subscribeToCycleNames } from '@/lib/calendar/cycle-names';
+import { getCycleNames, getCycleNamesStatus, restoreCycleName, saveCycleName, subscribeToCycleNames } from '@/lib/calendar/cycle-names';
 import type { CycleLabels } from '@/lib/calendar/types';
 
 interface RemovedName {
@@ -61,7 +61,7 @@ export function CycleNamingProvider({ year, children }: { year: number; children
   }, [year, getCycleName]);
 
   const restoreName = useCallback(() => {
-    if (removed) saveCycleName(removed.year, removed.cycleNumber, removed.name);
+    if (removed) restoreCycleName(removed.year, removed.cycleNumber, removed.name);
     setRemoved(null);
   }, [removed]);
 
