@@ -94,9 +94,9 @@ OKLCH roles in `app/styles/tokens.css`. The neutrals have a chroma below .01.
 
 | Step | Size |
 | --- | --- |
-| Title | 2.25rem, 1.75rem on tablets, 1.625rem on phones, weight 600 |
-| Name | 1.5rem in the Year view, 1.375rem in Month and Agenda, weight 600; one step smaller above 36 characters |
-| Month names | 1.125 to 1.75rem in the Year view, up to 3rem in the Cycle view, weight 300 |
+| Title | 2.25rem, 1.75rem on tablets, 1.5 to 1.625rem on phones, weight 600; a long name takes two or more lines at 1 to 1.375rem |
+| Name | 1.5rem in the Year view (1.3125rem on phones), 1.375rem in Month and Agenda, weight 600; one step smaller above 36 characters |
+| Month names | 1.125 to 1.625rem in the Year view, up to 3rem in the Cycle view, weight 300 |
 | Body | 1rem |
 | Small | .875 to .9375rem |
 
@@ -108,9 +108,9 @@ Plain sentences that state a fact or an action. Turkish is written, not translat
 
 ## Motion
 
-- Changing the view turns the selected cycle into its new form, and the other cycles of the year into their parts of the strip and back (360ms). Everything else cross-fades.
+- Changing the view turns the selected cycle into its new form, and the other cycles of the year into their parts of the strip and back (360ms). Any other new screen fades in (200ms). The pictures of a transition let clicks through.
 - The back button of the browser changes the view at once, because browsers may animate that themselves.
-- No movement on load. `prefers-reduced-motion: reduce` removes all movement.
+- The page does not animate when it opens. `prefers-reduced-motion: reduce` removes all movement.
 
 ## Access
 

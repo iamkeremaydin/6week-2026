@@ -51,6 +51,7 @@
   "week": {
     "week": "Week",
     "number": "Week {week}",
+    "short": "{week}",
     "rest": "Rest",
     "inCycle": "Week {week} of cycle {cycle}.",
     "restOfCycle": "Rest week of cycle {cycle}.",

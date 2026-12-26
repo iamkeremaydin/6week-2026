@@ -38,11 +38,11 @@ npm run knip
 
 **Texts:** add every text to both files in `i18n/locales/`. Write full sentence patterns per language. Do not join fragments, and do not add Turkish suffixes to names or numbers that can change.
 
-**Motion:** CSS for simple changes of state, Motion when an element enters or leaves. Use `m` instead of `motion`, because `LazyMotion` in `app/layout.tsx` loads the features. Respect reduced motion.
+**Motion:** CSS for changes of state, React's `ViewTransition` when a cycle changes its form between views. Respect reduced motion, and also test with normal motion in WebKit.
 
 ## Tests
 
-Tests of the calculation stand next to the code in `lib/` and `hooks/`. Tests of the page are in `app/` and use the helpers in `test/app.tsx`:
+Tests of the calculation stand next to the code in `lib/`. Tests of the page are in `app/` and use the helpers in `test/app.tsx`:
 
 ```tsx
 import { screen } from "@testing-library/react";

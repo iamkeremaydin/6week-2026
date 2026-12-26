@@ -50,7 +50,7 @@
 
 :root[data-theme="light"][data-week="rest"] {
   --ground: oklch(0.87 0.045 232);
-  --dock: oklch(0.91 0.04 232);
+  --dock: oklch(0.935 0.035 232);
 }
 
 @media (max-width: 67.5rem) {

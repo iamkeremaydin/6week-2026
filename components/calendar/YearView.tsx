@@ -72,6 +72,7 @@ export function YearView({ year, today, cycles, selected, workWeeks, restWeeks, 
           const isOver = isCycleOver(cycle, today);
           const hasRest = weeks.some(({ type }) => type === "rest");
           const [, last] = getCycleRange(cycle);
+          const daysToToday = differenceInCalendarDays(today, monday);
           return (
             <ViewTransition key={`${year}-${cycleNumber}`} name={`cycle-${cycleNumber}`} share="cycle-fold" default="none">
               <li
@@ -102,7 +103,7 @@ export function YearView({ year, today, cycles, selected, workWeeks, restWeeks, 
                   )}
                 </div>
                 {isCurrent && (
-                  <i className="year-today" aria-hidden="true" style={place(differenceInCalendarDays(today, monday) + 0.5)}>
+                  <i className="year-today" aria-hidden="true" data-late={daysToToday >= workDays - 7 || undefined} style={place(daysToToday + 0.5)}>
                     <b>{t("today")}</b>
                   </i>
                 )}

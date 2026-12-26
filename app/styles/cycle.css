@@ -32,8 +32,9 @@
     color: var(--ink-2);
   }
 
-  .board-days span:first-child {
-    grid-row: 2;
+  /* Takes the row of the week labels */
+  .board-days::before {
+    content: "";
   }
 
   .board-weeks {

@@ -53,7 +53,7 @@ export function CycleView({ today, cycle, workWeeks, restWeeks, onOpenWeek }: Cy
                   </span>
                   <span className="board-label" aria-hidden="true">
                     <span className="board-label-long">{label}</span>
-                    <span className="board-label-short">{isRest ? <i className="rest-dot" /> : week.weekInCycle}</span>
+                    <span className="board-label-short">{isRest ? <i className="rest-dot" /> : t("short", { week: week.weekInCycle })}</span>
                   </span>
                   {Array.from({ length: 7 }, (_, index) => {
                     const day = addDays(monday, index);

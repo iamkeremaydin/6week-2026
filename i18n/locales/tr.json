@@ -51,6 +51,7 @@
   "week": {
     "week": "Hafta",
     "number": "{week}. hafta",
+    "short": "{week}.",
     "rest": "Dinlenme",
     "inCycle": "{cycle}. döngünün {week}. haftası.",
     "restOfCycle": "{cycle}. döngünün dinlenme haftası.",

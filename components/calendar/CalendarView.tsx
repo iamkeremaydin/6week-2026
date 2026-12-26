@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, ViewTransition } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { addMonths } from "date-fns";
 import { useTranslations } from "next-intl";
 import { CycleMark } from "@/components/icons";
@@ -201,6 +201,10 @@ export function CalendarView({
   const openCycle = (cycleNumber: number) => go({ view: "cycle", cycle: cycleNumber });
   const hasFilter = view === "month" || view === "agenda";
 
+  // A new screen fades in, except the one that the page opens with
+  const screen = view === "month" ? `month-${year}-${month}` : view === "cycle" ? `cycle-${year}-${selected}` : `${view}-${year}`;
+  const [firstScreen] = useState(screen);
+
   return (
     <CycleNamingProvider year={year}>
       <a
@@ -254,66 +258,63 @@ export function CalendarView({
           </div>
           <div ref={contentRef} id="calendar" className="content" role="region" aria-labelledby="calendar-title" tabIndex={0}>
             <NamesNotice year={year} />
-            <ViewTransition
-              key={view === "month" ? `month-${year}-${month}` : view === "cycle" ? `cycle-${year}-${cycle.cycleNumber}` : `${view}-${year}`}
-              enter="view-change"
-              exit="view-change"
-              default="none"
+            <div
+              key={screen}
+              className="view"
+              data-first={screen === firstScreen || undefined}
             >
-              <div className="view">
-                {view === "year" && (
-                  <YearView
-                    year={year}
-                    today={today}
-                    cycles={cycles}
-                    selected={selected}
-                    workWeeks={workWeeks}
-                    restWeeks={restWeeks}
-                    onSelect={select}
-                    onOpenCycle={openCycle}
-                  />
-                )}
-                {view === "cycle" && (
-                  <CycleView
-                    today={today}
-                    cycle={cycle}
-                    workWeeks={workWeeks}
-                    restWeeks={restWeeks}
-                    onOpenWeek={(week) => go({ view: "month", month: week.start.getMonth() })}
-                  />
-                )}
-                {view === "month" && (
-                  <MonthView
-                    year={year}
-                    monthIndex={month}
-                    today={today}
-                    cycles={cycles}
-                    selected={cycle.cycleNumber}
-                    filter={filter}
-                    onResetFilter={() => setFilter("all")}
-                    onSelect={select}
-                    onOpenCycle={openCycle}
-                    onOpenMonth={(next) => go({ month: next })}
-                  />
-                )}
-                {view === "agenda" && (
-                  <AgendaView
-                    year={year}
-                    today={today}
-                    cycles={cycles}
-                    selected={cycle.cycleNumber}
-                    filter={filter}
-                    past={past}
-                    onPastChange={setPast}
-                    onResetFilter={() => setFilter("all")}
-                    onSelect={select}
-                    onOpenCycle={openCycle}
-                    onOpenWeek={(week) => go({ view: "month", cycle: week.cycleNumber, month: week.start.getMonth() })}
-                    onPlanYear={(next) => go({ view: "year", year: next })}
-                  />
-                )}
-              </div>
-            </ViewTransition>
+              {view === "year" && (
+                <YearView
+                  year={year}
+                  today={today}
+                  cycles={cycles}
+                  selected={selected}
+                  workWeeks={workWeeks}
+                  restWeeks={restWeeks}
+                  onSelect={select}
+                  onOpenCycle={openCycle}
+                />
+              )}
+              {view === "cycle" && (
+                <CycleView
+                  today={today}
+                  cycle={cycle}
+                  workWeeks={workWeeks}
+                  restWeeks={restWeeks}
+                  onOpenWeek={(week) => go({ view: "month", month: week.start.getMonth() })}
+                />
+              )}
+              {view === "month" && (
+                <MonthView
+                  year={year}
+                  monthIndex={month}
+                  today={today}
+                  cycles={cycles}
+                  selected={cycle.cycleNumber}
+                  filter={filter}
+                  onResetFilter={() => setFilter("all")}
+                  onSelect={select}
+                  onOpenCycle={openCycle}
+                  onOpenMonth={(next) => go({ month: next })}
+                />
+              )}
+              {view === "agenda" && (
+                <AgendaView
+                  year={year}
+                  today={today}
+                  cycles={cycles}
+                  selected={cycle.cycleNumber}
+                  filter={filter}
+                  past={past}
+                  onPastChange={setPast}
+                  onResetFilter={() => setFilter("all")}
+                  onSelect={select}
+                  onOpenCycle={openCycle}
+                  onOpenWeek={(week) => go({ view: "month", cycle: week.cycleNumber, month: week.start.getMonth() })}
+                  onPlanYear={(next) => go({ view: "year", year: next })}
+                />
+              )}
+            </div>
           </div>
         </main>
         <UndoLine />

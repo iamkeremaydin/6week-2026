@@ -31,10 +31,11 @@ export function formatDate(
   return dateFnsFormat(date, formatStr, { locale: locales[locale] });
 }
 
-/** Short weekday names, starting on Monday */
+/** Short weekday names, starting on Monday. From the browser, because date-fns shortens Cumartesi to "Cts". */
 export function getShortWeekdayNames(locale: Locale): string[] {
   // 2024-01-01 was a Monday
-  return Array.from({ length: 7 }, (_, index) => formatDate(new Date(2024, 0, index + 1), 'EEE', locale));
+  const { format } = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+  return Array.from({ length: 7 }, (_, index) => format(new Date(2024, 0, index + 1)));
 }
 
 interface DateRangeOptions {
@@ -76,10 +77,10 @@ export function formatDateRange(
   return withYear ? `${range}, ${lastDay.getFullYear()}` : range;
 }
 
-/** Splits a range into two lines: "8–14" and "Şubat" within a month, or else after its dash. */
+/** Splits a range into two short lines: "8–14" and "Şubat" within a month, or else "29 Mar" and "– 4 Nis". */
 export function splitRange(range: string): string[] {
   const [from, to] = range.split("– ");
-  return to ? [`${from}–`, to] : range.split(NBSP);
+  return to ? [from.trimEnd(), `–${NBSP}${to}`] : range.split(NBSP);
 }
 
 /**
