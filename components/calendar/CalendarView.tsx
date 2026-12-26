@@ -30,6 +30,8 @@ export interface CalendarViewProps {
   /** Shown until the visitor picks a year. */
   defaultYear: number;
   place: Place;
+  /** Where the visitor last asked to go. It is ahead of `place` while a transition runs. */
+  getLatestPlace: () => Place;
   /** Another view. */
   onOpen: (place: Place) => void;
   /** Another place in the same view. */
@@ -53,6 +55,7 @@ export function CalendarView({
   today,
   defaultYear,
   place,
+  getLatestPlace,
   onOpen,
   onChange,
   workWeeks = 6,
@@ -66,17 +69,23 @@ export function CalendarView({
   useScrollbarWidth(contentRef);
 
   const cyclesByYear = useCycles({ workWeeks, restWeeks, weekStartsOn });
-  const year = place.year ?? defaultYear;
-  const cycles = cyclesByYear.get(year)!;
-  const view = getView(place);
-  const { cycle, month } = resolveSelection({ view, cycle: place.cycle, month: place.month }, { year, cycles, today });
+  const locate = (at: Place) => {
+    const year = at.year ?? defaultYear;
+    const cycles = cyclesByYear.get(year)!;
+    const view = getView(at);
+    return { year, cycles, view, ...resolveSelection({ view, cycle: at.cycle, month: at.month }, { year, cycles, today }) };
+  };
+  const shown = locate(place);
+  const { year, cycles, view, cycle, month } = shown;
 
   // The address of the year names no cycle, so the last one is remembered here
   const [remembered, setRemembered] = useState<{ year: number; cycle: number }>();
   if (view !== "year" && (remembered?.year !== year || remembered.cycle !== cycle.cycleNumber)) {
     setRemembered({ year, cycle: cycle.cycleNumber });
   }
-  const selected = view !== "year" ? cycle.cycleNumber : remembered?.year === year ? remembered.cycle : undefined;
+  const getSelected = (at: typeof shown) =>
+    at.view !== "year" ? at.cycle.cycleNumber : remembered?.year === at.year ? remembered.cycle : undefined;
+  const selected = getSelected(shown);
 
   const [filter, setFilter] = useState<Filter>("all");
   const [past, setPast] = useState({ isShown: false, isStruck: true });
@@ -162,8 +171,12 @@ export function CalendarView({
   const isYearOfToday = (other: number) => other === defaultYear && other === getNearestSupportedYear(today.getFullYear());
 
   const seenMonth = useRef<{ year: number; cycle: number; month: number }>(null);
-  const go = ({ view: nextView = view, year: nextYear = year, cycle: nextCycle = selected, month: nextMonth }: Destination) => {
-    if (view === "month") seenMonth.current = { year, cycle: cycle.cycleNumber, month };
+  // Counts from the latest place, so that quick clicks add up while the page is still on its way
+  const go = (to: Destination) => {
+    const latest = getLatestPlace();
+    const from = locate(latest);
+    const { view: nextView = from.view, year: nextYear = from.year, cycle: nextCycle = getSelected(from), month: nextMonth } = to;
+    if (from.view === "month") seenMonth.current = { year: from.year, cycle: from.cycle.cycleNumber, month: from.month };
     const next: Place = { year: isYearOfToday(nextYear) ? undefined : nextYear };
     if (nextView !== "year") {
       const last = seenMonth.current;
@@ -181,22 +194,24 @@ export function CalendarView({
       if (nextView === "month" && next.cycle !== undefined) next.month = target.month;
     }
 
-    if (nextView !== view) onOpen(next);
-    else if (formatPlace({ ...next, year: nextYear }) !== address) onChange(next);
+    if (nextView !== from.view) onOpen(next);
+    else if (formatPlace({ ...next, year: nextYear }) !== formatPlace({ ...latest, year: from.year })) onChange(next);
     else showSelected(prefersReducedMotion() ? "instant" : "smooth");
   };
 
   const select = (cycleNumber: number) => {
-    if (cycleNumber === selected) return;
-    if (view === "year") {
-      setRemembered({ year, cycle: cycleNumber });
+    const latest = getLatestPlace();
+    const from = locate(latest);
+    if (cycleNumber === getSelected(from)) return;
+    if (from.view === "year") {
+      setRemembered({ year: from.year, cycle: cycleNumber });
     } else {
       isWriting.current = true;
-      onChange({ ...place, cycle: cycleNumber, month: view === "month" ? month : undefined });
+      onChange({ ...latest, cycle: cycleNumber, month: from.view === "month" ? from.month : undefined });
     }
   };
 
-  const getStep = (offset: -1 | 1): Step | undefined => {
+  const getStep = (offset: -1 | 1, { year, cycles, view, cycle, month } = shown): Step | undefined => {
     if (view === "month") {
       const target = addMonths(new Date(year, month, 1), offset);
       return isSupportedYear(target.getFullYear()) ? { year: target.getFullYear(), month: target.getMonth() } : undefined;
@@ -236,7 +251,7 @@ export function CalendarView({
           </p>
           <SystemControls />
         </header>
-        <MainNav view={view} year={year} onViewChange={(next) => go({ view: next })} onYearChange={(next) => go({ year: next, month: view === "month" ? month : undefined })} />
+        <MainNav view={view} year={year} onViewChange={(next) => go({ view: next })} onYearChange={(next) => go({ year: next, month: view === "month" ? locate(getLatestPlace()).month : undefined })} />
         <main className="place">
           <div className="head">
             <PlaceHead
@@ -249,7 +264,10 @@ export function CalendarView({
               cycle={cycle}
               previous={getStep(-1)}
               next={getStep(1)}
-              onStep={go}
+              onStep={(offset) => {
+                const step = getStep(offset, locate(getLatestPlace()));
+                if (step) go(step);
+              }}
               onToday={cycleOfToday && (() => go({ year: today.getFullYear(), cycle: cycleOfToday.cycleNumber, month: today.getMonth() }))}
             >
               {hasFilter && <WeekFilterButton filter={filter} onFilterChange={setFilter} />}

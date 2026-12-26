@@ -29,7 +29,7 @@ interface PlaceHeadProps {
   /** Missing at the first and the last month or cycle of the calendar. */
   previous?: Step;
   next?: Step;
-  onStep: (step: Step) => void;
+  onStep: (offset: -1 | 1) => void;
   /** Missing when today is in none of the years on offer. */
   onToday?: () => void;
   /** Controls of the view, before the ones that all views share. */
@@ -93,7 +93,7 @@ export function PlaceHead({
       target: getTarget(step),
     });
     return (
-      <button type="button" className="round-button" aria-label={label} title={label} disabled={!step} onClick={() => step && onStep(step)}>
+      <button type="button" className="round-button" aria-label={label} title={label} disabled={!step} onClick={() => onStep(isPrevious ? -1 : 1)}>
         <ChevronIcon direction={direction} />
       </button>
     );

@@ -103,6 +103,25 @@ describe("the arrows", () => {
     expect(address()).toBe("?year=2026&cycle=8");
   });
 
+  it("count every quick click, also before the page has followed", async () => {
+    await openApp("?cycle=2");
+    const press = (name: RegExp, times: number) => {
+      const button = screen.getByRole("button", { name });
+      for (let i = 0; i < times; i++) button.click();
+    };
+    act(() => press(/^Next cycle/, 3));
+    expect(address()).toBe("?cycle=5");
+    // There and back again, and then on to another view
+    act(() => {
+      press(/^Next cycle/, 1);
+      press(/^Previous cycle/, 2);
+      press(/^Month$/, 1);
+    });
+    expect(address()).toBe("?cycle=4&view=month&month=6");
+    act(() => press(/^Next month/, 9));
+    expect(title()).toBe("December 2027");
+  });
+
   it("stop at both ends of the calendar and hand on the focus", async () => {
     await openApp("?cycle=7");
     act(() => screen.getByRole("button", { name: "Next cycle: Cycle 8" }).focus());

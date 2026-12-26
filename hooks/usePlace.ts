@@ -3,6 +3,9 @@
 import { startTransition, useCallback, useEffect, useState } from "react";
 import { formatPlace, parsePlace, type Place } from "@/lib/calendar/place";
 
+/** Where the visitor last asked to go. The page can still be on its way there. */
+const getLatest = () => parsePlace(window.location.search);
+
 const getUrl = (place: Place) => window.location.pathname + formatPlace(place);
 
 /**
@@ -10,12 +13,11 @@ const getUrl = (place: Place) => window.location.pathname + formatPlace(place);
  * Only for components that render in the browser.
  */
 export function usePlace() {
-  const [place, setPlace] = useState(() => parsePlace(window.location.search));
+  const [place, setPlace] = useState(getLatest);
 
   // The same place keeps its identity, so that an animation in progress is not started again
   const show = useCallback(
-    (next: Place) =>
-      startTransition(() => setPlace((current) => (formatPlace(current) === formatPlace(next) ? current : next))),
+    (next: Place) => setPlace((current) => (formatPlace(current) === formatPlace(next) ? current : next)),
     []
   );
 
@@ -23,23 +25,26 @@ export function usePlace() {
     const handlePopState = () => {
       // A name that is being written is saved when its field loses the focus, and the field is about to go
       if (document.activeElement instanceof HTMLTextAreaElement) document.activeElement.blur();
-      show(parsePlace(window.location.search));
+      startTransition(() => show(getLatest()));
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, [show]);
 
-  /** Another view. The back button returns. */
+  /** Another view, with the animation that leads there. The back button returns. */
   const open = (next: Place) => {
     window.history.pushState(null, "", getUrl(next));
-    show(next);
+    startTransition(() => show(next));
   };
 
-  /** Another place in the same view. It takes the entry of this one, so that the back button leads to the previous view. */
+  /**
+   * Another place in the same view. It takes the entry of this one, so that the back button leads to the previous view.
+   * It shows at once: while a browser prepares an animation, it loses the next click on an arrow.
+   */
   const change = (next: Place) => {
     window.history.replaceState(null, "", getUrl(next));
     show(next);
   };
 
-  return { place, open, change };
+  return { place, getLatest, open, change };
 }

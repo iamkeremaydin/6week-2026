@@ -112,7 +112,7 @@ describe("the cycle", () => {
     const ignore = () => {};
     render(
       <LanguageProvider>
-        <CalendarView today={new Date()} defaultYear={2026} place={{ cycle: 1 }} onOpen={ignore} onChange={ignore} workWeeks={4} restWeeks={2} />
+        <CalendarView today={new Date()} defaultYear={2026} place={{ cycle: 1 }} getLatestPlace={() => ({ cycle: 1 })} onOpen={ignore} onChange={ignore} workWeeks={4} restWeeks={2} />
       </LanguageProvider>
     );
     await screen.findByRole("heading", { name: "Cycle 1", level: 1 });
