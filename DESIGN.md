@@ -33,7 +33,7 @@ These are design judgments. They have not been tested with people.
 - One sheet on a quiet ground: at most 90rem wide and 66rem high, with a margin of 2rem at the sides and a radius of 1.5rem. Inner padding 3rem, 1.75rem up to 67.5rem, 1.25rem up to 42rem.
 - Fixed rows: bar, head, year strip, content. **Only the content scrolls.** Head and strip have a fixed height, so no control moves between views.
 - **Bar:** product name, navigation (Year, Month, Agenda and the two years), then language and theme together in one quiet place.
-- **Head:** the title, one line of facts, and on the right "Today" and the arrows. The arrows are always last. Month and Agenda add the filter.
+- **Head:** the title, one line of facts where there is something to add, and on the right "Today" and the arrows. The arrows are always last. Month and Agenda add the filter.
 - **Phones** (up to 42rem): one column across the whole screen, with a margin of 1rem and no frame. Things follow each other: name, dates, then weeks. Nothing stands beside them, and a ground runs to the edges instead of adding a box. Text is at least 1rem, names 1.25rem, targets 3rem. The bar at the bottom holds Year, Month and Agenda; the two years stand beside the title of the Year view. The content starts in the top quarter of the screen. The insets of the device are respected.
 - **Low windows** (up to 32rem high: a phone on its side, or strong zoom): the page scrolls as a whole, because fixed rows would leave no room.
 - In a rest week the ground, and on phones the bottom bar, take the color of rest.
@@ -55,10 +55,10 @@ One cycle is selected, and every view shows it on the same grey ground.
 ## A cycle, wherever it appears
 
 - **Name:** always a text field that looks like text, with a pencil after its last word, except in the Year view. Without a name it is a line to write on: "Name cycle 3". A cycle that is over shows its number instead of asking.
-- **Saving:** Enter and leaving the field save. In the Year view a first name moves on to the next cycle without one. Escape cancels.
-- **Clearing** the field removes the name. A line at the bottom says so and offers to undo it for eight seconds, longer while it has the pointer or the focus.
+- **Saving:** Enter and leaving the field save, and so does closing or reloading the page. In the Year view a first name moves on to the next cycle without one. Escape cancels.
+- **Clearing** the field removes the name. A line at the bottom says so and offers to undo it for eight seconds, longer while it has the pointer or the focus. After a change of the year it also names the year.
 - **Dates:** full month names, then a chevron on a round ground of its own, so that it reads as a button. They open the cycle, and say so on hover.
-- **Rest:** a blue dot and the dates of the rest week. The last cycle has none and says why: "Ends with the year."
+- **Rest:** a blue dot and the dates of the rest week, only in Month, because in Cycle and Agenda the week itself stands right beside it. The last cycle has none and says why in every view: "Ends with the year."
 
 ## Views
 
@@ -68,7 +68,7 @@ One cycle is selected, and every view shows it on the same grey ground.
 
 **Month.** Per cycle: name, dates, rest week, and how many days of this month it gets. Beside it its weeks as rows, rest as a blue pill. With a filter the other weeks step back but keep their place. On phones the seven days take the whole width, and the numbers of the weeks are left to screen readers.
 
-**Agenda.** The same head per cycle, beside the list of its weeks. A week opens its position, how far away it is, and the way to its month. Past weeks are hidden until asked for, or until a past cycle is selected; they can be crossed out. 2026 ends with an offer to plan 2027.
+**Agenda.** The same head per cycle, beside the list of its weeks. A week opens how far away it is, and the way to its month. Past weeks are hidden until asked for, or until a past cycle is selected; they are crossed out. 2026 ends with an offer to plan 2027.
 
 **Filter.** All, work or rest, in Month and Agenda. On phones one button opens it, filled with ink while a filter is on.
 

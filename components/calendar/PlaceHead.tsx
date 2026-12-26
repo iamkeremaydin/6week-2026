@@ -36,7 +36,7 @@ interface PlaceHeadProps {
   children?: ReactNode;
 }
 
-/** The title of a view with one line of facts, and the arrows. Its height and its controls never move. */
+/** The title of a view, with one line of facts where there is something to add, and the arrows. Its height and its controls never move. */
 export function PlaceHead({
   headingRef,
   view,
@@ -59,7 +59,6 @@ export function PlaceHead({
   const { getCycleTitle, getSplit } = useCycleText();
   const { cycleNumber } = cycle;
   const month = new Date(year, monthIndex, 1);
-  const weeks = cycles.flatMap((other) => other.weeks);
 
   const content: Record<View, () => [title: ReactNode, facts: ReactNode]> = {
     year: () => [year, tYear("hint")],
@@ -67,17 +66,11 @@ export function PlaceHead({
       <NameField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isOver={isCycleOver(cycle, today)} />,
       <>
         <span>{tCycle("span", { number: cycleNumber, range: formatDateRange(...getCycleRange(cycle), locale) })}</span>
-        <RestLine cycle={cycle} />
+        <RestLine cycle={cycle} isWeekInSight />
       </>,
     ],
-    month: () => [formatMonthYear(month, locale), getSplit(countDays(weeks, month))],
-    agenda: () => [
-      tAgenda("heading", { year }),
-      tAgenda("facts", {
-        work: weeks.filter(({ type }) => type === "work").length,
-        rest: weeks.filter(({ type }) => type === "rest").length,
-      }),
-    ],
+    month: () => [formatMonthYear(month, locale), getSplit(countDays(cycles.flatMap(({ weeks }) => weeks), month))],
+    agenda: () => [tAgenda("heading", { year }), null],
   };
   const [title, facts] = content[view]();
 
@@ -105,7 +98,7 @@ export function PlaceHead({
         <h1 ref={headingRef} id="calendar-title" tabIndex={-1} aria-label={view === "cycle" ? getCycleTitle(cycleNumber) : undefined}>
           {title}
         </h1>
-        <p className="head-facts">{facts}</p>
+        {facts && <p className="head-facts">{facts}</p>}
       </div>
       {children}
       {view !== "year" && (

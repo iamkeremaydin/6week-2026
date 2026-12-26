@@ -8,6 +8,11 @@ const getLatest = () => parsePlace(window.location.search);
 
 const getUrl = (place: Place) => window.location.pathname + formatPlace(place);
 
+/** A name that is being written is saved when its field loses the focus. This is for when the field or the page is about to go. */
+const saveWriting = () => {
+  if (document.activeElement instanceof HTMLTextAreaElement) document.activeElement.blur();
+};
+
 /**
  * The visitor's place in the calendar, in step with the address.
  * Only for components that render in the browser.
@@ -23,12 +28,15 @@ export function usePlace() {
 
   useEffect(() => {
     const handlePopState = () => {
-      // A name that is being written is saved when its field loses the focus, and the field is about to go
-      if (document.activeElement instanceof HTMLTextAreaElement) document.activeElement.blur();
+      saveWriting();
       startTransition(() => show(getLatest()));
     };
     window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
+    window.addEventListener("pagehide", saveWriting);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+      window.removeEventListener("pagehide", saveWriting);
+    };
   }, [show]);
 
   /** Another view, with the animation that leads there. The back button returns. */

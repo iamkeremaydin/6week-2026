@@ -55,6 +55,14 @@ describe("writing names", () => {
     expect(names()[4]).toBe("Garden");
   });
 
+  it("saves when the page is closed or loaded again", async () => {
+    await openApp("?cycle=2");
+    act(() => fields()[0].focus());
+    fireEvent.change(fields()[0], { target: { value: "Spring" } });
+    fireEvent(window, new Event("pagehide"));
+    expect(localStorage.getItem(KEY)).toBe('{"2":"Spring"}');
+  });
+
   it("is canceled with Escape", async () => {
     localStorage.setItem(KEY, '{"1":"Kickoff"}');
     await openApp();
@@ -116,7 +124,9 @@ describe("removing a name", () => {
     localStorage.setItem(KEY, '{"1":"Kickoff"}');
     await openApp("?cycle=1");
     writeName(0, "  ");
+    expect(status()).toMatch(/^The name of cycle 1 was removed/);
     click("2026");
+    expect(status()).toMatch(/^The name of cycle 1 of 2027 was removed: Kickoff/);
     click("Undo");
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ 1: "Kickoff" });
     expect(localStorage.getItem("cycle-names-2026")).toBeNull();

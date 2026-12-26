@@ -42,8 +42,6 @@
     "week": "Week",
     "number": "Week {week}",
     "rest": "Rest",
-    "inCycle": "Week {week} of cycle {cycle}.",
-    "restOfCycle": "Rest week of cycle {cycle}.",
     "current": "This week",
     "past": "Past",
     "ended": "{days, plural, =1 {Ended yesterday.} other {Ended # days ago.}}",
@@ -57,7 +55,7 @@
   "naming": {
     "label": "Name of cycle {number}",
     "ask": "Name cycle {number}",
-    "removed": "The name of cycle {number} was removed: {name}",
+    "removed": "The name of cycle {number}{year, select, shown {} other { of {year}}} was removed: {name}",
     "undo": "Undo",
     "unreadable": "The saved cycle names for {year} can’t be read. Names you add for this year will be lost when you close the page.",
     "unsaved": "Your browser isn’t saving data. Names you add will be lost when you close the page."
@@ -76,9 +74,7 @@
   },
   "agenda": {
     "heading": "{year} agenda",
-    "facts": "{work} weeks of work, {rest} weeks of rest",
     "showPastWeeks": "Show past weeks",
-    "strikePastWeeks": "Cross out past weeks",
     "planYear": "Plan {year}"
   },
   "empty": {

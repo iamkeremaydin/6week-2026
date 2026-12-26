@@ -469,11 +469,6 @@
       white-space: normal;
     }
 
-    /* The weeks below show it */
-    .head-facts .rest-line {
-      display: none;
-    }
-
     .frame[data-view="year"] .head-facts {
       grid-column: 1 / -1;
     }

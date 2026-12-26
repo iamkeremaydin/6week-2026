@@ -46,9 +46,6 @@
 
   .agenda-week[data-state="past"] .agenda-dates {
     color: var(--ink-2);
-  }
-
-  .agenda-week[data-struck] .agenda-dates {
     text-decoration: line-through;
     text-decoration-thickness: 1px;
   }
@@ -97,11 +94,6 @@
   }
 
   @media (max-width: 42rem) {
-    /* The weeks are right below, rest included */
-    .agenda .rest-line {
-      display: none;
-    }
-
     .agenda-week {
       border-radius: 0;
     }

@@ -88,7 +88,7 @@ describe("the cycle", () => {
 
   it("shows its weeks with rest last, and marks this week", async () => {
     await openApp("?cycle=4");
-    expect(facts()).toBe("Cycle 4, May 24 – July 11Rest week July 5–11");
+    expect(facts()).toBe("Cycle 4, May 24 – July 11");
     expect(weeks().map((_, index) => week(index))).toEqual([
       "Week 1, May 24–30. Show in month",
       "Week 2, May 31 – June 6. Show in month",
@@ -175,7 +175,6 @@ describe("the agenda", () => {
   it("shows the coming weeks of each cycle", async () => {
     await openApp("?view=agenda");
     expect(title()).toBe("2027 agenda");
-    expect(facts()).toBe("46 weeks of work, 7 weeks of rest");
     expect(inCalendar().getAllByRole("heading", { level: 2 }).map(plain)).toEqual(["Cycle 4", "Cycle 5", "Cycle 6", "Cycle 7", "Cycle 8"]);
     expect(plain(weeks()[0])).toMatch(/^Week 3 June 7–13 This week/);
   });
@@ -183,23 +182,26 @@ describe("the agenda", () => {
   it("opens the details of a week, with a way to its month", async () => {
     await openApp("?view=agenda");
     const texts = () => weeks().map((week) => plain(week.querySelector("p")));
-    expect(texts()[0]).toBe("Week 3 of cycle 4. Ends in 3 days.");
-    expect(texts()[1]).toBe("Week 4 of cycle 4. Starts in 4 days.");
-    expect(texts()[4]).toBe("Rest week of cycle 4. Starts in 25 days.");
+    expect(texts()[0]).toBe("Ends in 3 days.");
+    expect(texts()[1]).toBe("Starts in 4 days.");
+    expect(texts()[4]).toBe("Starts in 25 days.");
     fireEvent.click(within(weeks()[4]).getByRole("button", { name: "Show in month", hidden: true }));
     expect(title()).toBe("July 2027");
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
-  it("shows past weeks when asked for, crossed out or not", async () => {
+  it("shows past weeks when asked for", async () => {
     await openApp("?view=agenda");
-    const struck = () => document.querySelectorAll("[data-struck]");
-    expect(screen.queryByLabelText("Cross out past weeks")).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Show past weeks"));
     expect(weeks()).toHaveLength(53);
-    expect(struck()).toHaveLength(23);
-    fireEvent.click(screen.getByLabelText("Cross out past weeks"));
-    expect(struck()).toHaveLength(0);
+    expect(weeks().filter(({ dataset }) => dataset.state === "past")).toHaveLength(23);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+  });
+
+  it("names the rest week only in the list, and says why the last cycle has none", async () => {
+    await openApp("?view=agenda");
+    expect([...document.querySelectorAll(".rest-line")].map(plain)).toEqual(["Ends with the year."]);
+    expect(document.querySelector('[data-cycle="8"] .rest-line')).toBeInTheDocument();
   });
 
   it("shows the past weeks of a year that is over, and offers them when they are hidden", async () => {

@@ -42,8 +42,6 @@
     "week": "Hafta",
     "number": "{week}. hafta",
     "rest": "Dinlenme",
-    "inCycle": "{cycle}. döngünün {week}. haftası.",
-    "restOfCycle": "{cycle}. döngünün dinlenme haftası.",
     "current": "Bu hafta",
     "past": "Geçti",
     "ended": "{days, plural, =1 {Dün bitti.} other {# gün önce bitti.}}",
@@ -57,7 +55,7 @@
   "naming": {
     "label": "{number}. döngünün adı",
     "ask": "{number}. döngüye bir ad yaz",
-    "removed": "{number}. döngünün adı silindi: {name}",
+    "removed": "{year, select, shown {{number}. döngünün} other {{year} yılının {number}. döngüsünün}} adı silindi: {name}",
     "undo": "Geri al",
     "unreadable": "{year} yılının kayıtlı döngü adları okunamıyor. Bu yıl için yazacağın adlar, sayfayı kapattığında silinir.",
     "unsaved": "Tarayıcın veri kaydetmiyor. Yazacağın adlar, sayfayı kapattığında silinir."
@@ -76,9 +74,7 @@
   },
   "agenda": {
     "heading": "{year} ajandası",
-    "facts": "{work} çalışma haftası, {rest} dinlenme haftası",
     "showPastWeeks": "Geçmiş haftaları göster",
-    "strikePastWeeks": "Geçmiş haftaların üstünü çiz",
     "planYear": "{year} yılını planla"
   },
   "empty": {

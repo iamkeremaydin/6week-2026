@@ -41,8 +41,6 @@ export function getShortWeekdayNames(locale: Locale): string[] {
 interface DateRangeOptions {
   /** Adds the year at the end */
   withYear?: boolean;
-  /** Uses short month names */
-  short?: boolean;
 }
 
 /**
@@ -57,9 +55,9 @@ export function formatDateRange(
   firstDay: Date,
   lastDay: Date,
   locale: Locale,
-  { withYear = false, short = false }: DateRangeOptions = {}
+  { withYear = false }: DateRangeOptions = {}
 ): string {
-  const month = (date: Date) => formatDate(date, short ? 'MMM' : 'MMMM', locale);
+  const month = (date: Date) => formatDate(date, 'MMMM', locale);
   const isSameMonth = firstDay.getMonth() === lastDay.getMonth();
   const isOneDay = isSameMonth && firstDay.getDate() === lastDay.getDate();
   const days = isOneDay ? `${firstDay.getDate()}` : `${firstDay.getDate()}${DASH}${lastDay.getDate()}`;

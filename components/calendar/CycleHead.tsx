@@ -28,14 +28,15 @@ export function CycleDates({ cycle, onOpen }: OpenCycleProps) {
   );
 }
 
-/** Name, dates and rest week of a cycle, the same beside its days in the month and beside its weeks in the agenda. */
+/** Name, dates and rest week of a cycle, beside its days in the month and beside its weeks in the agenda. */
 export function CycleHead({
   cycle,
   today,
   onOpen,
   onSelect,
+  isRestInSight,
   children,
-}: OpenCycleProps & { today: Date; onSelect: () => void; children?: ReactNode }) {
+}: OpenCycleProps & { today: Date; onSelect: () => void; isRestInSight?: boolean; children?: ReactNode }) {
   const t = useTranslations("cycle");
 
   return (
@@ -43,7 +44,7 @@ export function CycleHead({
       <h2 className="sr-only">{t("name", { number: cycle.cycleNumber })}</h2>
       <NameField cycleNumber={cycle.cycleNumber} isOver={isCycleOver(cycle, today)} onSelect={onSelect} />
       <CycleDates cycle={cycle} onOpen={onOpen} />
-      <RestLine cycle={cycle} />
+      <RestLine cycle={cycle} isWeekInSight={isRestInSight} />
       {children}
     </div>
   );

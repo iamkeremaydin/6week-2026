@@ -88,13 +88,13 @@ export function CalendarView({
   const selected = getSelected(shown);
 
   const [filter, setFilter] = useState<Filter>("all");
-  const [past, setPast] = useState({ isShown: false, isStruck: true });
+  const [isPastShown, setIsPastShown] = useState(false);
   // A selected cycle that is over would otherwise be missing in the agenda
   const [seen, setSeen] = useState<string>();
   const selection = view === "agenda" ? `${year}-${selected}` : undefined;
   if (selection !== seen) {
     setSeen(selection);
-    if (selection && isCycleOver(cycle, today)) setPast({ ...past, isShown: true });
+    if (selection && isCycleOver(cycle, today)) setIsPastShown(true);
   }
 
   // In a rest week the ground behind the frame takes the color of rest
@@ -333,8 +333,8 @@ export function CalendarView({
                   cycles={cycles}
                   selected={cycle.cycleNumber}
                   filter={filter}
-                  past={past}
-                  onPastChange={setPast}
+                  isPastShown={isPastShown}
+                  onPastChange={setIsPastShown}
                   onResetFilter={() => setFilter("all")}
                   onSelect={select}
                   onOpenCycle={openCycle}
@@ -345,7 +345,7 @@ export function CalendarView({
             </div>
           </div>
         </main>
-        <UndoLine />
+        <UndoLine year={year} />
       </div>
     </CycleNamingProvider>
   );

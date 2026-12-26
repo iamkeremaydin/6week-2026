@@ -12,19 +12,14 @@ import { formatDateRange } from "@/lib/i18n/dateFormats";
 import { CycleHead } from "./CycleHead";
 import { EmptyState } from "./EmptyState";
 
-interface PastWeeks {
-  isShown: boolean;
-  isStruck: boolean;
-}
-
 interface AgendaViewProps {
   year: number;
   today: Date;
   cycles: Cycle[];
   selected: number;
   filter: WeekFilter;
-  past: PastWeeks;
-  onPastChange: (past: PastWeeks) => void;
+  isPastShown: boolean;
+  onPastChange: (isShown: boolean) => void;
   onResetFilter: () => void;
   onSelect: (cycleNumber: number) => void;
   onOpenCycle: (cycleNumber: number) => void;
@@ -32,8 +27,8 @@ interface AgendaViewProps {
   onPlanYear: (year: number) => void;
 }
 
-/** One week. Its row opens where it stands in its cycle, how far away it is, and the way to its month. */
-function AgendaWeek({ week, today, isStruck, onOpen }: { week: Block; today: Date; isStruck: boolean; onOpen: () => void }) {
+/** One week. Its row opens how far away it is, and the way to its month. */
+function AgendaWeek({ week, today, onOpen }: { week: Block; today: Date; onOpen: () => void }) {
   const t = useTranslations("week");
   const locale = useLocale();
   const state = getWeekState(week, today);
@@ -50,7 +45,6 @@ function AgendaWeek({ week, today, isStruck, onOpen }: { week: Block; today: Dat
       className="agenda-week"
       data-type={week.type}
       data-state={state}
-      data-struck={(isStruck && state === "past") || undefined}
       aria-current={state === "current" ? "date" : undefined}
     >
       <details>
@@ -62,10 +56,7 @@ function AgendaWeek({ week, today, isStruck, onOpen }: { week: Block; today: Dat
           <ChevronIcon direction="down" />
         </summary>
         <div className="agenda-details">
-          <p>
-            {isRest ? t("restOfCycle", { cycle: week.cycleNumber }) : t("inCycle", { week: week.weekInCycle, cycle: week.cycleNumber })}{" "}
-            {distance()}
-          </p>
+          <p>{distance()}</p>
           <button type="button" className="quiet-button" onClick={onOpen}>
             {t("showInMonth")}
           </button>
@@ -82,7 +73,7 @@ export function AgendaView({
   cycles,
   selected,
   filter,
-  past,
+  isPastShown,
   onPastChange,
   onResetFilter,
   onSelect,
@@ -97,7 +88,7 @@ export function AgendaView({
   const isPast = (week: Block) => getWeekState(week, today) === "past";
   const hasPast = cycles.some(({ weeks }) => weeks.some(isPast));
   const groups = cycles
-    .map((cycle) => ({ cycle, weeks: cycle.weeks.filter((week) => isShown(week, filter) && (past.isShown || !isPast(week))) }))
+    .map((cycle) => ({ cycle, weeks: cycle.weeks.filter((week) => isShown(week, filter) && (isPastShown || !isPast(week))) }))
     .filter(({ weeks }) => weeks.length > 0);
 
   return (
@@ -105,23 +96,9 @@ export function AgendaView({
       {hasPast && (
         <div className="agenda-options">
           <label className="check">
-            <input
-              type="checkbox"
-              checked={past.isShown}
-              onChange={(event) => onPastChange({ ...past, isShown: event.target.checked })}
-            />
+            <input type="checkbox" checked={isPastShown} onChange={(event) => onPastChange(event.target.checked)} />
             {t("showPastWeeks")}
           </label>
-          {past.isShown && (
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={past.isStruck}
-                onChange={(event) => onPastChange({ ...past, isStruck: event.target.checked })}
-              />
-              {t("strikePastWeeks")}
-            </label>
-          )}
         </div>
       )}
 
@@ -145,14 +122,13 @@ export function AgendaView({
               data-cycle={cycleNumber}
               data-selected={isSelected || undefined}
             >
-              <CycleHead cycle={cycle} today={today} onOpen={() => onOpenCycle(cycleNumber)} onSelect={() => onSelect(cycleNumber)} />
+              <CycleHead cycle={cycle} today={today} isRestInSight onOpen={() => onOpenCycle(cycleNumber)} onSelect={() => onSelect(cycleNumber)} />
               <ul className="cycle-group-weeks">
                 {weeks.map((week) => (
                   <AgendaWeek
                     key={week.start.getTime()}
                     week={week}
                     today={today}
-                    isStruck={past.isStruck}
                     onOpen={() => onOpenWeek(week)}
                   />
                 ))}
