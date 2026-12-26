@@ -44,7 +44,7 @@ describe("the new address", () => {
     store({ "cycle-names-2026": '{"1":"Not here"}' });
     await openApp();
     expect(title()).toBe("2027");
-    expect(document.title).toBe("6+1 Week Cycle Calendar 2027");
+    expect(document.title).toBe("6+1 Week Cycle Calendar 2027: Plan the Year in 8 Cycles");
     expect(screen.getByText("6+1 Calendar 2027")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Choose a year" })).not.toBeInTheDocument();
     expect(names()).not.toContain("Not here");
@@ -87,7 +87,7 @@ describe("the old address", () => {
     store({ "cycle-names-2026": '{"1":"Kickoff"}' });
     await openApp();
     expect(title()).toBe("2026");
-    expect(document.title).toBe("6+1 Week Cycle Calendar");
+    expect(document.title).toBe("6+1 Week Cycle Calendar 2026 and 2027: 8 Cycles a Year");
     click("2027");
     expect(title()).toBe("2027");
     expect(screen.queryByRole("link", { name: /^20\d\d calendar$/ })).not.toBeInTheDocument();

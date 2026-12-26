@@ -11,6 +11,9 @@ import { localePreference } from "@/lib/preferences";
 /** Typed against English, so a missing Turkish text fails the build. */
 const MESSAGES: Record<Locale, typeof en> = { en, tr };
 
+/** English ones are also what search engines show, see `lib/seo.ts`. */
+const TITLES = { both: "title", archive: "title2026", "2027": "title2027" } as const;
+
 interface LanguageContextType {
   locale: Locale;
   setLocale: (locale: Locale) => void;
@@ -45,7 +48,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   // Next.js writes the prerendered English title again when it gets to that part of the page, so once is not enough
   useLayoutEffect(() => {
     if (!locale) return;
-    const title = MESSAGES[locale].app[getEdition() === "2027" ? "title2027" : "title"];
+    const title = MESSAGES[locale].app[TITLES[getEdition()]];
     const keepTitle = () => {
       if (document.title !== title) document.title = title;
     };

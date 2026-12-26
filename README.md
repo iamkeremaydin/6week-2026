@@ -43,6 +43,16 @@ The date is the one where you are. A browser keeps data per address, so a redire
 | --- | --- |
 | ![Cycle 5 with its seven weeks](docs/cycle.png) | ![July 2027, shared by two cycles](docs/month.png) |
 
+## Search and link previews
+
+Each address has its own prerendered page with an English title, description and share image, so search engines and chat apps get them without running JavaScript. The app itself still follows the language of the browser.
+
+- `lib/seo.ts` holds the texts and tags. The titles are the `app.title…` entries of `i18n/locales/en.json`, because the browser tab shows the same ones.
+- `lib/share-image.tsx` draws the share images during the build, from the calculated weeks. Like the page, the build loads its two typefaces from Google Fonts. No name that anyone typed is in them.
+- `robots.txt` and `sitemap.xml` exist per address and list only that one. The archive and every other host, such as a preview deployment, are `noindex`.
+- Added to a home screen, the calendar opens in the browser, where the names are.
+- `app/icon.svg` is the logo folded into two columns. The other icons are made from it.
+
 ## Where your data is
 
 What you write is stored only in the `localStorage` of your browser, and so are the language and the theme. There is no account, and nothing you write is sent to us. It does not appear in another browser or on another device, and clearing your browser data deletes it. The Year view says this below its rows. If the browser does not save data, the page says that instead.
@@ -85,16 +95,16 @@ There are no browser tests in the repository.
 ## Structure
 
 ```
-app/              The page, its styles, and the tests of the whole page
-components/       The frame, the four views and the icons
+app/              One page per address, what crawlers read, the styles, and the tests of the whole page
+components/       The app, its frame, the four views and the icons
 hooks/            The place in the address, today, theme, cycles of a year
 i18n/locales/     All texts, one file per language
 lib/calendar/     The calculation of the cycles, names, selection and years
-lib/              Storage, preferences, language, date formats, the two addresses and the move between them
+lib/              Storage, preferences, language, date formats, the two addresses, the move between them, tags and share images
 test/             Helpers for the tests of the page
 ```
 
-Built with Next.js, React and TypeScript. The page is static.
+Built with Next.js, React and TypeScript. Every page and image is static.
 
 - [DESIGN.md](./DESIGN.md): the decisions behind the interface, and its rules
 - [CONTRIBUTING.md](./CONTRIBUTING.md): how to work on the code
