@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 
 interface EmptyStateProps {
   message: string;
-  onResetFilter: () => void;
+  /** Missing when no filter hides the weeks. */
+  onResetFilter?: () => void;
   /** A more direct way out than clearing the filter. */
   children?: ReactNode;
 }
@@ -18,9 +19,11 @@ export function EmptyState({ message, onResetFilter, children }: EmptyStateProps
     <div className="empty" aria-live="polite">
       <p>{message}</p>
       {children}
-      <button type="button" className="button" onClick={onResetFilter}>
-        {t("reset")}
-      </button>
+      {onResetFilter && (
+        <button type="button" className="quiet-button" onClick={onResetFilter}>
+          {t("reset")}
+        </button>
+      )}
     </div>
   );
 }

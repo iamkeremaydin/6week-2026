@@ -1,249 +1,65 @@
-/* Days as a month: one band per goal, a row for each week. Work fills the band, rest is a pill inside it. */
 @layer components {
-  .month-table {
-    display: grid;
-    gap: var(--cut);
-  }
-
-  /* Phones give the seven days the whole width; the text in the bands still stands on the edge of the page */
-  @media (max-width: 47.99rem) {
-    .month-table {
-      margin-inline: calc(var(--gutter) * -1);
-    }
-  }
-
   .month-row {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: var(--label) repeat(7, minmax(0, 1fr));
     align-items: center;
-  }
-
-  .month-days {
-    color: var(--ink-2);
-    font-size: 0.875rem;
-    text-align: center;
-  }
-
-  .month-days > :first-child {
-    display: none;
-  }
-
-  /* Only a goal that starts or ends in this month has round corners on that side */
-  .month-goal {
-    overflow: clip;
-    background: var(--plate);
-  }
-
-  .month-goal[data-starts] {
-    border-start-start-radius: var(--corner);
-    border-start-end-radius: var(--corner);
-  }
-
-  .month-goal[data-ends] {
-    border-end-start-radius: var(--corner);
-    border-end-end-radius: var(--corner);
-  }
-
-  .month-goal[data-state="past"] {
-    background: color-mix(in oklab, var(--plate) 50%, var(--paper));
-    color: var(--ink-2);
-  }
-
-  .month-goal-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    padding: 1rem 1rem 0.75rem;
-  }
-
-  .month-goal-head .goal {
-    max-inline-size: 100%;
-    margin: 0 -0.5rem;
-  }
-
-  /* The field is as wide as its text */
-  .month-goal-head textarea {
-    position: absolute;
-    inset: 0;
-  }
-
-  .month-goal-head p {
-    flex: 1 0 100%;
-    color: var(--ink-2);
-  }
-
-  /* The answer of the month: how many of its days the goal gets */
-  .month-goal-head strong {
-    color: var(--ink);
-    font-weight: 600;
-  }
-
-  .month-goal[data-state="past"] strong {
-    color: inherit;
-  }
-
-  /* On phones the days of the goal end their line, so that its dates stay whole */
-  .month-stop::after {
-    content: "\a";
-    white-space: pre;
-  }
-
-  .month-label {
-    grid-column: 1 / -1;
-    font-size: 1rem;
-    line-height: 1.2;
-  }
-
-  .month-week {
-    background: var(--plate);
-  }
-
-  .month-week[data-type="rest"] > .month-label {
-    padding: 1rem 1.25rem 0;
-  }
-
-  .month-week[data-type="rest"] {
-    overflow: clip;
-    border-radius: var(--corner);
-    background: var(--band);
-    color: var(--on-band);
-  }
-
-  .month-week[data-state="past"] {
-    background: color-mix(in oklab, var(--plate) 50%, var(--paper));
-    color: var(--ink-2);
-  }
-
-  .month-week[data-type="rest"][data-state="past"] {
-    background: color-mix(in oklab, var(--band) 50%, var(--paper));
-  }
-
-  .day {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-block-size: 3.25rem;
-    line-height: 1.1;
-  }
-
-  .day b {
-    font-family: var(--font-slab);
-    font-size: 1.1875rem;
-    font-weight: 500;
-    letter-spacing: 0;
-  }
-
-  /* On phones the dark shape alone marks today: the word does not fit without touching it */
-  .day small {
-    display: none;
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-
-  /* Days of another year belong to no cycle here, so they have no band at all */
-  .day:not([data-in-week]) {
-    background: var(--paper);
-  }
-
-  .day[aria-current] {
-    align-self: stretch;
-    background: var(--ink);
-    color: var(--paper);
-  }
-
-  .month-week[data-type="rest"] .day[aria-current] {
+    justify-items: start;
+    min-block-size: clamp(3.25rem, (100dvh - 30.5rem) / 6, 4.75rem);
     border-radius: 99px;
   }
 
-  /* Weeks outside the filter keep their place but lose their shape */
-  .month-goal[data-filtered] {
-    background: none;
-  }
-
-  .month-goal[data-filtered="out"] {
+  .month-key {
     color: var(--ink-2);
   }
 
-  .month-goal .month-week[data-dimmed] {
-    background: none;
+  .month-key .month-row {
+    grid-column: 2;
+    min-block-size: 1.75rem;
+  }
+
+  .month-share {
     color: var(--ink-2);
   }
 
-  .month-week[data-dimmed] .day:not([aria-current]) {
+  .month-week[data-type="rest"] {
+    background: var(--rest);
+    color: var(--rest-ink);
+  }
+
+  .month-week[data-type="rest"] .day:not([data-today]) {
+    color: inherit;
+  }
+
+  /* With a filter the other weeks step back, but keep their place */
+  .month-week[data-dimmed] {
     background: none;
   }
 
-  .month-week[data-dimmed] .day:not([aria-current]) b {
-    font-size: 1rem;
-    font-weight: 300;
+  .month-week[data-dimmed] :is(.week-label, .day:not([data-today])) {
+    color: var(--faint);
+    font-weight: 400;
   }
 
-  @media (min-width: 48rem) {
-    .month-table {
-      --row: clamp(4rem, calc((100dvh - 30rem) / 6), 6rem);
-      --label-col: 11rem;
+  @media (max-width: 42rem) {
+    .month-key {
+      display: block;
+      margin-inline: calc(var(--bleed) * -0.5);
+      font-size: 0.875rem;
     }
 
     .month-row {
-      grid-template-columns: var(--label-col) repeat(7, minmax(0, 1fr));
+      justify-items: center;
+      min-block-size: 2.75rem;
     }
 
-    .month-days {
-      font-size: 1rem;
+    .month-row > .week-label {
+      justify-self: start;
     }
 
-    .month-days > :first-child {
-      display: block;
-    }
-
-    .month-goal-head {
-      padding: 1.25rem 1.5rem 0.75rem;
-    }
-
-    .month-goal-head .goal:not([data-long]) {
-      font-size: 1.75rem;
-    }
-
-    .month-goal-head .goal[data-long] {
-      font-size: 1.5rem;
-    }
-
-    .month-goal-head p {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0.25rem 2rem;
-    }
-
-    .month-goal-head strong {
-      font-family: var(--font-slab);
-      font-size: 1.25rem;
-      letter-spacing: -0.015em;
-    }
-
-    .month-stop {
-      display: none;
-    }
-
-    .month-label {
-      grid-column: 1;
-    }
-
-    .month-week[data-type="rest"] > .month-label {
-      padding: 0 0 0 1.5rem;
-    }
-
-    .day {
-      min-block-size: var(--row);
-    }
-
-    .day b {
-      font-size: clamp(1.375rem, 1.8vw, 2rem);
-    }
-
-    .day small {
-      display: block;
+    .month-week .day[data-today]::before {
+      inset-inline-start: 50%;
+      inline-size: 2.25rem;
+      translate: -50% -50%;
     }
   }
 }
