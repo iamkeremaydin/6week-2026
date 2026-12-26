@@ -22,21 +22,12 @@
     "previousMonth": "{target, select, none {Previous month} other {Previous month: {target}}}",
     "nextMonth": "{target, select, none {Next month} other {Next month: {target}}}"
   },
-  "status": {
-    "today": "Today, {date}, is in {type, select, rest {the rest week} other {week {week}}} of cycle {cycle}.",
-    "nextRest": "The next rest week is {range}.",
-    "noRestLeft": "The rest weeks of {year} are over.",
-    "starts": "{days, plural, =1 {{year} starts tomorrow.} other {{year} starts in # days.}}",
-    "firstRest": "The first rest week is {range}.",
-    "over": "{year} is over."
-  },
   "year": {
+    "hint": "Give each cycle the name of what you want to get done.",
     "cycles": "Cycles of {year}",
     "work": "{count, plural, one {# week} other {# weeks}} of work",
-    "rest": "Rest",
-    "today": "Today",
-    "done": "Completed",
-    "end": "End of the year"
+    "rest": "{count, plural, one {# week} other {# weeks}} of rest",
+    "rhythm": "{work, plural, one {# week} other {# weeks}} of work{rest, plural, =0 {} one {, # week of rest} other {, # weeks of rest}}.{current, select, work { This week is week {week}.} rest { This week is the rest week.} other {}}"
   },
   "cycle": {
     "name": "Cycle {number}",

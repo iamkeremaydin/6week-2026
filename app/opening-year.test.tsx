@@ -57,7 +57,7 @@ describe("the year the calendar opens on", () => {
     act(() => void window.dispatchEvent(new Event("focus")));
     // React may attach the focus listener just after the first paint; it then rereads the date itself
     await waitFor(() => expect(title()).toBe("2027"));
-    expect(screen.getByText(/week 1 of cycle 1\./)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /This week is week 1\./ })).toBeInTheDocument();
   });
 
   it("is one of two, not even the address leads to others", async () => {

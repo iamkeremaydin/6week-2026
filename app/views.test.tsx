@@ -36,52 +36,37 @@ describe("the year", () => {
     ]);
   });
 
-  it("shows the rest week of every cycle but the last", async () => {
+  it("folds the weeks of each cycle into marks, with rest last and none at the end of the year", async () => {
     await openApp();
-    const items = inCalendar().getAllByRole("listitem");
-    expect(items.map((item) => plain(item.querySelector(".year-rest .sr-only")))).toEqual([
-      "Rest week February 8–14",
-      "Rest week March 29 – April 4",
-      "Rest week May 17–23",
-      "Rest week July 5–11",
-      "Rest week August 23–29",
-      "Rest week October 11–17",
-      "Rest week November 29 – December 5",
-      undefined,
-    ]);
-    expect(within(items[7]).getByText("End of the year")).toBeInTheDocument();
+    const rows = inCalendar().getAllByRole("listitem");
+    const marks = rows.map((row) => [...row.querySelectorAll<HTMLElement>(".rhythm i")].map(({ dataset }) => dataset.type));
+    expect(marks).toEqual([...Array(7).fill([...Array(6).fill("work"), "rest"]), Array(4).fill("work")]);
+    expect(within(rows[0]).getByRole("img")).toHaveAccessibleName("6 weeks of work, 1 week of rest.");
+    expect(within(rows[7]).getByRole("img")).toHaveAccessibleName("4 weeks of work.");
   });
 
-  it("names every month, and no day", async () => {
+  it("says once how a cycle is divided, and nothing but names and dates in the rows", async () => {
+    localStorage.setItem("cycle-names-2027", '{"1":"Kitap yazımı"}');
+    localStorage.setItem("preferred-locale", "tr");
     await openApp();
-    const months = [...document.querySelectorAll(".month-name:not([data-kind])")].map(plain);
-    expect(months).toEqual(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
-    expect(document.querySelector("#calendar")).not.toHaveTextContent(/\d+\sdays/);
-  });
-
-  it("marks finished cycles and the one of today", async () => {
-    await openApp();
-    expect(inCalendar().getAllByRole("heading", { level: 2 }).map(plain)).toEqual([
-      "Cycle 1. Completed", "Cycle 2. Completed", "Cycle 3. Completed", "Cycle 4. Today", "Cycle 5", "Cycle 6", "Cycle 7", "Cycle 8",
-    ]);
-    expect(document.querySelectorAll(".year-today")).toHaveLength(1);
-    click("2026");
-    expect(document.querySelectorAll(".year-today")).toHaveLength(0);
+    expect(facts()).toBe("Her döngüye, yapmak istediğin işin adını ver.");
+    expect(plain(document.querySelector(".year-key"))).toBe("6 hafta çalışma 1 hafta dinlenme");
+    const [first, second] = inCalendar().getAllByRole("listitem");
+    // The hidden heading, the name in its field and in the copy that sizes the field, and the dates
+    expect(plain(first)).toBe("1. döngüKitap yazımıKitap yazımı1 Ocak – 14 Şubat");
+    expect(plain(second)).toBe("2. döngü2. döngü15 Şubat – 4 Nisan");
   });
 
   it.each([
-    [new Date(2027, 5, 10, 12), "en", "Today, June 10, is in week 3 of cycle 4. The next rest week is July 5–11."],
-    // In a rest week the next one is meant
-    [new Date(2026, 7, 26, 12), "tr", "Bugün 26 Ağustos, 5. döngünün dinlenme haftası. Sonraki dinlenme haftası 12–18 Ekim."],
-    // A rest week of 2027 is never shown as part of 2026
-    [new Date(2026, 11, 24, 12), "en", "Today, December 24, is in week 3 of cycle 8. The rest weeks of 2026 are over."],
-    [new Date(2025, 11, 30, 12), "en", "2026 starts in 2 days. The first rest week is February 9–15."],
-    [new Date(2028, 2, 1, 12), "en", "2027 is over."],
-  ])("says what the date %s means (%s)", async (now, locale, text) => {
+    ["week of work", new Date(2027, 5, 10, 12), 4, "6 weeks of work, 1 week of rest. This week is week 3."],
+    ["rest week", new Date(2027, 6, 7, 12), 4, "6 weeks of work, 1 week of rest. This week is the rest week."],
+  ])("marks only the current %s", async (_, now, cycle, text) => {
     vi.setSystemTime(now);
-    localStorage.setItem("preferred-locale", locale);
-    await openApp(now.getFullYear() === 2026 ? "?year=2026" : "");
-    expect(facts()).toBe(text);
+    await openApp();
+    expect(document.querySelectorAll(".rhythm [data-current]")).toHaveLength(1);
+    expect(within(inCalendar().getAllByRole("listitem")[cycle - 1]).getByRole("img")).toHaveAccessibleName(text);
+    click("2026");
+    expect(document.querySelectorAll(".rhythm [data-current]")).toHaveLength(0);
   });
 });
 

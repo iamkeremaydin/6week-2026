@@ -77,12 +77,6 @@ export function formatDateRange(
   return withYear ? `${range}, ${lastDay.getFullYear()}` : range;
 }
 
-/** Splits a range into two short lines: "8–14" and "Şubat" within a month, or else "29 Mar" and "– 4 Nis". */
-export function splitRange(range: string): string[] {
-  const [from, to] = range.split("– ");
-  return to ? [from.trimEnd(), `–${NBSP}${to}`] : range.split(NBSP);
-}
-
 /**
  * Format month and year
  * English: "January 2026"

@@ -173,16 +173,14 @@
     color: HighlightText;
   }
 
-  .year-weeks i,
-  .year-today,
+  .rhythm i,
   .strip-track i,
   .rest-dot {
     forced-color-adjust: none;
   }
 
   .cycle-group[data-selected],
-  .year-cycle[data-selected],
-  .year-rest,
+  .year-row[data-selected],
   [data-type="rest"] {
     border: 1px solid CanvasText;
   }

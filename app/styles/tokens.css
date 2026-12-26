@@ -12,6 +12,7 @@
   --line: oklch(0.58 0.003 255);
   --hair: oklch(0.32 0.003 255);
   --bar: oklch(0.45 0.003 255);
+  --mark: oklch(0.58 0.003 255);
   --rest: oklch(0.38 0.05 243);
   --rest-ink: oklch(0.94 0.02 240);
   --rest-mark: oklch(0.7 0.085 238);
@@ -36,6 +37,7 @@
   --line: oklch(0.62 0.006 260);
   --hair: oklch(0.89 0.003 255);
   --bar: oklch(0.8 0.003 255);
+  --mark: oklch(0.62 0.004 255);
   --rest: oklch(0.89 0.048 232);
   --rest-ink: oklch(0.34 0.055 240);
   --rest-mark: oklch(0.62 0.115 238);
@@ -61,8 +63,9 @@
 
 @media (max-width: 42rem) {
   :root {
-    --pad: 1.25rem;
-    --bleed: 0.75rem;
+    --pad: 1rem;
+    --bleed: 1rem;
+    --tap: 3rem;
   }
 }
 

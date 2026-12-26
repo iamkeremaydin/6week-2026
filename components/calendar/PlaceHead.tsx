@@ -1,14 +1,12 @@
 "use client";
 
 import type { ReactNode, Ref } from "react";
-import { differenceInCalendarDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronIcon } from "@/components/icons";
 import { useCycleText } from "@/hooks/useCycleText";
 import type { View } from "@/lib/calendar/place";
-import { getCycleOn } from "@/lib/calendar/selection";
-import { countDays, getCycleRange, getLastDay, getWeekState, isCycleOver, type Cycle } from "@/lib/calendar/weeks";
-import { formatDate, formatDateRange, formatMonthYear } from "@/lib/i18n/dateFormats";
+import { countDays, getCycleRange, isCycleOver, type Cycle } from "@/lib/calendar/weeks";
+import { formatDateRange, formatMonthYear } from "@/lib/i18n/dateFormats";
 import { NameField } from "./NameField";
 import { RestLine } from "./RestLine";
 
@@ -38,26 +36,6 @@ interface PlaceHeadProps {
   children?: ReactNode;
 }
 
-/** Today and the next rest week. It never mentions a rest week of another year. */
-function YearStatus({ year, today, cycles }: { year: number; today: Date; cycles: Cycle[] }) {
-  const t = useTranslations("status");
-  const locale = useLocale();
-  const weeks = cycles.flatMap((cycle) => cycle.weeks);
-  const nextRest = weeks.find(({ type, start }) => type === "rest" && start > today);
-  const range = nextRest && formatDateRange(nextRest.start, getLastDay(nextRest), locale);
-  const current = getCycleOn(cycles, today)?.weeks.find((week) => getWeekState(week, today) === "current");
-  const daysUntilStart = differenceInCalendarDays(weeks[0].start, today);
-
-  if (daysUntilStart > 0) return `${t("starts", { year, days: daysUntilStart })} ${t("firstRest", { range: range ?? "" })}`;
-  if (!current) return t("over", { year });
-  return `${t("today", {
-    date: formatDate(today, locale === "tr" ? "d MMMM" : "MMMM d", locale),
-    type: current.type,
-    week: current.weekInCycle,
-    cycle: current.cycleNumber,
-  })} ${range ? t("nextRest", { range }) : t("noRestLeft", { year })}`;
-}
-
 /** The title of a view with one line of facts, and the arrows. Its height and its controls never move. */
 export function PlaceHead({
   headingRef,
@@ -76,6 +54,7 @@ export function PlaceHead({
   const t = useTranslations("steps");
   const tCycle = useTranslations("cycle");
   const tAgenda = useTranslations("agenda");
+  const tYear = useTranslations("year");
   const locale = useLocale();
   const { getCycleTitle, getSplit } = useCycleText();
   const { cycleNumber } = cycle;
@@ -83,7 +62,7 @@ export function PlaceHead({
   const weeks = cycles.flatMap((other) => other.weeks);
 
   const content: Record<View, () => [title: ReactNode, facts: ReactNode]> = {
-    year: () => [year, <YearStatus key="status" year={year} today={today} cycles={cycles} />],
+    year: () => [year, tYear("hint")],
     cycle: () => [
       <NameField key={`${year}-${cycleNumber}`} cycleNumber={cycleNumber} isOver={isCycleOver(cycle, today)} />,
       <>

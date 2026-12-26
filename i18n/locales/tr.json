@@ -22,21 +22,12 @@
     "previousMonth": "{target, select, none {Önceki ay} other {Önceki ay: {target}}}",
     "nextMonth": "{target, select, none {Sonraki ay} other {Sonraki ay: {target}}}"
   },
-  "status": {
-    "today": "Bugün {date}, {cycle}. döngünün {type, select, rest {dinlenme haftası} other {{week}. haftası}}.",
-    "nextRest": "Sonraki dinlenme haftası {range}.",
-    "noRestLeft": "{year} yılının dinlenme haftaları bitti.",
-    "starts": "{days, plural, =1 {{year} yarın başlıyor.} other {{year} yılının başlamasına # gün var.}}",
-    "firstRest": "İlk dinlenme haftası {range}.",
-    "over": "{year} yılı bitti."
-  },
   "year": {
+    "hint": "Her döngüye, yapmak istediğin işin adını ver.",
     "cycles": "{year} yılının döngüleri",
     "work": "{count} hafta çalışma",
-    "rest": "Dinlenme",
-    "today": "Bugün",
-    "done": "Tamamlandı",
-    "end": "Yılın sonu"
+    "rest": "{count} hafta dinlenme",
+    "rhythm": "{work} hafta çalışma{rest, plural, =0 {} other {, # hafta dinlenme}}.{current, select, work { Bu hafta {week}. hafta.} rest { Bu hafta dinlenme haftası.} other {}}"
   },
   "cycle": {
     "name": "{number}. döngü",
