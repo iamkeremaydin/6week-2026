@@ -46,23 +46,29 @@
       inset-block-start: 0;
       z-index: 1;
       display: block;
+      margin-inline: calc(var(--bleed) * -1) calc(var(--bleed-end) * -1);
+      padding-inline: var(--bleed) var(--bleed-end);
       background: var(--sheet);
-      margin-inline: calc(var(--bleed) * -0.5);
-      font-size: 0.875rem;
     }
 
+    /* Seven days across the screen. The position of a week in its cycle is only said to screen readers. */
     .month-row {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       justify-items: center;
-      min-block-size: 2.75rem;
+      min-block-size: 3rem;
     }
 
+    .month-key [role="columnheader"]:first-child,
     .month-row > .week-label {
-      justify-self: start;
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
 
     .month-week .day[data-today]::before {
       inset-inline-start: 50%;
-      inline-size: 2.25rem;
       translate: -50% -50%;
     }
   }

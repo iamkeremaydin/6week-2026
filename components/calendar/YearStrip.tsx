@@ -65,7 +65,6 @@ export function YearStrip({ year, today, cycles, selected, monthIndex, onSelect 
                     />
                   )}
                 </span>
-                <span className="strip-number">{cycleNumber}</span>
                 <span className="strip-name">{getCycleTitle(cycleNumber)}</span>
               </button>
             </ViewTransition>

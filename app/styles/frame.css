@@ -185,6 +185,9 @@
     scrollbar-gutter: stable;
     scrollbar-width: thin;
     container-type: inline-size;
+
+    /* A ground that runs to the edge of a phone ends at the scrollbar */
+    --bleed-end: min(var(--bleed), var(--pad) - var(--scrollbar, 0px));
   }
 
   .content:focus-visible {
@@ -273,8 +276,7 @@
     box-shadow: 0 0 0 2px var(--sheet);
   }
 
-  .strip-name,
-  .strip-number {
+  .strip-name {
     display: block;
     margin-block-start: 0.125rem;
     padding-inline-end: 0.75rem;
@@ -284,10 +286,6 @@
     line-height: 1.5rem;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .strip-number {
-    display: none;
   }
 
   .strip-cycle[aria-current] > :not(.strip-track) {
@@ -384,14 +382,16 @@
     }
   }
 
-  /* Phones: the sheet fills the screen, and the navigation is at the thumb */
+  /* Phones: the sheet is the screen, everything is as wide as it, and the navigation is at the thumb */
   @media (max-width: 42rem) {
     .frame {
+      --top: env(safe-area-inset-top);
+
       grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
       inline-size: 100%;
       block-size: 100dvh;
       margin: 0;
-      padding: env(safe-area-inset-top) max(var(--pad), env(safe-area-inset-right)) 0 max(var(--pad), env(safe-area-inset-left));
+      padding: var(--top) max(var(--pad), env(safe-area-inset-right)) 0 max(var(--pad), env(safe-area-inset-left));
       border-radius: 0;
     }
 
@@ -401,54 +401,48 @@
 
     .main-nav {
       grid-area: 3 / 1;
-      align-items: center;
-      justify-content: space-between;
       justify-self: stretch;
-      gap: 0.5rem;
       margin-inline: calc(var(--pad) * -1);
-      padding: 0.375rem 0.75rem max(0.375rem, env(safe-area-inset-bottom));
+      padding: 0.375rem 0.5rem max(0.375rem, env(safe-area-inset-bottom));
       background: var(--dock);
     }
 
-    .main-nav .switch {
-      gap: 0.125rem;
+    .view-tabs {
+      flex: 1;
       padding: 0;
       background: none;
     }
 
-    .main-nav button {
-      min-block-size: 3.25rem;
-      border-radius: 0.875rem;
-    }
-
     .view-tabs button {
-      flex-direction: column;
-      gap: 0.125rem;
-      min-inline-size: 4rem;
+      flex: 1;
       padding-inline: 0.5rem;
-      font-size: 0.875rem;
-      line-height: 1.125rem;
     }
 
     .view-tabs .icon {
       display: block;
-      inline-size: 1.375rem;
-      block-size: 1.375rem;
     }
 
-    .year-switch button {
-      min-inline-size: 3.375rem;
-      padding-inline: 0.625rem;
+    /* The years stand beside the title of the year */
+    .year-switch {
+      position: absolute;
+      inset-block-start: calc(var(--top) + var(--tap));
+      inset-inline-end: max(var(--pad), env(safe-area-inset-right));
+      z-index: 1;
+      padding: 0;
+    }
+
+    .frame:not([data-view="year"]) .year-switch {
+      display: none;
     }
 
     /* The arrows stay beside the title, "Today" and the filter beside the facts */
     .head {
       grid-template:
-        "title title steps" minmax(3.5rem, auto)
-        "facts extra extra" minmax(2.75rem, auto)
-        "strip strip strip" auto / minmax(0, 1fr) auto 5.75rem;
-      column-gap: 0.25rem;
-      margin-block-start: 0.25rem;
+        "title title steps" minmax(var(--tap), auto)
+        "facts filter today" minmax(var(--tap), auto) / minmax(0, 1fr) auto auto;
+      gap: 0.25rem;
+      margin-block-start: 0;
+      padding-block-end: 0.5rem;
     }
 
     .head-title,
@@ -458,8 +452,7 @@
 
     .head h1 {
       grid-area: title;
-      align-self: center;
-      min-block-size: 0;
+      min-block-size: var(--tap);
       font-size: 1.625rem;
       line-height: 2rem;
     }
@@ -468,8 +461,17 @@
       grid-area: facts;
       align-content: start;
       gap: 0 1rem;
-      font-size: 0.875rem;
-      line-height: 1.25rem;
+      line-height: 1.5rem;
+      text-wrap: balance;
+    }
+
+    .head-facts span {
+      white-space: normal;
+    }
+
+    /* The weeks below show it */
+    .head-facts .rest-line {
+      display: none;
     }
 
     .frame[data-view="year"] .head-facts {
@@ -478,84 +480,52 @@
 
     .head-steps {
       grid-area: steps;
-      justify-self: end;
-      margin-block-start: 0.375rem;
     }
 
-    .today-button,
-    .week-filter-button {
-      grid-area: extra;
-      align-self: start;
-      justify-self: end;
+    /* A name can take two lines without moving a control */
+    .frame[data-view="cycle"] .head {
+      grid-template:
+        "title steps" var(--tap)
+        "title today" minmax(var(--tap), auto) / minmax(0, 1fr) auto;
+    }
+
+    .frame[data-view="cycle"] .head-title {
+      display: block;
+      padding: 0;
     }
 
     .today-button {
+      grid-area: today;
+      align-self: start;
       padding-inline: 0.875rem;
     }
 
     .week-filter-button {
       display: grid;
-      margin-inline-end: 5rem;
+      grid-area: filter;
+      align-self: start;
     }
 
-    .week-filter {
-      display: none;
-    }
-
+    /* Too narrow for eight parts to press. The arrows and the year lead to the other cycles. */
+    .week-filter,
     .strip {
-      padding-block: 0.25rem 0.625rem;
-    }
-
-    .strip-months {
-      font-size: 0.75rem;
-      letter-spacing: -0.02em;
-    }
-
-    .strip-cycle {
-      padding-block-end: 0;
-    }
-
-    .strip-name {
       display: none;
-    }
-
-    .strip-number {
-      display: block;
-      margin: 0;
-      padding-inline-end: 3px;
-      text-align: center;
     }
 
     .undo-place {
       inset-inline: 0.75rem;
-      inset-block-end: calc(4.75rem + env(safe-area-inset-bottom));
-    }
-  }
-
-  @media (max-width: 23.5rem) {
-    .head h1 {
-      font-size: 1.5rem;
-    }
-
-    .head-facts {
-      font-size: 0.8125rem;
+      inset-block-end: calc(4.5rem + env(safe-area-inset-bottom));
     }
   }
 
   /* The smallest phones, and 400% zoom */
   @media (max-width: 22rem) {
-    .main-nav {
-      gap: 0.25rem;
-      padding-inline: 0.5rem;
+    .head h1 {
+      font-size: 1.375rem;
+      line-height: 1.75rem;
     }
 
     .view-tabs button {
-      min-inline-size: 3.5rem;
-      padding-inline: 0.25rem;
-    }
-
-    .year-switch button {
-      min-inline-size: 3rem;
       padding-inline: 0.25rem;
     }
   }

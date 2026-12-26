@@ -16,7 +16,7 @@ interface CycleViewProps {
   onOpenWeek: (week: Block) => void;
 }
 
-/** One cycle as a part of the year, grown: its weeks from left to right, their days downwards, rest last. */
+/** One cycle: its weeks from left to right, their days downwards, rest last. On phones a list of weeks. */
 export function CycleView({ today, cycle, workWeeks, restWeeks, onOpenWeek }: CycleViewProps) {
   const t = useTranslations("week");
   const tCycle = useTranslations("cycle");
@@ -37,6 +37,7 @@ export function CycleView({ today, cycle, workWeeks, restWeeks, onOpenWeek }: Cy
             const isRest = week.type === "rest";
             const state = getWeekState(week, today);
             const monday = startOfWeek(week.start, { weekStartsOn: 1 });
+            const range = formatDateRange(week.start, getLastDay(week), locale);
             const label = isRest ? t("rest") : t("number", { week: week.weekInCycle });
             return (
               <li
@@ -49,12 +50,19 @@ export function CycleView({ today, cycle, workWeeks, restWeeks, onOpenWeek }: Cy
               >
                 <button type="button" onClick={() => onOpenWeek(week)}>
                   <span className="sr-only">
-                    {label}, {formatDateRange(week.start, getLastDay(week), locale)}. {t("showInMonth")}
+                    {label}, {range}. {t("showInMonth")}
                   </span>
                   <span className="board-label" aria-hidden="true">
-                    <span className="board-label-long">{label}</span>
-                    <span className="board-label-short">{isRest ? <i className="rest-dot" /> : t("short", { week: week.weekInCycle })}</span>
+                    {label}
                   </span>
+                  <span className="board-dates" aria-hidden="true">
+                    {range}
+                  </span>
+                  {state === "current" && (
+                    <b className="board-current" aria-hidden="true">
+                      {t("current")}
+                    </b>
+                  )}
                   {Array.from({ length: 7 }, (_, index) => {
                     const day = addDays(monday, index);
                     if (day < week.start || day >= week.end) return <span key={index} />;
