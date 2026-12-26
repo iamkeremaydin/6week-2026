@@ -17,11 +17,11 @@ A year in 8 cycles: six weeks of work, one week of rest, and a goal for each cyc
 
 ## What it does
 
-- **Year:** the 8 cycles with their goals and dates, where you are today, and the next rest week.
+- **Year:** the 8 cycles with their goals and dates, each as six weeks of work and one of rest.
 - **Cycle:** the days of one cycle, week by week. A week opens its month.
 - **Month:** the weeks of a month, grouped by goal, and how many days each goal gets.
 - **Agenda:** the coming weeks as a list, each with its details.
-- **One selection:** the cycle you open stays selected in every view. A small strip of the year shows where it is, and leads to the others.
+- **One selection:** the cycle you open stays selected in every view. On larger screens a small strip of the year shows where it is, and leads to the others.
 - **Goals:** type one into a cycle in any view. Enter saves, Escape cancels. An empty field removes the goal, and for a few seconds you can undo that.
 - **Filter:** only work or only rest weeks, in the month and the agenda.
 - 2026 and 2027, each planned on its own. In the last cycle of 2026 the calendar opens on 2027, unless you have goals in 2026. Light and dark (default).

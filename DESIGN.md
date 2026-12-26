@@ -10,7 +10,7 @@ Four views answer one question each:
 
 | View | Question | Leads to |
 | --- | --- | --- |
-| **Year** | How is the year divided, and what is each cycle for? | A name: write. The rest of the cell: Cycle |
+| **Year** | How is a year divided, and what is each part for? | A name: write. The rest of the row: Cycle |
 | **Cycle** | Which days are the seven weeks of this name, and when do I rest? | A week: Month. Arrows: the next cycle |
 | **Month** | Which name do the days of this month belong to? | The dates of a cycle: Cycle. Arrows: the next month |
 | **Agenda** | Which weeks come next? | A week: its details, then Month. The dates of a cycle: Cycle |
@@ -18,8 +18,8 @@ Four views answer one question each:
 ## Decisions, 26 December 2026
 
 - **One product instead of three levels.** The earlier app zoomed from the year to the days, and each level had its own page, width and controls. Now every view shares one frame, and the way between them is always in the same place.
-- **The months carry the year.** Two cycles are 14 weeks, so the year is four rows of two cycles, and the rest weeks line up as two blue columns. People recognize the months, and the 6 + 1 rhythm is visible at a glance.
-- **The names lead.** In the Year view a cycle's name is its largest and darkest text, close to its dates. Month names are thin and grey: they set the scene.
+- **The Year view is the shortest summary of the Agenda.** Eight rows, one per cycle, with three things each: the name, the dates, and the weeks as marks. Someone new sees within five seconds that a year is six weeks of work and one of rest, again and again, and that each part can have a name. Months, days and rest dates stand in the other views.
+- **The names lead.** In the Year view a cycle's name is its largest and darkest text, close to its dates.
 - **Neutral, with one color.** Surfaces are grey, and blue means rest, nothing else. Rejected: yellow with black, indigo with apricot, navy with sand, dark green, graphite with coral, a hue per cycle, giant digits, eight cards, a multicolored band.
 - **No introduction and no explanation.** The columns "6 weeks of work" and "Rest" say how the year works, so the animation and "How it works" are gone.
 - **Two years.** 2026 and 2027 (`lib/calendar/years.ts`). Each is independent: cycles belong only to their own year.
@@ -32,13 +32,13 @@ These are design judgments. They have not been tested with people.
 - Fixed rows: bar, head, year strip, content. **Only the content scrolls.** Head and strip have a fixed height, so no control moves between views.
 - **Bar:** product name, navigation (Year, Month, Agenda and the two years), then language and theme together in one quiet place.
 - **Head:** the title, one line of facts, and on the right "Today" and the arrows. The arrows are always last. Month and Agenda add the filter.
-- **Phones** (up to 42rem): the sheet fills the screen, the navigation is a bar at the bottom, and the insets of the device are respected.
+- **Phones** (up to 42rem): one column across the whole screen, with a margin of 1rem and no frame. Things follow each other: name, dates, then weeks. Nothing stands beside them, and a ground runs to the edges instead of adding a box. Text is at least 1rem, names 1.25rem, targets 3rem. The bar at the bottom holds Year, Month and Agenda; the two years stand beside the title of the Year view. The content starts in the top quarter of the screen. The insets of the device are respected.
 - **Low windows** (up to 32rem high: a phone on its side, or strong zoom): the page scrolls as a whole, because fixed rows would leave no room.
 - In a rest week the ground, and on phones the bottom bar, take the color of rest.
 
 ## Year strip
 
-Cycle, Month and Agenda show the year between head and content: the months, and the eight cycles at the scale of their days. A part leads to its cycle in the same view. The selected one is in ink, today is a tick. Below the parts stand their names, on phones their numbers.
+Cycle, Month and Agenda show the year between head and content: the months, and the eight cycles at the scale of their days. A part leads to its cycle in the same view. The selected one is in ink, today is a tick, and the names stand below. Phones have no strip, because its parts would be too small to read and to press; there the arrows and the Year view lead to the other cycles.
 
 ## Selection
 
@@ -52,7 +52,7 @@ One cycle is selected, and every view shows it on the same grey ground.
 
 ## A cycle, wherever it appears
 
-- **Name:** always a text field that looks like text, with a pencil after its last word. Without a name it is a line to write on: "Name cycle 3". A cycle that is over shows its number instead of asking.
+- **Name:** always a text field that looks like text, with a pencil after its last word, except in the Year view. Without a name it is a line to write on: "Name cycle 3". A cycle that is over shows its number instead of asking.
 - **Saving:** Enter and leaving the field save. In the Year view a first name moves on to the next cycle without one. Escape cancels.
 - **Clearing** the field removes the name. A line at the bottom says so and offers to undo it for eight seconds, longer while it has the pointer or the focus.
 - **Dates:** full month names with a chevron. They open the cycle.
@@ -60,11 +60,11 @@ One cycle is selected, and every view shows it on the same grey ground.
 
 ## Views
 
-**Year.** Per cycle: thin month names where their days begin, a bar of six weeks, the name, the dates, and a blue block with the dates of the rest week. No day numbers: the dates of a cycle are written once and those of its rest once. A month name never reaches the rest column or the edge; it becomes short, or is left out, if there is no room. After the last cycle stands "End of the year". Today is a line. At 1440 × 900 and above the year fits without scrolling.
+**Year.** The number of the year, one sentence that says what to do, and eight rows. A row is the head of the agenda with its weeks folded into the marks of the logo: a grey square per week of work, a blue circle for rest. The circles line up, and "6 weeks of work, 1 week of rest" stands once above the first row. The last cycle has as many squares as it has weeks, and no circle. The current week is in ink, a week of rest gets a ring. Nothing else belongs here. At 1440 × 900 and above the year fits without scrolling.
 
-**Cycle.** The same part of the year, grown: weeks from left to right, rest last and blue, days downwards. A month name stands over the week in which the month begins. The title is the name field. A week opens its month.
+**Cycle.** Its weeks from left to right, rest last and blue, days downwards. A month name stands over the week in which the month begins. The title is the name field. A week opens its month. On phones the weeks are a list with their dates; the month shows the days.
 
-**Month.** Per cycle: name, dates, rest week, and how many days of this month it gets. Beside it its weeks as rows, rest as a blue pill. With a filter the other weeks step back but keep their place.
+**Month.** Per cycle: name, dates, rest week, and how many days of this month it gets. Beside it its weeks as rows, rest as a blue pill. With a filter the other weeks step back but keep their place. On phones the seven days take the whole width, and the numbers of the weeks are left to screen readers.
 
 **Agenda.** The same head per cycle, beside the list of its weeks. A week opens its position, how far away it is, and the way to its month. Past weeks are hidden until asked for, or until a past cycle is selected; they can be crossed out. 2026 ends with an offer to plan 2027.
 
@@ -81,11 +81,11 @@ OKLCH roles in `app/styles/tokens.css`. The neutrals have a chroma below .01.
 | `--ground`, `--sheet` | Behind the frame, the frame |
 | `--lit`, `--press` | Selected and quiet controls, their pressed state |
 | `--ink`, `--ink-2` | Text, quieter text. Ink fills mean "today" |
-| `--line`, `--hair`, `--bar` | Outlines of controls, dividers, bars of work |
+| `--line`, `--hair`, `--bar`, `--mark` | Outlines of controls, dividers, bars of work, weeks of work in the Year view |
 | `--rest`, `--rest-ink`, `--rest-mark` | The week of rest: surface, text on it, small marks |
 
 - Grey ground or an ink bar means selected. Blue and round means rest. An ink fill means today. Color is never the only signal ([WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)): rest is also last, round and named in words.
-- Text meets 4.5:1. `--line` and `--rest-mark` meet 3:1 on the sheet.
+- Text meets 4.5:1. `--line`, `--mark` and `--rest-mark` meet 3:1 on the sheet and on a selected ground.
 - Dark is the default theme. It has the same roles and the same calm: low chroma, no glow, no pure black.
 
 ## Type
@@ -94,11 +94,11 @@ OKLCH roles in `app/styles/tokens.css`. The neutrals have a chroma below .01.
 
 | Step | Size |
 | --- | --- |
-| Title | 2.25rem, 1.75rem on tablets, 1.5 to 1.625rem on phones, weight 600; a long name takes two or more lines at 1 to 1.375rem |
-| Name | 1.5rem in the Year view (1.3125rem on phones), 1.375rem in Month and Agenda, weight 600; one step smaller above 36 characters |
-| Month names | 1.125 to 1.625rem in the Year view, up to 3rem in the Cycle view, weight 300 |
+| Title | 2.25rem, 1.75rem on tablets, 1.625rem on phones, weight 600; the name of a cycle 1.375rem on phones, in two or more lines if it is long |
+| Name | 1.75rem in the Year view (1.5rem on tablets and phones), 1.375rem in Month and Agenda, weight 600; smaller above 36 characters, on phones never below 1.25rem |
+| Month names | Up to 3rem in the Cycle view, weight 300 |
 | Body | 1rem |
-| Small | .875 to .9375rem |
+| Small | .875rem, only in the year strip |
 
 Names take up to 80 characters.
 
@@ -108,13 +108,13 @@ Plain sentences that state a fact or an action. Turkish is written, not translat
 
 ## Motion
 
-- Changing the view turns the selected cycle into its new form, and the other cycles of the year into their parts of the strip and back (360ms). Any other new screen fades in (200ms). The pictures of a transition let clicks through.
+- Changing the view turns the selected cycle into its new form, and the other cycles of the year into their parts of the strip and back (360ms). Another month or cycle in the same view fades in (200ms), without that animation, so that quick clicks on the arrows all count. The pictures of a transition let clicks through.
 - The back button of the browser changes the view at once, because browsers may animate that themselves.
 - The page does not animate when it opens. `prefers-reduced-motion: reduce` removes all movement.
 
 ## Access
 
-- Every control works with the keyboard and has a 3px outline on focus. Targets are at least 44px on phones and 24px in the strip.
+- Every control works with the keyboard and has a 3px outline on focus. Targets are at least 48px on phones and 24px in the strip.
 - When the control that was used is gone, the focus moves to the title, or in the Year view to the cycle that was open.
 - The content is a focusable region, so that it scrolls with the keyboard. A skip link leads to it.
 
