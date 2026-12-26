@@ -40,6 +40,11 @@ describe("the tags of each address", () => {
     expect(metadata.twitter).toMatchObject({ card: "summary_large_image", title, description });
   });
 
+  it("proves the ownership to Google at the new address only", () => {
+    expect(newPage.metadata.verification).toEqual({ google: "xEqM-RXjwN-Z_Kvgd3LuluokVAZ6Pohsffdzqsk-McQ" });
+    for (const { metadata } of [oldPage, archivePage]) expect(metadata).not.toHaveProperty("verification");
+  });
+
   it("tells the addresses apart", () => {
     expect(NEW_SITE.title).not.toBe(OLD_SITE.title);
     expect(NEW_SITE.description).not.toBe(OLD_SITE.description);
