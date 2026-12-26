@@ -1,0 +1,28 @@
+/* A sheet at the bottom of a phone, above the navigation */
+@layer components {
+  .popover {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    inline-size: 100%;
+    max-inline-size: none;
+    margin: 0;
+    padding: 1.25rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 1.5rem 1.5rem 0 0;
+    background: var(--sheet);
+    box-shadow: 0 0 0 100vmax oklch(0 0 0 / 0.35);
+    color: var(--ink);
+    transition: translate 200ms var(--ease);
+  }
+
+  .popover .switch button {
+    flex: 1;
+  }
+}
+
+@starting-style {
+  .popover {
+    translate: 0 100%;
+  }
+}

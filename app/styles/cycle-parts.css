@@ -1,0 +1,306 @@
+/* A cycle looks the same wherever it appears */
+@layer components {
+  .name-field {
+    position: relative;
+    display: grid;
+    font: 600 1.375rem / 1.75rem var(--font-slab);
+    letter-spacing: -0.01em;
+  }
+
+  .name-field[data-long] {
+    font-size: 1.1875rem;
+    line-height: 1.5rem;
+  }
+
+  /* The copy and the field lie on each other. The space at the end belongs to the pencil. */
+  .name-field > * {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    padding: 0.125rem 1.625rem 0.125rem 0;
+    border-block-end: 1.5px solid transparent;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .name-copy {
+    color: transparent;
+    pointer-events: none;
+  }
+
+  .name-copy svg {
+    display: inline-block;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin-inline: 0.375rem -1.5rem;
+    color: var(--ink-2);
+    vertical-align: -0.125rem;
+  }
+
+  .name-field:focus-within svg {
+    visibility: hidden;
+  }
+
+  .name-field textarea {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: 0;
+    background: none;
+    letter-spacing: inherit;
+    outline: none;
+    resize: none;
+  }
+
+  .name-field textarea::placeholder {
+    color: var(--ink-2);
+    font-weight: 400;
+    opacity: 1;
+  }
+
+  .name-field[data-empty] {
+    font-weight: 400;
+  }
+
+  .name-field[data-empty] textarea {
+    border-block-end-color: var(--line);
+  }
+
+  @media (hover: hover) {
+    .name-field textarea:hover {
+      border-block-end-color: var(--line);
+    }
+  }
+
+  .name-field textarea:focus {
+    border-block-end-color: var(--ink);
+    box-shadow: 0 1.5px var(--ink);
+  }
+
+  /* As the title of the cycle view */
+  h1 .name-field {
+    font-size: 2.25rem;
+    line-height: 2.75rem;
+    letter-spacing: -0.015em;
+  }
+
+  h1 .name-field[data-long] {
+    font-size: 1.75rem;
+  }
+
+  .cycle-dates {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 0.125rem;
+    min-block-size: 1.75rem;
+    border-radius: 0.375rem;
+    font-weight: 600;
+    text-align: start;
+  }
+
+  .cycle-dates .icon {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    color: var(--ink-2);
+  }
+
+  @media (hover: hover) {
+    .cycle-dates:hover .icon {
+      color: var(--ink);
+    }
+  }
+
+  .rest-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink-2);
+  }
+
+  .rest-dot {
+    display: inline-block;
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: 50%;
+    background: var(--rest-mark);
+  }
+
+  .month-names {
+    position: relative;
+    block-size: 1.4em;
+    font: 300 1em / 1.4 var(--font-slab);
+    letter-spacing: -0.02em;
+  }
+
+  /*
+   * As wide as the days it has. The parts of the name wrap, and only the first line shows:
+   * without room for "Eylül" it says "Eyl", and without room for that it says nothing.
+   */
+  .month-name {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc(var(--offset) * var(--day));
+    display: flex;
+    flex-wrap: wrap;
+    inline-size: calc(var(--room) * var(--day) - 0.25em);
+    block-size: 1.4em;
+    overflow: hidden;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .month-name::before {
+    content: "";
+    inline-size: 0;
+    block-size: 1.4em;
+  }
+
+  .day {
+    font: 400 1.25rem / 1 var(--font-slab);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day[data-past] {
+    color: var(--ink-2);
+  }
+
+  .day[data-today] {
+    position: relative;
+    z-index: 0;
+    color: var(--sheet);
+    font-weight: 700;
+  }
+
+  .day[data-today]::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    z-index: -1;
+    inline-size: 2.75rem;
+    block-size: 2.25rem;
+    border-radius: 0.5rem;
+    background: var(--ink);
+    translate: -0.5rem -50%;
+  }
+
+  /* Month and agenda: the cycle on the left, its weeks on the right */
+  .cycle-group,
+  .month-key {
+    display: grid;
+    grid-template-columns: var(--head) minmax(0, 1fr);
+    gap: 0 2.5rem;
+  }
+
+  .content {
+    --head: 21rem;
+    --label: 7rem;
+  }
+
+  .cycle-group {
+    align-items: start;
+    margin: 0 calc(var(--bleed) * -1) 0.5rem;
+    padding: 0.875rem var(--bleed);
+    border-radius: var(--radius);
+  }
+
+  .cycle-group[data-selected] {
+    background: var(--lit);
+  }
+
+  .cycle-head {
+    display: grid;
+    align-content: start;
+    gap: 0.125rem;
+  }
+
+  .cycle-group > :first-child {
+    position: sticky;
+    inset-block-start: 0.875rem;
+  }
+
+  .week-label {
+    padding-inline-start: 1.25rem;
+    color: var(--ink-2);
+  }
+
+  [data-type="rest"] > .week-label,
+  [data-type="rest"] summary > .week-label {
+    color: var(--rest-ink);
+    font-weight: 600;
+  }
+
+  @media (max-width: 67.5rem) {
+    .content {
+      --head: 14rem;
+      --label: 5.5rem;
+    }
+
+    .cycle-group,
+    .month-key {
+      column-gap: 1.25rem;
+    }
+
+    .week-label {
+      padding-inline-start: 0.75rem;
+    }
+
+    h1 .name-field {
+      font-size: 1.75rem;
+    }
+
+    h1 .name-field[data-long] {
+      font-size: 1.375rem;
+      line-height: 1.5rem;
+    }
+  }
+
+  @media (max-width: 42rem) {
+    .content {
+      --label: 4.75rem;
+    }
+
+    .cycle-dates {
+      min-block-size: var(--tap);
+    }
+
+    h1 .name-field {
+      font-size: 1.375rem;
+      line-height: 1.6875rem;
+    }
+
+    h1 .name-field[data-long] {
+      font-size: 1rem;
+      line-height: 1.125rem;
+    }
+
+    h1 .name-field > * {
+      padding-block: 0;
+    }
+
+    .day {
+      font-size: 1.125rem;
+    }
+
+    .cycle-group {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.375rem;
+      padding-block: 0.75rem;
+    }
+
+    .cycle-group > :first-child {
+      position: static;
+    }
+
+    .cycle-group-weeks {
+      margin-inline: calc(var(--bleed) * -0.5);
+    }
+
+    .week-label {
+      padding-inline-start: 0.5rem;
+      font-size: 0.875rem;
+    }
+  }
+}

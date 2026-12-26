@@ -10,11 +10,17 @@ export type DaysView = "month" | "agenda";
 export interface Place {
   /** Missing while the visitor has not picked a year. The calendar then follows today. */
   year?: number;
-  /** The opened cycle. With a view, the cycle that the view was opened from. */
+  /** The selected cycle. Without a view, it is the one that is open. */
   cycle?: number;
   view?: DaysView;
-  /** 0-11, for the month view. Missing for the month of today, or for January in a year without today. */
+  /** 0-11, for the month view. Missing for the month that the cycle opens on. */
   month?: number;
+}
+
+export type View = "year" | "cycle" | DaysView;
+
+export function getView({ view, cycle }: Place): View {
+  return view ?? (cycle ? "cycle" : "year");
 }
 
 export type Level = "year" | "cycle" | "days";

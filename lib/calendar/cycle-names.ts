@@ -56,18 +56,24 @@ export function getCycleNames(year: number): CycleLabels {
   return unsavedByYear.get(year) ?? readStoredNames(year) ?? NO_NAMES;
 }
 
+/** Whether someone has named a cycle of this year. A value that cannot be read counts, because it held names. */
+export function hasCycleNames(year: number): boolean {
+  return getCycleNamesStatus(year) === "unreadable" || Object.values(getCycleNames(year)).some(Boolean);
+}
+
 /**
- * Saves one name in response to a user edit.
+ * Saves one name in response to a user edit. An empty name removes the one that is stored.
  * An unreadable stored value is never overwritten: the edit is then kept in memory only.
  */
 export function saveCycleName(year: number, cycleNumber: number, name: string): void {
   const trimmed = name.trim();
-  if (getCycleNames(year)[cycleNumber] === trimmed) {
+  if ((getCycleNames(year)[cycleNumber] ?? "") === trimmed) {
     return;
   }
 
   const stored = readStoredNames(year);
-  const names = { ...stored, ...unsavedByYear.get(year), [cycleNumber]: trimmed };
+  // JSON leaves out what is undefined
+  const names = { ...stored, ...unsavedByYear.get(year), [cycleNumber]: trimmed || undefined } as CycleLabels;
 
   if (stored !== null && writeStorage(getCycleNamesKey(year), JSON.stringify(names))) {
     unsavedByYear.delete(year);

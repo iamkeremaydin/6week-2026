@@ -15,6 +15,10 @@ import type { Block, FilterOptions } from "./types";
 
 export type WeekState = "past" | "current" | "future";
 
+/** The weeks a view shows. */
+export const WEEK_FILTERS = ["all", "work", "rest"] as const;
+export type WeekFilter = (typeof WEEK_FILTERS)[number];
+
 export interface Cycle {
   cycleNumber: number;
   weeks: Block[];
@@ -36,6 +40,10 @@ export function matchesFilter(block: Block, { blockType = "all", cycleNumber }: 
 
 export function hasFilter({ blockType = "all", cycleNumber }: FilterOptions): boolean {
   return blockType !== "all" || cycleNumber !== undefined;
+}
+
+export function isShown({ type }: Block, filter: WeekFilter): boolean {
+  return filter === "all" || type === filter;
 }
 
 /** Whether all weeks of a cycle have passed. */

@@ -1,0 +1,558 @@
+/* One frame for every view: fixed rows, and only the content scrolls */
+@layer components {
+  .skip-link {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 10;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--ink);
+    color: var(--sheet);
+    font-weight: 600;
+  }
+
+  .skip-link:not(:focus) {
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .frame {
+    position: relative;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    inline-size: min(100% - 4rem, 90rem);
+    block-size: min(100dvh - 2rem, 66rem);
+    margin: max(1rem, (100dvh - 66rem) / 2) auto 0;
+    padding: 1.25rem var(--pad) 0;
+    border-radius: 1.5rem;
+    background: var(--sheet);
+    overflow: hidden;
+  }
+
+  /* The navigation stands in the middle of the bar */
+  .bar,
+  .main-nav {
+    grid-area: 1 / 1;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-weight: 600;
+  }
+
+  .mark circle {
+    fill: var(--rest-mark);
+  }
+
+  .system-controls {
+    display: flex;
+    gap: 0.25rem;
+    margin-inline-end: -0.75rem;
+    color: var(--ink-2);
+  }
+
+  .system-controls button {
+    display: grid;
+    place-items: center;
+    min-inline-size: var(--tap);
+    block-size: var(--tap);
+    padding-inline: 0.625rem;
+    border-radius: 99px;
+  }
+
+  @media (hover: hover) {
+    .system-controls button:hover {
+      background: var(--lit);
+      color: var(--ink);
+    }
+  }
+
+  .main-nav {
+    display: flex;
+    gap: 1.5rem;
+    justify-self: center;
+  }
+
+  .view-tabs button {
+    min-inline-size: 5.5rem;
+    font-weight: 600;
+  }
+
+  .view-tabs .icon {
+    display: none;
+  }
+
+  .place {
+    display: grid;
+    grid-area: 2 / 1;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .head {
+    display: grid;
+    grid-template:
+      "title filter tools" 5.25rem
+      "strip strip strip" auto / minmax(0, 1fr) auto auto;
+    column-gap: 0.75rem;
+    margin-block-start: 1rem;
+  }
+
+  .head-title {
+    grid-area: title;
+    min-inline-size: 0;
+    padding-inline-end: 1.25rem;
+  }
+
+  .head h1 {
+    font: 600 2.25rem / 3rem var(--font-slab);
+    letter-spacing: -0.015em;
+  }
+
+  .head-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    color: var(--ink-2);
+  }
+
+  .head-tools {
+    display: flex;
+    grid-area: tools;
+    align-items: center;
+    gap: 0.75rem;
+    block-size: 3rem;
+  }
+
+  .head-steps {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .week-filter {
+    display: flex;
+    grid-area: filter;
+    align-items: center;
+    block-size: 3rem;
+  }
+
+  .week-filter-button {
+    display: none;
+  }
+
+  .week-filter-button[data-active] {
+    background: var(--ink);
+    color: var(--sheet);
+  }
+
+  .content {
+    margin-inline: calc(var(--pad) * -1);
+    padding-inline: var(--pad) calc(var(--pad) - var(--scrollbar, 0px));
+    padding-block-end: 1.5rem;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--bar) transparent;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    container-type: inline-size;
+  }
+
+  .content:focus-visible {
+    border-radius: 1.5rem;
+    outline-offset: -3px;
+  }
+
+  .view {
+    block-size: 100%;
+  }
+
+  /* The year in small */
+  .strip {
+    grid-area: strip;
+    padding-block-end: 1.25rem;
+  }
+
+  .strip-months,
+  .strip-cycles,
+  .strip-track {
+    display: flex;
+  }
+
+  .strip-months {
+    color: var(--ink-2);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .strip-months span,
+  .strip-cycle {
+    flex: var(--days) 1 0;
+    min-inline-size: 0;
+  }
+
+  .strip-months span {
+    overflow: hidden;
+  }
+
+  .strip-months [data-current] {
+    box-shadow: inset 0 -2px var(--ink);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .strip-cycle {
+    min-inline-size: 1.5rem;
+    padding-block: 0.375rem 0.125rem;
+    border-radius: 0.375rem;
+    text-align: start;
+  }
+
+  .strip-track {
+    position: relative;
+    gap: 2px;
+    block-size: 0.875rem;
+    margin-inline-end: 3px;
+  }
+
+  .strip-work {
+    flex-basis: 0;
+    background: var(--bar);
+  }
+
+  .strip-rest {
+    flex-basis: 0;
+    border-radius: 99px;
+    background: var(--rest-mark);
+  }
+
+  .strip-cycle[aria-current] .strip-work {
+    background: var(--ink);
+  }
+
+  .strip-today {
+    position: absolute;
+    inset-block: -3px;
+    inline-size: 3px;
+    margin-inline-start: -1px;
+    background: var(--ink);
+    box-shadow: 0 0 0 2px var(--sheet);
+  }
+
+  .strip-name,
+  .strip-number {
+    display: block;
+    margin-block-start: 0.125rem;
+    padding-inline-end: 0.75rem;
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .strip-number {
+    display: none;
+  }
+
+  .strip-cycle[aria-current] > :not(.strip-track) {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  @media (hover: hover) {
+    .strip-cycle:not([aria-current]):hover .strip-work {
+      background: var(--line);
+    }
+
+    .strip-cycle:hover > :not(.strip-track) {
+      color: var(--ink);
+    }
+  }
+
+  /* What was removed, and the way to bring it back */
+  .undo-place {
+    position: absolute;
+    inset-inline: var(--pad);
+    inset-block-end: 1.25rem;
+    z-index: 5;
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+  }
+
+  .undo-line {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-inline-size: 100%;
+    padding: 0.375rem 0.375rem 0.375rem 1.25rem;
+    border-radius: 1.75rem;
+    background: var(--ink);
+    color: var(--sheet);
+    pointer-events: auto;
+  }
+
+  .undo-line > span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .undo-line :focus-visible {
+    outline-color: var(--ink);
+    box-shadow: inset 0 0 0 3px var(--ink);
+  }
+
+  .undo-line .quiet-button {
+    color: var(--ink);
+  }
+
+  @media (max-width: 67.5rem) {
+    .frame {
+      inline-size: calc(100% - 2rem);
+    }
+
+    .brand span {
+      display: none;
+    }
+
+    .main-nav {
+      gap: 0.75rem;
+    }
+
+    .view-tabs button {
+      min-inline-size: 0;
+    }
+
+    .head {
+      grid-template:
+        "title tools" 5.25rem
+        "strip strip" auto
+        "filter filter" auto / minmax(0, 1fr) auto;
+    }
+
+    .head h1 {
+      font-size: 1.75rem;
+    }
+
+    .week-filter {
+      block-size: auto;
+      padding-block-end: 1rem;
+    }
+
+    .week-filter .switch {
+      flex: 1;
+    }
+
+    .week-filter button {
+      flex: 1;
+    }
+  }
+
+  /* Phones: the sheet fills the screen, and the navigation is at the thumb */
+  @media (max-width: 42rem) {
+    .frame {
+      grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+      inline-size: 100%;
+      block-size: 100dvh;
+      margin: 0;
+      padding: env(safe-area-inset-top) max(var(--pad), env(safe-area-inset-right)) 0 max(var(--pad), env(safe-area-inset-left));
+      border-radius: 0;
+    }
+
+    .brand span {
+      display: inline;
+    }
+
+    .main-nav {
+      grid-area: 3 / 1;
+      align-items: center;
+      justify-content: space-between;
+      justify-self: stretch;
+      gap: 0.5rem;
+      margin-inline: calc(var(--pad) * -1);
+      padding: 0.375rem 0.75rem max(0.375rem, env(safe-area-inset-bottom));
+      background: var(--dock);
+    }
+
+    .main-nav .switch {
+      gap: 0.125rem;
+      padding: 0;
+      background: none;
+    }
+
+    .main-nav button {
+      min-block-size: 3.25rem;
+      border-radius: 0.875rem;
+    }
+
+    .view-tabs button {
+      flex-direction: column;
+      gap: 0.125rem;
+      min-inline-size: 4rem;
+      padding-inline: 0.5rem;
+      font-size: 0.875rem;
+      line-height: 1.125rem;
+    }
+
+    .view-tabs .icon {
+      display: block;
+      inline-size: 1.375rem;
+      block-size: 1.375rem;
+    }
+
+    .year-switch button {
+      min-inline-size: 3.375rem;
+      padding-inline: 0.625rem;
+    }
+
+    /* The arrows stay beside the title, "Today" and the filter beside the facts */
+    .head {
+      grid-template:
+        "title steps" 3.375rem
+        "facts extra" 2.75rem
+        "strip strip" auto / minmax(0, 1fr) auto;
+      margin-block-start: 0.25rem;
+    }
+
+    .head-title,
+    .head-tools {
+      display: contents;
+    }
+
+    .head h1 {
+      grid-area: title;
+      align-self: center;
+      font-size: 1.625rem;
+      line-height: 2rem;
+    }
+
+    .head-facts {
+      grid-area: facts;
+      align-content: start;
+      gap: 0 1rem;
+      font-size: 0.9375rem;
+      line-height: 1.25rem;
+    }
+
+    .frame[data-view="year"] .head-facts {
+      grid-column: 1 / -1;
+    }
+
+    .head-steps {
+      grid-area: steps;
+      align-self: center;
+    }
+
+    .today-button,
+    .week-filter-button {
+      grid-area: extra;
+      align-self: start;
+      justify-self: end;
+    }
+
+    .today-button {
+      padding-inline: 0.875rem;
+    }
+
+    .week-filter-button {
+      display: grid;
+      margin-inline-end: 5rem;
+    }
+
+    .week-filter {
+      display: none;
+    }
+
+    .strip {
+      padding-block: 0.25rem 0.625rem;
+    }
+
+    .strip-months {
+      font-size: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .strip-cycle {
+      padding-block-end: 0;
+    }
+
+    .strip-name {
+      display: none;
+    }
+
+    .strip-number {
+      display: block;
+      margin: 0;
+      padding-inline-end: 3px;
+      text-align: center;
+    }
+
+    .undo-place {
+      inset-inline: 0.75rem;
+      inset-block-end: calc(4.75rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* A phone on its side, or strong zoom: fixed rows would leave no room for the content */
+  @media (max-height: 32rem) {
+    .frame {
+      block-size: auto;
+      min-block-size: 100dvh;
+      overflow: visible;
+    }
+
+    .content {
+      overflow: visible;
+    }
+
+    .view {
+      block-size: auto;
+    }
+
+    .undo-place {
+      position: fixed;
+    }
+  }
+}
+
+@media (max-height: 32rem) {
+  @layer base {
+    html,
+    body {
+      block-size: auto;
+      overflow: clip visible;
+    }
+  }
+}
+
+/* The opened cycle grows out of its place in the year, and the others fold into the strip */
+::view-transition-group(*) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 240ms;
+}
+
+::view-transition-old(.cycle-fold),
+::view-transition-new(.cycle-fold) {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 0 0;
+  overflow: clip;
+}

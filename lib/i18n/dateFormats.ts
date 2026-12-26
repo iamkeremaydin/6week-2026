@@ -76,6 +76,12 @@ export function formatDateRange(
   return withYear ? `${range}, ${lastDay.getFullYear()}` : range;
 }
 
+/** Splits a range into two lines: "8–14" and "Şubat" within a month, or else after its dash. */
+export function splitRange(range: string): string[] {
+  const [from, to] = range.split("– ");
+  return to ? [`${from}–`, to] : range.split(NBSP);
+}
+
 /**
  * Format a date with day of week
  * English: "Monday, January 1, 2026"

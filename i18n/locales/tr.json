@@ -3,8 +3,124 @@
     "title": "6+1 Haftalık Döngü Takvimi",
     "name": "6+1 Takvim",
     "skipToCalendar": "Takvime geç",
-    "useLightTheme": "Açık temayı kullan",
-    "useDarkTheme": "Koyu temayı kullan"
+    "useLightTheme": "Açık temaya geç",
+    "useDarkTheme": "Koyu temaya geç"
+  },
+  "views": {
+    "label": "Görünüm",
+    "month": "Ay",
+    "agenda": "Ajanda",
+    "year": "Yıl"
+  },
+  "yearNavigation": {
+    "label": "Yıl seçimi"
+  },
+  "steps": {
+    "today": "Bugün",
+    "previousCycle": "{target, select, none {Önceki döngü} other {Önceki döngü: {target}}}",
+    "nextCycle": "{target, select, none {Sonraki döngü} other {Sonraki döngü: {target}}}",
+    "previousMonth": "{target, select, none {Önceki ay} other {Önceki ay: {target}}}",
+    "nextMonth": "{target, select, none {Sonraki ay} other {Sonraki ay: {target}}}"
+  },
+  "status": {
+    "today": "Bugün {date}, {cycle}. döngünün {type, select, rest {dinlenme haftası} other {{week}. haftası}}.",
+    "nextRest": "Sonraki dinlenme haftası {range}.",
+    "noRestLeft": "{year} yılının dinlenme haftaları bitti.",
+    "planYear": "{year} yılını planla",
+    "starts": "{days, plural, =1 {{year} yarın başlıyor.} other {{year} yılının başlamasına # gün var.}}",
+    "firstRest": "İlk dinlenme haftası {range}.",
+    "over": "{year} yılı bitti."
+  },
+  "year": {
+    "cycles": "{year} yılının döngüleri",
+    "work": "{count} hafta çalışma",
+    "rest": "Dinlenme",
+    "today": "Bugün",
+    "done": "Tamamlandı",
+    "end": "Yılın sonu"
+  },
+  "cycle": {
+    "name": "{number}. döngü",
+    "option": "{number}. döngü: {name}",
+    "span": "{number}. döngü, {range}",
+    "spanWithRest": "{span}. Dinlenme\u00a0haftası:\u00a0{rest}",
+    "ofYear": "{year} yılının {number}. döngüsü",
+    "open": "{number}. döngüyü aç, {range}",
+    "rest": "Dinlenme haftası {range}",
+    "closing": "Yıl bitince bu döngü de biter.",
+    "weeks": "{number}. döngünün haftaları"
+  },
+  "week": {
+    "rest": "Dinlenme",
+    "number": "{week}. hafta",
+    "inCycle": "{cycle}. döngünün {week}. haftası.",
+    "inNamedCycle": "“{name}” döngüsünün {week}. haftası",
+    "restOfCycle": "{cycle}. döngünün dinlenme haftası.",
+    "restOfNamedCycle": "“{name}” döngüsünün dinlenme haftası",
+    "ended": "{days, plural, =1 {Dün bitti.} other {# gün önce bitti.}}",
+    "past": "Geçti",
+    "current": "Bu hafta",
+    "currentNumber": "Bu hafta, {week}. hafta",
+    "daysLeft": "{days, plural, =0 {Bu hafta, son gün} other {Bu hafta, # gün kaldı}}",
+    "numberLeft": "{days, plural, =0 {{week}. hafta: bu\u00a0hafta, son\u00a0gün} other {{week}. hafta: bu\u00a0hafta, #\u00a0gün\u00a0kaldı}}",
+    "restLeft": "{days, plural, =0 {Dinlenme haftası: bu\u00a0hafta, son\u00a0gün} other {Dinlenme haftası: bu\u00a0hafta, #\u00a0gün\u00a0kaldı}}",
+    "starts": "{days, plural, =1 {Yarın başlıyor.} other {# gün sonra başlıyor.}}",
+    "start": "Başlangıç",
+    "end": "Bitiş",
+    "position": "Döngüdeki yeri",
+    "status": "Durum",
+    "close": "Kapat",
+    "week": "Hafta",
+    "ends": "{days, plural, =0 {Bugün bitiyor.} =1 {Yarın bitiyor.} other {Bitmesine # gün var.}}",
+    "showInMonth": "Ayda göster"
+  },
+  "days": {
+    "length": "{days}\u00a0gün",
+    "split": "{kind, select, work {{work}\u00a0gün\u00a0çalışma} rest {{rest}\u00a0gün\u00a0dinlenme} other {{work}\u00a0gün\u00a0çalışma, {rest}\u00a0gün\u00a0dinlenme}}"
+  },
+  "naming": {
+    "label": "{number}. döngünün adı",
+    "edit": "{number}. döngünün hedefini düzenle: {name}",
+    "unreadable": "{year} yılının kayıtlı döngü adları okunamıyor. Bu yıl için yazacağın adlar, sayfayı kapattığında silinir.",
+    "unsaved": "Tarayıcın veri kaydetmiyor. Yazacağın adlar, sayfayı kapattığında silinir.",
+    "goal": "Bir hedef yaz",
+    "noGoal": "Hedef yok",
+    "ask": "{number}. döngüye bir ad yaz",
+    "removed": "{number}. döngünün adı silindi: {name}",
+    "undo": "Geri al"
+  },
+  "filters": {
+    "toggle": "{type, select, work {Filtre: çalışma} rest {Filtre: dinlenme} other {Filtre}}",
+    "type": "Gösterilen haftalar",
+    "all": "Tümü",
+    "work": "Çalışma",
+    "rest": "Dinlenme",
+    "cycle": "Döngü",
+    "allCycles": "Tüm döngüler",
+    "reset": "Filtreyi temizle",
+    "label": "Gösterilen haftalar"
+  },
+  "month": {
+    "previous": "Önceki ay, {month}",
+    "next": "Sonraki ay, {month}",
+    "week": "Hafta",
+    "share": "{month}: {split}",
+    "today": "bugün",
+    "goToToday": "Bugün",
+    "open": "{month} ayını aç"
+  },
+  "agenda": {
+    "heading": "{year} ajandası",
+    "showPastWeeks": "Geçmiş haftaları göster",
+    "strikePastWeeks": "Geçmiş haftaların üstünü çiz",
+    "endOfYear": "{year} yılı burada bitiyor.",
+    "facts": "{work} çalışma haftası, {rest} dinlenme haftası",
+    "planYear": "{year} yılını planla"
+  },
+  "empty": {
+    "month": "{month} ayında filtreye uyan hafta yok.",
+    "year": "{year} yılında filtreye uyan hafta yok.",
+    "past": "Kalan hafta yok. Geçmiş haftaları gösterebilirsin."
   },
   "plan": {
     "title": "{year} planın",
@@ -25,92 +141,6 @@
     "weeks": "{number}. döngünün haftaları",
     "facts": "{range}, {length}",
     "agenda": "Ajandada aç"
-  },
-  "status": {
-    "today": "Bugün, {date}: <open>{position}.</open>",
-    "nextRest": "Sonraki dinlenme haftası {range}.",
-    "noRestLeft": "{year} yılında dinlenme haftası kalmadı.",
-    "planYear": "{year} yılını planla",
-    "starts": "{days, plural, =1 {{year} yarın başlıyor.} other {{year} yılının başlamasına # gün var.}}",
-    "firstRest": "İlk dinlenme haftası {range}.",
-    "over": "{year} yılı bitti."
-  },
-  "views": {
-    "label": "Görünüm",
-    "month": "Ay",
-    "agenda": "Ajanda"
-  },
-  "yearNavigation": {
-    "label": "Yıl"
-  },
-  "filters": {
-    "toggle": "{count, plural, =0 {Filtre} other {Filtre (#)}}",
-    "type": "Gösterilen haftalar",
-    "all": "Tümü",
-    "work": "Çalışma",
-    "rest": "Dinlenme",
-    "cycle": "Döngü",
-    "allCycles": "Tüm döngüler",
-    "reset": "Filtreyi temizle"
-  },
-  "cycle": {
-    "name": "{number}. döngü",
-    "option": "{number}. döngü: {name}",
-    "span": "{number}. döngü, {range}",
-    "spanWithRest": "{span}. Dinlenme\u00a0haftası:\u00a0{rest}"
-  },
-  "week": {
-    "rest": "Dinlenme haftası",
-    "number": "{week}. hafta",
-    "inCycle": "{cycle}. döngünün {week}. haftası",
-    "inNamedCycle": "“{name}” döngüsünün {week}. haftası",
-    "restOfCycle": "{cycle}. döngünün dinlenme haftası",
-    "restOfNamedCycle": "“{name}” döngüsünün dinlenme haftası",
-    "ended": "{days, plural, =1 {Dün bitti} other {# gün önce bitti}}",
-    "past": "Geçti",
-    "current": "Bu hafta",
-    "currentNumber": "Bu hafta, {week}. hafta",
-    "daysLeft": "{days, plural, =0 {Bu hafta, son gün} other {Bu hafta, # gün kaldı}}",
-    "numberLeft": "{days, plural, =0 {{week}. hafta: bu\u00a0hafta, son\u00a0gün} other {{week}. hafta: bu\u00a0hafta, #\u00a0gün\u00a0kaldı}}",
-    "restLeft": "{days, plural, =0 {Dinlenme haftası: bu\u00a0hafta, son\u00a0gün} other {Dinlenme haftası: bu\u00a0hafta, #\u00a0gün\u00a0kaldı}}",
-    "starts": "{days, plural, =1 {Yarın başlıyor} other {# gün sonra başlıyor}}",
-    "start": "Başlangıç",
-    "end": "Bitiş",
-    "position": "Döngüdeki yeri",
-    "status": "Durum",
-    "close": "Kapat"
-  },
-  "days": {
-    "length": "{days}\u00a0gün",
-    "split": "{kind, select, work {{work}\u00a0gün\u00a0iş} rest {{rest}\u00a0gün\u00a0dinlenme} other {{work}\u00a0gün\u00a0iş, {rest}\u00a0gün\u00a0dinlenme}}"
-  },
-  "naming": {
-    "label": "{number}. döngünün adı",
-    "edit": "{number}. döngünün hedefini düzenle: {name}",
-    "unreadable": "{year} yılının kayıtlı döngü adları okunamıyor. Bu yıl için yazacağın adlar, sayfayı kapattığında silinir.",
-    "unsaved": "Tarayıcın veri kaydetmiyor. Yazacağın adlar, sayfayı kapattığında silinir.",
-    "goal": "Bir hedef yaz",
-    "noGoal": "Hedef yok"
-  },
-  "month": {
-    "previous": "Önceki ay, {month}",
-    "next": "Sonraki ay, {month}",
-    "week": "Hafta",
-    "share": "{month}\u00a0ayında {split}",
-    "today": "bugün",
-    "goToToday": "Bugün",
-    "open": "{month} ayını aç"
-  },
-  "agenda": {
-    "heading": "{year} yılının haftaları",
-    "showPastWeeks": "Geçmiş haftaları göster",
-    "strikePastWeeks": "Geçmiş haftaların üstünü çiz",
-    "endOfYear": "{year} yılı burada bitiyor."
-  },
-  "empty": {
-    "month": "{month} ayında filtreye uyan hafta yok.",
-    "year": "{year} yılında filtreye uyan hafta yok.",
-    "past": "Filtreye uyan haftaların hepsi geçti."
   },
   "how": {
     "title": "Nasıl işliyor?",
